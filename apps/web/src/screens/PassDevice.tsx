@@ -18,19 +18,20 @@ interface PassDeviceProps {
 export function PassDevice({ what, team, peek, view, send }: PassDeviceProps) {
   const [seen, setSeen] = useState(false);
   const topics = view.ownTopics ?? [];
+  const numbersOnly = what === 'code' && view.rules.numbersOnly;
   const numbers = what === 'topics' ? [1, 2, 3, 4] : (view.turns?.[team].code ?? []);
 
   return (
     <Screen team={team}>
       <Heading title={what === 'topics' ? text.topicsTitle(team) : text.codeTitle(team)}>
-        {what === 'topics' ? text.topicsLead : text.codeLead}
+        {what === 'topics' ? text.topicsLead : numbersOnly ? text.codeLeadNumbers : text.codeLead}
       </Heading>
       <HoldToReveal onSeen={() => setSeen(true)}>
-        <ol className={`${ui.card} ${ui.list} ${ui.fill}`}>
+        <ol className={`${ui.card} ${ui.list} ${ui.fill}`} data-numbers-only={numbersOnly}>
           {numbers.map((n) => (
             <li key={n}>
               <span className={ui.number}>{n}</span>
-              <span className={ui.word}>{topics[n - 1]}</span>
+              {!numbersOnly && <span className={ui.word}>{topics[n - 1]}</span>}
             </li>
           ))}
         </ol>

@@ -54,10 +54,10 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   const evening = await handOver(page, 'Podchodzi Redakcja Wieczorna');
   expect(new Set([...words(morning), ...words(evening)]).size).toBe(8);
 
-  // Runda 1: informator widzi cyfrę i swój temat, a zły typ sam daje wpadkę.
+  // Runda 1: informator widzi domyślnie same cyfry, a zły typ sam daje wpadkę.
   const code = await handOver(page, 'Podchodzi informator Porannej');
   expect(code).toHaveLength(3);
-  for (const row of code) expect(morning).toContain(row);
+  for (const row of code) expect(row).toMatch(/^[1-4]$/);
 
   await expect(page.getByText('Runda 1')).toBeVisible();
   // Wieczorna jeszcze nie losowała, więc podejrzeć można tylko układ Porannej.
@@ -131,12 +131,18 @@ test('jedna wpadka z ustawień kończy partię po turach obu redakcji', async ({
   await button(page, 'Nowa gra').click();
   await button(page, 'Wpadki do przegranej: 1').click();
   await button(page, 'Przecieki do wygranej: 5').click();
+  await button(page, 'Rywale zgadują od rundy: 1').click();
+  await button(page, 'Informator widzi: Numery i tematy').click();
   await noSidewaysScroll(page);
   await button(page, 'Zaczynamy').click();
-  await handOver(page, 'Podchodzi Redakcja Poranna');
+  const topics = await handOver(page, 'Podchodzi Redakcja Poranna');
   await handOver(page, 'Podchodzi Redakcja Wieczorna');
-  await playTurn(page, 'Porannej');
+  const code = await handOver(page, 'Podchodzi informator Porannej');
+  expect(code).toHaveLength(3);
+  for (const row of code) expect(topics).toContain(row);
+  await button(page, 'Odsłoń układ').click();
   await page.getByRole('button', { name: /^Wpadka Porannej/ }).click();
+  await expect(page.getByRole('button', { name: /^Przeciek dla Wieczornej/ })).toBeVisible();
   await noSidewaysScroll(page);
   await button(page, 'Teraz tura Wieczornej').click();
   await playTurn(page, 'Wieczornej');

@@ -52,10 +52,16 @@ export interface Score {
   readonly slips: number;
 }
 
-/** Ile przecieków wygrywa i ile wpadek przegrywa. Ustawiane przed startem. */
-export interface Limits {
+/** To, co wybiera się przed startem. */
+export interface Rules {
+  /** Ile przecieków wygrywa. */
   readonly leaks: number;
+  /** Ile wpadek przegrywa. */
   readonly slips: number;
+  /** Od której rundy rywale typują układ. W pierwszej mogą tylko strzelać. */
+  readonly rivalsFrom: 1 | 2;
+  /** Czy informator widzi same numery, bez swoich tematów obok. */
+  readonly numbersOnly: boolean;
 }
 
 export type Winner = Team | 'draw';
@@ -67,7 +73,7 @@ export interface State {
   readonly players: readonly Player[];
   /** Limit czasu na ruch w sekundach; `null` wyłącza zegar. */
   readonly timerSec: number | null;
-  readonly limits: Limits;
+  readonly rules: Rules;
   /** Chwila (ms), po której serwer wyśle akcję `timeout`. */
   readonly deadline: number | null;
   readonly round: number;
@@ -90,7 +96,7 @@ export type Action =
   | { type: 'switchTeam'; id: string; team: Team }
   | { type: 'setMode'; id: string; mode: Mode }
   | { type: 'setTimer'; id: string; seconds: number | null }
-  | { type: 'setLimits'; id: string; limits: Limits }
+  | { type: 'setRules'; id: string; rules: Rules }
   | { type: 'start'; id: string }
   | { type: 'submitClues'; id: string; clues: readonly string[] }
   | { type: 'replaceInformer'; team: Team }
@@ -122,7 +128,7 @@ export type ErrorCode =
   | 'team_full'
   | 'teams_not_ready'
   | 'timer_invalid'
-  | 'limits_invalid'
+  | 'rules_invalid'
   | 'selection_invalid'
   | 'selection_incomplete'
   | 'clue_missing'

@@ -1,8 +1,8 @@
-import type { Code, Draft, ErrorCode, Limits, Result, Score, Team, Winner, Word } from './types';
+import type { Code, Draft, ErrorCode, Result, Rules, Score, Team, Winner, Word } from './types';
 
 export const TEAMS: readonly Team[] = ['morning', 'evening'];
 export const MAX_ROUNDS = 8;
-export const DEFAULT_LIMITS: Limits = { leaks: 2, slips: 2 };
+export const DEFAULT_RULES: Rules = { leaks: 2, slips: 2, rivalsFrom: 2, numbersOnly: false };
 export const MIN_LIMIT = 1;
 export const MAX_LIMIT = 5;
 export const TOPICS_PER_TEAM = 4;
@@ -114,12 +114,12 @@ export type Verdict = 'continue' | 'tiebreak' | Winner;
 export function verdict(
   results: readonly Result[],
   round: number,
-  limits: Limits = DEFAULT_LIMITS,
+  rules: Rules = DEFAULT_RULES,
 ): Verdict {
   const m = scoreOf(results, 'morning');
   const e = scoreOf(results, 'evening');
-  const morningWins = m.leaks >= limits.leaks || e.slips >= limits.slips;
-  const eveningWins = e.leaks >= limits.leaks || m.slips >= limits.slips;
+  const morningWins = m.leaks >= rules.leaks || e.slips >= rules.slips;
+  const eveningWins = e.leaks >= rules.leaks || m.slips >= rules.slips;
   if (morningWins !== eveningWins) return morningWins ? 'morning' : 'evening';
   if (!morningWins && round < MAX_ROUNDS) return 'continue';
   const diff = m.leaks - m.slips - (e.leaks - e.slips);
@@ -127,8 +127,14 @@ export function verdict(
   return diff > 0 ? 'morning' : 'evening';
 }
 
-export const areLimitsValid = ({ leaks, slips }: Limits): boolean =>
-  [leaks, slips].every((n) => Number.isInteger(n) && n >= MIN_LIMIT && n <= MAX_LIMIT);
+export const areRulesValid = ({ leaks, slips, rivalsFrom, numbersOnly }: Rules): boolean =>
+  [leaks, slips].every((n) => Number.isInteger(n) && n >= MIN_LIMIT && n <= MAX_LIMIT) &&
+  (rivalsFrom === 1 || rivalsFrom === 2) &&
+  typeof numbersOnly === 'boolean';
+
+/** Czy w tej rundzie układ odgadują też rywale. */
+export const rivalsGuess = ({ round, rules }: { round: number; rules: Rules }): boolean =>
+  round >= rules.rivalsFrom;
 
 /** Ile tematów trafiono; kolejność nie ma znaczenia, powtórzenia liczą się raz. */
 export function countTopicHits(guesses: readonly string[], topics: readonly string[]): number {

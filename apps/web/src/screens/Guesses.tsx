@@ -1,7 +1,7 @@
-import { type Draft, rivalOf, type Team, type View } from '@przeciek/engine';
+import { type Draft, rivalOf, rivalsGuess, type Team, type View } from '@przeciek/engine';
 import type { Event } from '../game/session';
 import { text } from '../text';
-import { Button, Digits, Heading, Screen, TeamLabel, ui } from '../ui/ui';
+import { Button, Choice, Heading, Screen, TeamLabel, ui } from '../ui/ui';
 import s from './Guesses.module.css';
 
 interface PickerProps {
@@ -22,7 +22,7 @@ function Picker({ by, target, draft, send }: PickerProps) {
           // biome-ignore lint/suspicious/noArrayIndexKey: tropy mają stałe miejsca
           <div key={slot} className={s.row}>
             <span>{text.clue(slot + 1)}</span>
-            <Digits
+            <Choice
               options={[1, 2, 3, 4]}
               value={chosen}
               label={(n) => `${text.guessesBy(by)}, ${text.clue(slot + 1)}: ${n}`}
@@ -39,15 +39,14 @@ function Picker({ by, target, draft, send }: PickerProps) {
 
 interface GuessesProps {
   target: Team;
-  round: number;
   /** Widok każdej redakcji, bo na wspólnym urządzeniu typują obie. */
   views: Readonly<Record<Team, View>>;
   send: (event: Event) => void;
 }
 
-export function Guesses({ target, round, views, send }: GuessesProps) {
+export function Guesses({ target, views, send }: GuessesProps) {
   const rival = rivalOf(target);
-  const order = round === 1 ? [target] : [rival, target];
+  const order = rivalsGuess(views[target]) ? [rival, target] : [target];
   return (
     <Screen team={target}>
       <Heading title={text.guessesTitle(target)}>

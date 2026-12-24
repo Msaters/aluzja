@@ -1,4 +1,4 @@
-import { type Result, TEAMS, type View } from '@przeciek/engine';
+import { type Result, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
 import { useState } from 'react';
 import type { Event } from '../game/session';
 import { teamName, text } from '../text';
@@ -52,7 +52,7 @@ export function Table({ view, send, onQuit }: TableProps) {
     <Screen>
       <span>{text.round(view.round)}</span>
       <Heading title={text.tableTitle(view.active)}>
-        {view.round === 1 ? text.tableFirst(view.active) : text.tableLater(view.active)}
+        {rivalsGuess(view) ? text.tableBoth(view.active) : text.tableAlone(view.active)}
       </Heading>
       <div className={ui.pair}>
         {TEAMS.map((team) => (

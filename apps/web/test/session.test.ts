@@ -69,19 +69,24 @@ it('typy obu redakcji dają wpadkę i przeciek w tej samej turze', () => {
 
 it('liczba wpadek i przecieków z ustawień kończy partię i zostaje na rewanż', () => {
   const slip: Event = { type: 'mark', target: 'morning', field: 'own', on: true };
-  let s = newSession(ctx, { limits: { leaks: 4, slips: 3 } });
+  const rules = { leaks: 4, slips: 3, rivalsFrom: 1, numbersOnly: false } as const;
+  let s = newSession(ctx, { rules });
   for (let i = 0; i < 2; i++) s = turn(turn(s, slip));
   expect(s.step.kind).toBe('code');
   s = turn(turn(s, slip));
   expect(s.step.kind).toBe('finished');
   expect(s.state.winner).toBe('evening');
-  expect(go(s, { type: 'rematch' }).state.limits).toEqual({ leaks: 4, slips: 3 });
+  expect(go(s, { type: 'rematch' }).state.rules).toEqual(rules);
 });
 
 it('podejrzenie tematów wraca do stołu i niczego nie losuje', () => {
   const table = toTable(newSession(ctx));
   const back = go(table, { type: 'peek', what: 'topics', team: 'evening' }, pass);
   expect(back).toEqual(table);
+});
+
+it('na wspólnym urządzeniu informator widzi domyślnie same numery', () => {
+  expect(newSession(ctx).state.rules.numbersOnly).toBe(true);
 });
 
 it('widok jednej redakcji nie zawiera sekretów drugiej', () => {
@@ -132,7 +137,7 @@ it('partia przetrwa zapis, a uszkodzony lub zablokowany zapis nie psuje gry', ()
   const s = toTable(newSession(ctx));
   saveSession(s, store);
   expect(loadSession(store)).toEqual(s);
-  for (const key of data.keys()) data.set(key, '{"version":2,"session":{}}');
+  for (const key of data.keys()) data.set(key, '{"version":3,"session":{}}');
   expect(loadSession(store)).toBeNull();
   for (const key of data.keys()) data.set(key, 'nie-json');
   expect(loadSession(store)).toBeNull();

@@ -160,6 +160,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.list[data-numbers-only="true"] > li {
+  justify-content: center;
+}
+
+.list[data-numbers-only="true"] .number {
+  width: auto;
+  font-size: 64px;
+  line-height: 1;
+}
+
 .word {
   font-size: 22px;
   font-weight: 600;
@@ -217,15 +227,15 @@
   gap: 12px;
 }
 
-.digits {
+.choices {
   display: flex;
   gap: 6px;
 }
 
-.digit {
-  width: 44px;
+.choice {
+  min-width: 44px;
   height: 44px;
-  padding: 0;
+  padding: 0 14px;
   border: 1px solid var(--control-line);
   border-radius: 12px;
   background: var(--surface);
@@ -234,7 +244,7 @@
   cursor: pointer;
 }
 
-.digit[aria-pressed="true"] {
+.choice[aria-pressed="true"] {
   border-color: var(--team, var(--ink));
   background: var(--team, var(--ink));
   color: var(--surface);
@@ -252,6 +262,6 @@
   font-weight: 600;
 }
 
-.setting .digits {
+.setting .choices {
   margin-top: 8px;
 }

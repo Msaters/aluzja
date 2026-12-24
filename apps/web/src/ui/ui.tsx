@@ -1,4 +1,4 @@
-import type { Limits, Score, Team } from '@przeciek/engine';
+import type { Rules, Score, Team } from '@przeciek/engine';
 import type { ComponentProps, ReactNode } from 'react';
 import { teamName, text } from '../text';
 import s from './ui.module.css';
@@ -38,27 +38,36 @@ export function TeamLabel({ team }: { team: Team }) {
   );
 }
 
-interface DigitsProps {
-  options: readonly number[];
-  value: number | null;
-  label: (n: number) => string;
-  onPick: (n: number) => void;
+interface ChoiceProps<T extends string | number | boolean> {
+  options: readonly T[];
+  value: T | null;
+  /** Pełna nazwa dla czytników ekranu. */
+  label: (option: T) => string;
+  /** Tekst na przycisku. Domyślnie sama wartość. */
+  show?: (option: T) => string;
+  onPick: (option: T) => void;
 }
 
-/** Rząd cyfr, z których wybiera się jedną. */
-export function Digits({ options, value, label, onPick }: DigitsProps) {
+/** Rząd przycisków, z których wybiera się jeden. */
+export function Choice<T extends string | number | boolean>({
+  options,
+  value,
+  label,
+  show = String,
+  onPick,
+}: ChoiceProps<T>) {
   return (
-    <div className={s.digits}>
-      {options.map((n) => (
+    <div className={s.choices}>
+      {options.map((option) => (
         <button
           type="button"
-          key={n}
-          className={s.digit}
-          aria-pressed={value === n}
-          aria-label={label(n)}
-          onClick={() => onPick(n)}
+          key={String(option)}
+          className={s.choice}
+          aria-pressed={value === option}
+          aria-label={label(option)}
+          onClick={() => onPick(option)}
         >
-          {n}
+          {show(option)}
         </button>
       ))}
     </div>
@@ -88,15 +97,15 @@ export function ScoreCard({
   children,
 }: {
   team: Team;
-  view: { score: Readonly<Record<Team, Score>>; limits: Limits };
+  view: { score: Readonly<Record<Team, Score>>; rules: Rules };
   children?: ReactNode;
 }) {
   const score = view.score[team];
   return (
     <section className={s.score} data-team={team} aria-label={teamName[team]}>
       <TeamLabel team={team} />
-      <ScoreRow label={text.leaks} value={score.leaks} limit={view.limits.leaks} />
-      <ScoreRow label={text.slips} value={score.slips} limit={view.limits.slips} />
+      <ScoreRow label={text.leaks} value={score.leaks} limit={view.rules.leaks} />
+      <ScoreRow label={text.slips} value={score.slips} limit={view.rules.slips} />
       {children}
     </section>
   );

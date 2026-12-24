@@ -2,8 +2,8 @@ import {
   type Action,
   type Context,
   createState,
-  DEFAULT_LIMITS,
-  type Limits,
+  DEFAULT_RULES,
+  type Rules,
   reduce,
   type State,
   type Team,
@@ -59,14 +59,17 @@ function startTurn(state: State, ctx: Context): Session {
 }
 const firstTopics: Step = { kind: 'topics', team: 'morning', peek: false };
 
+/** Na wspólnym urządzeniu informator widzi domyślnie same numery. */
+export const SHARED_DEVICE_RULES: Rules = { ...DEFAULT_RULES, numbersOnly: true };
+
 export interface Setup {
-  readonly limits?: Limits;
+  readonly rules?: Rules;
   readonly usedWords?: readonly string[];
 }
 
 export function newSession(
   ctx: Context,
-  { limits = DEFAULT_LIMITS, usedWords = [] }: Setup = {},
+  { rules = SHARED_DEVICE_RULES, usedWords = [] }: Setup = {},
 ): Session {
   const state = apply(
     { ...createState(), usedWords },
@@ -74,7 +77,7 @@ export function newSession(
     { type: 'join', id: 'morning', name: 'Poranna' },
     { type: 'join', id: 'evening', name: 'Wieczorna' },
     { type: 'setMode', id: 'morning', mode: 'live' },
-    { type: 'setLimits', id: 'morning', limits },
+    { type: 'setRules', id: 'morning', rules },
     { type: 'start', id: 'morning' },
   );
   return { state, step: firstTopics };

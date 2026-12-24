@@ -20,7 +20,7 @@ Pobieżne wyszukiwanie nie pokazało gry o tej nazwie. Przed publikacją trzeba 
 
 ## Zasady gry
 
-Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zaliczy 2 wpadki, przegrywa. Obie liczby można zmienić w ustawieniach przed startem, od 1 do 5.
+Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zaliczy 2 wpadki, przegrywa. Obie liczby można zmienić w ustawieniach przed startem, od 1 do 5. Tam też wybiera się, czy rywale zgadują od drugiej rundy (domyślnie), czy strzelają już w pierwszej.
 
 ### Przygotowanie
 
@@ -75,7 +75,7 @@ Zasady wygranej są te same co w trybie online. Nie ma pisania tropów ani czatu
 Cała grupa może grać na jednym telefonie, tablecie lub laptopie, do którego gracze podchodzą po kolei.
 
 1. Najpierw podchodzi Redakcja Poranna i sprawdza swoje 4 tematy, potem robi to Wieczorna.
-2. W swojej turze podchodzi informator redakcji i ogląda wylosowany układ. Informator rywali podchodzi dopiero po rozliczeniu tej tury.
+2. W swojej turze podchodzi informator redakcji i ogląda wylosowany układ. Domyślnie widzi same numery, a w ustawieniach można dodać obok nich tematy. Informator rywali podchodzi dopiero po rozliczeniu tej tury.
 3. Sekret widać wyłącznie podczas przytrzymania przycisku. Między osobami ekran jest zasłonięty i mówi, kto ma podejść.
 4. W trakcie rundy redakcja może jeszcze raz podejrzeć swoje tematy.
 5. Po rozmowie gra odsłania układ, a gracze dopisują przeciek i wpadkę.

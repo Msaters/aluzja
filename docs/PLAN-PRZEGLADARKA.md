@@ -93,13 +93,13 @@ W tym trybie nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wy�
 
 Na starcie można wybrać grę na jednym telefonie, tablecie lub laptopie. Leży na środku, a gracze podchodzą do niego po kolei. Nie trzeba zakładać pokoju, podawać imion ani mieć internetu po otwarciu strony.
 
-| Krok              | Co widać na urządzeniu                                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Ustawienia        | Przed startem: ile przecieków wygrywa i ile wpadek przegrywa, od 1 do 5, domyślnie po 2                                         |
-| Losowanie tematów | „Podchodzi Redakcja Poranna”. Tematy widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Wieczorną |
-| Początek tury     | „Podchodzi informator Porannej”. Przytrzymuje przycisk, zapamiętuje swój układ, np. 4-2-1, i zasłania ekran                     |
-| Rozmowa           | Ekran wspólny: numer rundy, wynik i przycisk do ponownego podejrzenia własnych tematów                                          |
-| Odsłonięcie       | Układ tej redakcji dla wszystkich, przeciek i wpadka dopisywane jednym dotknięciem. Potem taka sama tura Wieczornej             |
+| Krok              | Co widać na urządzeniu                                                                                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ustawienia        | Przed startem: ile przecieków wygrywa i ile wpadek przegrywa, od 1 do 5, domyślnie po 2, od której rundy zgadują rywale i czy informator widzi tylko numery |
+| Losowanie tematów | „Podchodzi Redakcja Poranna”. Tematy widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Wieczorną                             |
+| Początek tury     | „Podchodzi informator Porannej”. Przytrzymuje przycisk, zapamiętuje swój układ, np. 4-2-1, i zasłania ekran                                                 |
+| Rozmowa           | Ekran wspólny: numer rundy, wynik i przycisk do ponownego podejrzenia własnych tematów                                                                      |
+| Odsłonięcie       | Układ tej redakcji dla wszystkich, przeciek i wpadka dopisywane jednym dotknięciem. Potem taka sama tura Wieczornej                                         |
 
 Trzy zabezpieczenia przed podejrzeniem:
 
@@ -111,10 +111,10 @@ Partia zapisuje się w przeglądarce, więc przypadkowe odświeżenie strony jej
 
 ### Komunikaty
 
-| Kierunek       | Komunikaty                                                                                                                                                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Gracz → serwer | `join`, `switchTeam`, `setMode`, `setTimer`, `setLimits`, `start`, `submitClues`, `select`, `confirm`, `chat`, `next`, `guessTopics`, `rematch`, a w trybie na żywo także `claimInformer`, `reveal` i `mark` |
-| Serwer → gracz | `view` (cały widok gracza), `chat`, `error`                                                                                                                                                                  |
+| Kierunek       | Komunikaty                                                                                                                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gracz → serwer | `join`, `switchTeam`, `setMode`, `setTimer`, `setRules`, `start`, `submitClues`, `select`, `confirm`, `chat`, `next`, `guessTopics`, `rematch`, a w trybie na żywo także `claimInformer`, `reveal` i `mark` |
+| Serwer → gracz | `view` (cały widok gracza), `chat`, `error`                                                                                                                                                                 |
 
 Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jest mały, a powrót po zerwaniu połączenia działa wtedy tak samo jak zwykła aktualizacja.
 
@@ -145,7 +145,7 @@ Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jes
 - [x] Start z wyborem „Jedno urządzenie”
 - [x] Podchodzenie po tematy: Poranna, potem Wieczorna
 - [x] Pełna tura Porannej, a dopiero po niej tura Wieczornej
-- [x] Ustawienia przed grą: ile przecieków wygrywa i ile wpadek przegrywa
+- [x] Ustawienia przed grą: ile przecieków wygrywa, ile wpadek przegrywa, od której rundy zgadują rywale i co widzi informator
 - [x] Ekran wspólny, odsłonięcie, wynik, dogrywka i rewanż
 - [x] Zapis partii w przeglądarce i działanie bez internetu po otwarciu strony
 - [x] Ekran nie gaśnie w trakcie partii, jeśli przeglądarka na to pozwala
@@ -234,4 +234,6 @@ Potwierdzone 24 grudnia 2026:
 4. **Tryb na żywo:** aplikacja losuje tematy i układy, zaznaczanie typów jest nieobowiązkowe, a tropy i narady odbywają się na głos i na kartce.
 5. **Jedno urządzenie:** w trybie na żywo cała grupa może grać na jednym telefonie, do którego gracze podchodzą po kolei po tematy i układy.
 6. **Kolejność na żywo:** najpierw cała tura jednej redakcji z odgadywaniem i wynikiem, a dopiero potem losuje druga.
-7. **Koniec gry:** liczbę przecieków do wygranej i wpadek do przegranej ustawia się przed startem, domyślnie po 2.
+7. **Koniec gry:** liczbę przecieków do wygranej i wpadek do przegranej ustawia się przed startem, domyślnie po 2. Wynik sprawdza się po turach obu redakcji.
+8. **Zgadywanie rywali:** w ustawieniach wybiera się, czy zaczynają od drugiej rundy (domyślnie), czy od pierwszej.
+9. **Widok informatora:** na jednym urządzeniu widzi domyślnie same numery, a tematy obok nich można włączyć w ustawieniach.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Action, type State, type Team, viewFor } from '../src';
+import { type Action, DEFAULT_RULES, type State, type Team, viewFor } from '../src';
 import { context, errorOf, lobby, play } from './helpers';
 
 const ctx = context(5);
@@ -111,11 +111,27 @@ describe('tryb na żywo', () => {
     });
   });
 
+  it('w ustawieniach można pozwolić rywalom zgadywać już w pierwszej rundzie', () => {
+    const rules = { ...DEFAULT_RULES, rivalsFrom: 1 } as const;
+    let s = play(start({ type: 'setRules', id: 'a', rules }), ctx, claim('morning'));
+    s = play(s, ctx, ...pick(s, 'b', 'morning'), reveal('morning'));
+    expect(s.results.at(-1)).toMatchObject({ round: 1, rival: 'hit' });
+    expect(viewFor(s, 'b')?.score.evening.leaks).toBe(1);
+    s = play(s, ctx, { ...leakFrom('morning'), value: null } as Action);
+    expect(viewFor(s, 'b')?.score.evening.leaks).toBe(0);
+  });
+
+  it('domyślnie rywale nie typują w pierwszej rundzie', () => {
+    const s = play(start(), ctx, claim('morning'));
+    const guess: Action = { type: 'select', id: 'b', target: 'morning', slot: 0, value: 1 };
+    expect(errorOf(s, ctx, guess)).toBe('not_allowed');
+  });
+
   it('liczbę wpadek i przecieków ustawia się przed grą', () => {
     const limits = (leaks: number, slips: number, id = 'a'): Action => ({
-      type: 'setLimits',
+      type: 'setRules',
       id,
-      limits: { leaks, slips },
+      rules: { ...DEFAULT_RULES, leaks, slips },
     });
     let s = play(start(limits(3, 1)), ctx, ...turn('morning', slip('morning')), ...turn('evening'));
     expect(s).toMatchObject({ phase: 'finished', winner: 'evening', round: 1 });
@@ -125,11 +141,11 @@ describe('tryb na żywo', () => {
     expect(s).toMatchObject({
       phase: 'finished',
       winner: 'morning',
-      limits: { leaks: 1, slips: 3 },
+      rules: { leaks: 1, slips: 3 },
     });
     const l = lobby(ctx);
-    expect(errorOf(l, ctx, limits(0, 2))).toBe('limits_invalid');
-    expect(errorOf(l, ctx, limits(2, 6))).toBe('limits_invalid');
+    expect(errorOf(l, ctx, limits(0, 2))).toBe('rules_invalid');
+    expect(errorOf(l, ctx, limits(2, 6))).toBe('rules_invalid');
     expect(errorOf(l, ctx, limits(3, 3, 'b'))).toBe('not_allowed');
     expect(errorOf(start(), ctx, limits(3, 3))).toBe('wrong_phase');
   });

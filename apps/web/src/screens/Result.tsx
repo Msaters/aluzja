@@ -2,6 +2,7 @@ import {
   isComplete,
   type Result as RoundResult,
   rivalOf,
+  rivalsGuess,
   TEAMS,
   type View,
   verdict,
@@ -39,8 +40,14 @@ function Mark({ on, label, note, onToggle }: MarkProps) {
   );
 }
 
-function TeamResult({ result, send }: { result: RoundResult; send: (event: Event) => void }) {
-  const { team, round, own, rival, ownGuess, rivalGuess } = result;
+interface TeamResultProps {
+  result: RoundResult;
+  withRival: boolean;
+  send: (event: Event) => void;
+}
+
+function TeamResult({ result, withRival, send }: TeamResultProps) {
+  const { team, own, rival, ownGuess, rivalGuess } = result;
   const note = (base: string, guess: RoundResult['ownGuess']) =>
     isComplete(guess) ? `${base}, ${text.guessed(guess.join('-'))}` : base;
   return (
@@ -55,7 +62,7 @@ function TeamResult({ result, send }: { result: RoundResult; send: (event: Event
         note={note(text.slipNote, ownGuess)}
         onToggle={() => send({ type: 'mark', target: team, field: 'own', on: own !== 'miss' })}
       />
-      {round > 1 && (
+      {withRival && (
         <Mark
           on={rival === 'hit'}
           label={text.leak(rivalOf(team))}
@@ -69,7 +76,7 @@ function TeamResult({ result, send }: { result: RoundResult; send: (event: Event
 
 export function Result({ view, send }: { view: View; send: (event: Event) => void }) {
   const result = view.results.at(-1);
-  const outcome = verdict(view.results, view.round, view.limits);
+  const outcome = verdict(view.results, view.round, view.rules);
   const label =
     result?.team === 'morning'
       ? text.nextTurn('evening')
@@ -82,7 +89,7 @@ export function Result({ view, send }: { view: View; send: (event: Event) => voi
     <Screen>
       <span>{text.round(view.round)}</span>
       <Heading title={text.resultTitle}>{text.resultLead}</Heading>
-      {result && <TeamResult result={result} send={send} />}
+      {result && <TeamResult result={result} withRival={rivalsGuess(view)} send={send} />}
       <div className={ui.pair}>
         {TEAMS.map((team) => (
           <ScoreCard key={team} team={team} view={view} />

@@ -15,12 +15,17 @@ export const text = {
   back: 'Wróć',
 
   settingsTitle: 'Ustawienia gry',
-  settingsLead: 'Im wyższe liczby, tym dłuższa partia.',
   limit: { leaks: 'Przecieki do wygranej', slips: 'Wpadki do przegranej' },
   limitNote: {
     leaks: 'Redakcja dostaje przeciek, gdy odgadnie układ rywali.',
     slips: 'Redakcja dostaje wpadkę, gdy nie odgadnie własnego układu.',
   },
+  rivalsFrom: 'Rywale zgadują od rundy',
+  rivalsFromNote: 'W pierwszej nie znają jeszcze tropów, więc mogą tylko strzelać.',
+  informerSees: 'Informator widzi',
+  informerSeesNote: 'Przy samych numerach musi pamiętać, jaki temat kryje się pod każdym z nich.',
+  numbersOnly: 'Same numery',
+  numbersAndTopics: 'Numery i tematy',
   startGame: 'Zaczynamy',
 
   covered: 'Zasłonięte',
@@ -33,12 +38,14 @@ export const text = {
   topicsLead: 'Razem albo po jednej osobie. Zapamiętajcie lub zapiszcie swoje cztery tematy.',
   codeTitle: (t: Team) => `Podchodzi informator ${teamGenitive[t]}`,
   codeLead: 'Tylko jedna osoba, w każdej rundzie inna. Podaj po jednym tropie w tej kolejności.',
+  codeLeadNumbers:
+    'Tylko jedna osoba, w każdej rundzie inna. To numery Waszych tematów. Podaj po jednym tropie w tej kolejności.',
 
   round: (n: number) => `Runda ${n}`,
   tableTitle: (t: Team) => `Tropy ${teamGenitive[t]}`,
-  tableFirst: (t: Team) =>
+  tableAlone: (t: Team) =>
     `Informator ${teamGenitive[t]} mówi na głos trzy tropy, a jego redakcja odgaduje układ. Rywale typują od drugiej rundy, gdy znają już wcześniejsze tropy.`,
-  tableLater: (t: Team) =>
+  tableBoth: (t: Team) =>
     `Informator ${teamGenitive[t]} mówi na głos trzy tropy. Układ odgadują obie redakcje: najpierw rywale, potem swoi.`,
   peekTopics: 'Tematy',
   peekCode: 'Układ',
@@ -88,7 +95,7 @@ export const text = {
 export const rules: readonly { title: string; body: string }[] = [
   {
     title: 'Cel',
-    body: 'Dwa przecieki wygrywają, a dwie wpadki przegrywają. Obie liczby możecie zmienić przed startem.',
+    body: 'Dwa przecieki wygrywają, a dwie wpadki przegrywają. Obie liczby możecie zmienić w ustawieniach.',
   },
   {
     title: 'Tematy',
@@ -100,7 +107,7 @@ export const rules: readonly { title: string; body: string }[] = [
   },
   {
     title: 'Typowanie',
-    body: 'Układ odgadują obie redakcje. Rywale dołączają od drugiej rundy, bo wtedy znają już wcześniejsze tropy.',
+    body: 'Układ odgadują obie redakcje. Rywale dołączają od drugiej rundy, bo wtedy znają już wcześniejsze tropy. W ustawieniach możecie pozwolić im strzelać już w pierwszej.',
   },
   {
     title: 'Wynik',

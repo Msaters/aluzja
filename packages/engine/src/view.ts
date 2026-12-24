@@ -3,11 +3,11 @@ import { rivalOf, scoreOf } from './rules';
 import type {
   Code,
   Draft,
-  Limits,
   Mode,
   Phase,
   Player,
   Result,
+  Rules,
   Score,
   State,
   Team,
@@ -36,7 +36,7 @@ export interface View {
   readonly hostId: string;
   readonly players: readonly Player[];
   readonly timerSec: number | null;
-  readonly limits: Limits;
+  readonly rules: Rules;
   readonly deadline: number | null;
   readonly round: number;
   readonly active: Team;
@@ -88,7 +88,7 @@ export function viewFor(state: State, playerId: string): View | null {
     hostId: state.hostId,
     players: state.players,
     timerSec: state.timerSec,
-    limits: state.limits,
+    rules: state.rules,
     deadline: state.deadline,
     round: state.round,
     active: state.active,

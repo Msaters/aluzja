@@ -1,36 +1,86 @@
-import { type Limits, MAX_LIMIT, MIN_LIMIT } from '@przeciek/engine';
+import { MAX_LIMIT, MIN_LIMIT, type Rules } from '@przeciek/engine';
 import { useState } from 'react';
 import { text } from '../text';
-import { Button, Digits, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { Button, Choice, Heading, LinkButton, Screen, ui } from '../ui/ui';
 
-const OPTIONS = Array.from({ length: MAX_LIMIT - MIN_LIMIT + 1 }, (_, i) => MIN_LIMIT + i);
+const LIMITS = Array.from({ length: MAX_LIMIT - MIN_LIMIT + 1 }, (_, i) => MIN_LIMIT + i);
+
+interface SettingProps<T extends number | boolean> {
+  title: string;
+  note: string;
+  options: readonly T[];
+  show?: (option: T) => string;
+  value: T;
+  onPick: (value: T) => void;
+}
+
+function Setting<T extends number | boolean>({
+  title,
+  note,
+  options,
+  show = String,
+  value,
+  onPick,
+}: SettingProps<T>) {
+  return (
+    <section className={ui.setting} aria-label={title}>
+      <h2>{title}</h2>
+      <p className={ui.muted}>{note}</p>
+      <Choice
+        options={options}
+        value={value}
+        label={(option) => `${title}: ${show(option)}`}
+        show={show}
+        onPick={onPick}
+      />
+    </section>
+  );
+}
 
 interface SettingsProps {
-  initial: Limits;
-  onStart: (limits: Limits) => void;
+  initial: Rules;
+  onStart: (rules: Rules) => void;
   onBack: () => void;
 }
 
-/** Ile przecieków wygrywa i ile wpadek przegrywa. Wybór dotyczy całej partii i rewanży. */
+/** Zasady wybierane przed startem. Obowiązują całą partię i rewanże. */
 export function Settings({ initial, onStart, onBack }: SettingsProps) {
-  const [limits, setLimits] = useState(initial);
+  const [rules, setRules] = useState(initial);
+  const change = (patch: Partial<Rules>) => setRules({ ...rules, ...patch });
   return (
     <Screen>
-      <Heading title={text.settingsTitle}>{text.settingsLead}</Heading>
-      {(['leaks', 'slips'] as const).map((kind) => (
-        <section key={kind} className={ui.setting} aria-label={text.limit[kind]}>
-          <h2>{text.limit[kind]}</h2>
-          <p className={ui.muted}>{text.limitNote[kind]}</p>
-          <Digits
-            options={OPTIONS}
-            value={limits[kind]}
-            label={(n) => `${text.limit[kind]}: ${n}`}
-            onPick={(n) => setLimits({ ...limits, [kind]: n })}
-          />
-        </section>
-      ))}
+      <Heading title={text.settingsTitle} />
+      <Setting
+        title={text.limit.leaks}
+        note={text.limitNote.leaks}
+        options={LIMITS}
+        value={rules.leaks}
+        onPick={(leaks) => change({ leaks })}
+      />
+      <Setting
+        title={text.limit.slips}
+        note={text.limitNote.slips}
+        options={LIMITS}
+        value={rules.slips}
+        onPick={(slips) => change({ slips })}
+      />
+      <Setting
+        title={text.rivalsFrom}
+        note={text.rivalsFromNote}
+        options={[1, 2] as const}
+        value={rules.rivalsFrom}
+        onPick={(rivalsFrom) => change({ rivalsFrom })}
+      />
+      <Setting
+        title={text.informerSees}
+        note={text.informerSeesNote}
+        options={[true, false]}
+        show={(numbersOnly) => (numbersOnly ? text.numbersOnly : text.numbersAndTopics)}
+        value={rules.numbersOnly}
+        onPick={(numbersOnly) => change({ numbersOnly })}
+      />
       <div className={ui.actions}>
-        <Button onClick={() => onStart(limits)}>{text.startGame}</Button>
+        <Button onClick={() => onStart(rules)}>{text.startGame}</Button>
         <LinkButton onClick={onBack}>{text.back}</LinkButton>
       </div>
     </Screen>

@@ -1,6 +1,6 @@
-import { DEFAULT_LIMITS, viewFor } from '@przeciek/engine';
+import { viewFor } from '@przeciek/engine';
 import { useEffect, useState } from 'react';
-import type { Event, Session } from './game/session';
+import { type Event, type Session, SHARED_DEVICE_RULES } from './game/session';
 import { useSession } from './game/useSession';
 import { useWakeLock } from './game/useWakeLock';
 import { Finished, Tiebreak } from './screens/End';
@@ -40,7 +40,7 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
     case 'table':
       return <Table view={morning} send={send} onQuit={onLeave} />;
     case 'guesses':
-      return <Guesses target={state.active} round={state.round} views={views} send={send} />;
+      return <Guesses target={state.active} views={views} send={send} />;
     case 'result':
       return <Result view={morning} send={send} />;
     case 'tiebreak':
@@ -67,9 +67,9 @@ export function App() {
   if (place === 'settings')
     return (
       <Settings
-        initial={session?.state.limits ?? DEFAULT_LIMITS}
-        onStart={(limits) => {
-          start(limits);
+        initial={session?.state.rules ?? SHARED_DEVICE_RULES}
+        onStart={(rules) => {
+          start(rules);
           setPlace('game');
         }}
         onBack={() => setPlace('start')}

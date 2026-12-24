@@ -1,14 +1,15 @@
 import {
-  areLimitsValid,
+  areRulesValid,
   CLUES_PER_CODE,
   checkClues,
   countTopicHits,
-  DEFAULT_LIMITS,
+  DEFAULT_RULES,
   drawCode,
   drawTopics,
   isComplete,
   matches,
   normalize,
+  rivalsGuess,
   TOPICS_PER_TEAM,
   tidy,
   verdict,
@@ -43,7 +44,7 @@ export function createState(): State {
     hostId: '',
     players: [],
     timerSec: DEFAULT_TIMER_SEC,
-    limits: DEFAULT_LIMITS,
+    rules: DEFAULT_RULES,
     deadline: null,
     round: 0,
     topics: null,
@@ -162,7 +163,7 @@ function resolveTurn(state: State, team: Team): State {
       ? 'miss'
       : null;
   const rival: Outcome =
-    state.round > 1 && isComplete(turn.rivalDraft)
+    rivalsGuess(state) && isComplete(turn.rivalDraft)
       ? matches(turn.rivalDraft, turn.code)
         ? 'hit'
         : 'miss'
@@ -183,7 +184,7 @@ function resolveTurn(state: State, team: Team): State {
 function maybeReveal(state: State, ctx: Context, force = false): State {
   if (!state.turns) return state;
   const turn = state.turns[state.active];
-  const rivalDone = state.round === 1 || turn.rivalConfirmed;
+  const rivalDone = !rivalsGuess(state) || turn.rivalConfirmed;
   if (!force && !(turn.ownConfirmed && rivalDone)) return state;
   return {
     ...resolveTurn(state, state.active),
@@ -193,7 +194,7 @@ function maybeReveal(state: State, ctx: Context, force = false): State {
 }
 
 function endRound(state: State, ctx: Context): State {
-  const v = verdict(state.results, state.round, state.limits);
+  const v = verdict(state.results, state.round, state.rules);
   if (v === 'continue') return startRound(state, ctx);
   if (v === 'tiebreak')
     return { ...state, phase: 'tiebreak', deadline: deadlineAfter(state.timerSec, ctx.now) };
@@ -249,7 +250,7 @@ function select(
   const own = player.team === target;
   // Na żywo jeden telefon służy całej redakcji, więc informator też może zaznaczać.
   if (own && !live && turn.informerId === player.id) return fail('not_allowed');
-  if (!own && state.round === 1) return fail('not_allowed');
+  if (!own && !rivalsGuess(state)) return fail('not_allowed');
   if (own ? turn.ownConfirmed : turn.rivalConfirmed) return fail('not_allowed');
   if (!Number.isInteger(slot) || slot < 0 || slot >= CLUES_PER_CODE)
     return fail('selection_invalid');
@@ -267,7 +268,7 @@ function confirm(state: State, player: Player, target: Team, ctx: Context): Redu
   const turn = state.turns[target];
   const own = player.team === target;
   if (own && turn.informerId === player.id) return fail('not_allowed');
-  if (!own && state.round === 1) return fail('not_allowed');
+  if (!own && !rivalsGuess(state)) return fail('not_allowed');
   if (!isComplete(own ? turn.ownDraft : turn.rivalDraft)) return fail('selection_incomplete');
   const next = setTurn(state, target, own ? { ownConfirmed: true } : { rivalConfirmed: true });
   return ok(maybeReveal(next, ctx));
@@ -385,12 +386,12 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
         return fail('timer_invalid');
       return ok({ ...state, timerSec: s });
     }
-    case 'setLimits': {
+    case 'setRules': {
       if (!lobby) return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
-      if (!areLimitsValid(action.limits)) return fail('limits_invalid');
-      const { leaks, slips } = action.limits;
-      return ok({ ...state, limits: { leaks, slips } });
+      if (!areRulesValid(action.rules)) return fail('rules_invalid');
+      const { leaks, slips, rivalsFrom, numbersOnly } = action.rules;
+      return ok({ ...state, rules: { leaks, slips, rivalsFrom, numbersOnly } });
     }
     case 'start':
       if (!lobby) return fail('wrong_phase');
@@ -424,7 +425,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     case 'mark': {
       if (state.phase !== 'live' || !state.turns) return fail('wrong_phase');
       if (!state.turns[action.target].revealed) return fail('not_revealed');
-      if (action.field === 'rival' && state.round === 1) return fail('not_allowed');
+      if (action.field === 'rival' && !rivalsGuess(state)) return fail('not_allowed');
       const results = state.results.map((r) =>
         r.round === state.round && r.team === action.target
           ? { ...r, [action.field]: action.value }
@@ -454,7 +455,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
         ...createState(),
         mode: state.mode,
         timerSec: state.timerSec,
-        limits: state.limits,
+        rules: state.rules,
         hostId: state.hostId,
         players: state.players,
         usedWords: state.usedWords,
