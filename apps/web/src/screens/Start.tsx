@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { Session } from '../game/session';
 import { type GuideEntry, text } from '../text';
 import { Icon, type IconName } from '../ui/Icon';
-import { LookLink } from '../ui/LookSetting';
+import { LookLink, ModeSwitch } from '../ui/LookSetting';
 import { Button, Heading, Screen, ui } from '../ui/ui';
 import { Entries } from './Entries';
 import { HowTo } from './HowTo';
@@ -43,6 +43,9 @@ export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onInst
   return (
     <main className={s.start}>
       <header className={s.intro}>
+        <div className={s.mode}>
+          <ModeSwitch />
+        </div>
         <h1 className={s.name}>{text.title}</h1>
         <p className={s.lead}>{text.lead}</p>
         <p className={ui.muted}>{text.startNote}</p>

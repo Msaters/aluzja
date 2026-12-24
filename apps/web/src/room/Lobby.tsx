@@ -15,7 +15,7 @@ import { HowTo } from '../screens/HowTo';
 import { Setting } from '../screens/Settings';
 import { ThemeSetting } from '../screens/ThemeSetting';
 import { text } from '../text';
-import { LookSetting } from '../ui/LookSetting';
+import { LookSetting, ModeSwitch } from '../ui/LookSetting';
 import { useTeamNames, useWording } from '../ui/theme';
 import { ActionBar, Button, ConfirmLink, Group, Heading, Screen, TeamLabel, ui } from '../ui/ui';
 import { RoomSettings } from './RoomSettings';
@@ -175,7 +175,10 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
     <Screen wide>
       <div className={ui.columns}>
         <div className={ui.column}>
-          <Heading title={text.room.lobby}>{text.room.lobbyLead}</Heading>
+          <div className={ui.top}>
+            <Heading title={text.room.lobby}>{text.room.lobbyLead}</Heading>
+            <ModeSwitch />
+          </div>
           <Invite code={code} />
           <div className={ui.pair}>
             {TEAMS.map((team) => (

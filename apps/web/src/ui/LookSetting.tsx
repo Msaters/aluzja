@@ -1,7 +1,8 @@
 import { type ReactNode, useState } from 'react';
 import { text } from '../text';
+import { Icon } from './Icon';
 import s from './LookSetting.module.css';
-import { changeLook, MODES, STYLES, useLook } from './look';
+import { changeLook, MODES, STYLES, useDark, useLook } from './look';
 import { Choice, LinkButton, Sheet, ui } from './ui';
 
 /** Styl i jasny albo ciemny ekran. Zmiana działa od razu i tylko na tym urządzeniu. */
@@ -40,6 +41,22 @@ export function LookSetting({ bare }: { bare?: boolean }) {
         onPick={(option) => changeLook({ mode: option })}
       />
     </section>
+  );
+}
+
+/** Jednym dotknięciem zmienia ekran na ciemny albo jasny. */
+export function ModeSwitch() {
+  const next = useDark() ? 'light' : 'dark';
+  return (
+    <button
+      type="button"
+      className={s.mode}
+      aria-label={text.look.switchTo(text.look.modes[next])}
+      onClick={() => changeLook({ mode: next })}
+    >
+      <Icon name={next === 'dark' ? 'moon' : 'sun'} />
+      {text.look.modes[next]}
+    </button>
   );
 }
 
