@@ -242,9 +242,11 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
     earlier < 0 ? 'Temat nieznany' : `wieczór ${earlier + 1}`,
   );
   await taken.click();
-  await expect(taken).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page(m2), `Trop 1: ${evening2[0]}`)).toHaveAttribute('aria-pressed', 'true');
   await taken.click();
   await expect(taken).toHaveAttribute('aria-pressed', 'false');
+  // Druga osoba czeka na każdy ruch, bo w chwili zdjęcia tropu położyłaby inny.
+  await expect(button(page(m2), `Trop 1: ${evening2[0]}`)).toHaveAttribute('aria-pressed', 'false');
   await taken.click();
   await expect(button(page(m2), `Trop 1: ${evening2[0]}`)).toHaveAttribute('aria-pressed', 'true');
   await expect(page(e1).getByRole('button', { pressed: true })).toHaveCount(0);
