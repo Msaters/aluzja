@@ -86,4 +86,4 @@ Do zmiany zależności używaj npm 11 (`npx npm@11 install`). npm 10 przerywa ic
 | `packages/protocol` | Komunikaty między graczem a serwerem, ich sprawdzanie i kody pokoi                                        |
 | `apps/web`          | Strona (React)                                                                                            |
 | `apps/server`       | Serwer (Cloudflare Worker, jeden Durable Object na pokój)                                                 |
-| `data/hasla.csv`    | 288 haseł w 12 kategoriach                                                                                |
+| `data/hasla.csv`    | 606 haseł w sześciu paczkach                                                                              |

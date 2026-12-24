@@ -1,5 +1,6 @@
+import { DEFAULT_RULES, PACKS, TOPICS_PER_TEAM } from '@przeciek/engine';
 import { z } from 'zod';
-import { type ClientMessage, MAX_CHAT_LENGTH } from './messages';
+import { type ClientMessage, MAX_CHAT_LENGTH, type Ratings } from './messages';
 
 /** Najdłuższy uczciwy komunikat, czyli cztery tematy z dogrywki, ma dużo poniżej 1 KB. */
 export const MAX_MESSAGE_LENGTH = 2_000;
@@ -9,6 +10,14 @@ const outcome = z.enum(['hit', 'miss']).nullable();
 /** Dokładne reguły sprawdza silnik i to on zwraca czytelny błąd. Tu odpadają tylko śmieci. */
 const text = z.string().max(MAX_CHAT_LENGTH);
 const just = <T extends string>(type: T) => z.object({ type: z.literal(type) });
+
+/** Oceny haseł po partii: `POST /api/ratings`. */
+const ratings: z.ZodType<Ratings> = z.object({
+  votes: z
+    .array(z.object({ word: text, good: z.boolean() }))
+    .min(1)
+    .max(2 * TOPICS_PER_TEAM),
+});
 
 const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('join'), name: text }),
@@ -28,6 +37,11 @@ const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion('type', [
       slips: z.number(),
       rivalsFrom: z.union([z.literal(1), z.literal(2)]),
       numbersOnly: z.boolean(),
+      // Strona otwarta przed wprowadzeniem paczek jeszcze ich nie wysyła.
+      packs: z
+        .array(z.enum(PACKS))
+        .max(PACKS.length)
+        .default([...DEFAULT_RULES.packs]),
     }),
   }),
   just('start'),
@@ -55,11 +69,14 @@ const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion('type', [
 ]);
 
 /** Zwraca `null`, gdy to nie jest poprawny komunikat. Nieznane pola znikają. */
-export function parseClientMessage(data: string): ClientMessage | null {
+function parse<T>(schema: z.ZodType<T>, data: string): T | null {
   if (data.length > MAX_MESSAGE_LENGTH) return null;
   try {
-    return clientMessage.safeParse(JSON.parse(data)).data ?? null;
+    return schema.safeParse(JSON.parse(data)).data ?? null;
   } catch {
     return null;
   }
 }
+
+export const parseClientMessage = (data: string) => parse(clientMessage, data);
+export const parseRatings = (data: string) => parse(ratings, data);

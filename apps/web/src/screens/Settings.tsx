@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { teamNamesOf, text } from '../text';
 import { LookSetting } from '../ui/LookSetting';
 import { Button, Choice, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { PackSetting } from './PackSetting';
 import s from './Settings.module.css';
 
 const LIMITS = Array.from({ length: MAX_LIMIT - MIN_LIMIT + 1 }, (_, i) => MIN_LIMIT + i);
@@ -64,6 +65,7 @@ export function RulesForm({ rules, online = false, onChange }: RulesFormProps) {
   const change = (patch: Partial<Rules>) => onChange({ ...rules, ...patch });
   return (
     <>
+      <PackSetting packs={rules.packs} onChange={(packs) => change({ packs })} />
       {!online && (
         <Setting
           title={text.scoring}

@@ -1,8 +1,9 @@
 import './theme.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App, HAS_SERVER } from './App';
+import { App } from './App';
 import { prepareOffline } from './install';
+import { HAS_SERVER } from './server';
 import { startLook } from './ui/look';
 
 const root = document.getElementById('root');
