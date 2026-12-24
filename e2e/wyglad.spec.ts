@@ -98,8 +98,8 @@ test('długie okno przewija się do końca, a „Zamknij” zostaje na górze', 
   await page.goto('/');
   await button(page, /Zasady w skrócie/).click();
   const sheet = page.getByRole('dialog');
-  await sheet.hover();
-  await page.mouse.wheel(0, 5_000);
+  // Kółka myszy nie ma w mobilnym WebKicie.
+  await sheet.evaluate((e) => e.scrollTo(0, e.scrollHeight));
   await expect
     .poll(() => sheet.evaluate((e) => e.scrollHeight - e.clientHeight - e.scrollTop))
     .toBeLessThan(2);

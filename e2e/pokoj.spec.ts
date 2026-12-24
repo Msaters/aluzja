@@ -386,7 +386,9 @@ test('start, zasady i dołączanie są czytelne na każdej szerokości', async (
   await checkScreen(page);
   await button(page, 'Grasz pierwszy raz? Zasady w skrócie').click();
   const rules = page.getByRole('dialog', { name: 'Zasady w skrócie' });
-  await expect(rules.getByRole('listitem')).toHaveCount(6);
+  await expect(rules.getByRole('listitem')).toHaveCount(5);
+  await checkScreen(page);
+  await rules.getByText('Szczegóły').click();
   await expect(rules.getByText('Przez internet')).toBeVisible();
   await checkScreen(page);
   await button(rules, 'Zamknij').click();
@@ -397,7 +399,7 @@ test('start, zasady i dołączanie są czytelne na każdej szerokości', async (
   await page.getByLabel('Twoje imię').fill('Ola');
   await checkScreen(page);
   await button(page, 'Zasady w skrócie').click();
-  await expect(rules.getByRole('listitem')).toHaveCount(6);
+  await expect(rules.getByRole('listitem')).toHaveCount(5);
   await page.keyboard.press('Escape');
   await expect(rules).toHaveCount(0);
   await expect(page.getByLabel('Twoje imię')).toHaveValue('Ola');
