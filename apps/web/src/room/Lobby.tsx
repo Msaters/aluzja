@@ -13,15 +13,14 @@ import {
   type View,
 } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { Setup } from '../game/session';
 import { HowTo } from '../screens/HowTo';
 import { Setting } from '../screens/Settings';
 import { text } from '../text';
 import { Ask } from '../ui/GameBar';
 import { LookSetting, ModeSwitch } from '../ui/LookSetting';
-import { useTeamNames, useWording } from '../ui/theme';
-import { loadTheme } from '../ui/themeChoice';
+import { useTeamNames } from '../ui/teamNames';
 import {
   ActionBar,
   Button,
@@ -33,6 +32,7 @@ import {
   TeamLabel,
   ui,
 } from '../ui/ui';
+import { words } from '../wording';
 import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
 import { inviteLink } from './seat';
@@ -224,7 +224,6 @@ interface LobbyProps {
 }
 
 export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
-  const words = useWording();
   const [editing, setEditing] = useState(false);
   const [resetting, setResetting] = useState(false);
   const { paused } = view;
@@ -233,12 +232,6 @@ export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
   const [inviting, setInviting] = useState(false);
   // Bez drugiego telefonu gra się na tym jednym, podając go sobie.
   const alone = live && devicesOf(view.players).length === 1;
-  // Przez internet cały pokój mówi słowami z opcji gospodarza.
-  const theme = isHost && !live && !paused ? loadTheme() : view.rules.theme;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: tylko gdy zmienia się gospodarz albo tryb gry
-  useEffect(() => {
-    if (theme !== view.rules.theme) send({ type: 'setRules', rules: { ...view.rules, theme } });
-  }, [isHost, live, paused]);
   const host = view.players.find((p) => p.id === view.hostId)?.name ?? '';
   const min = minPerTeam(view.mode);
   const present = (team: Team) => view.players.filter((p) => p.team === team && p.connected).length;
@@ -247,7 +240,7 @@ export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
   const playHere = () => {
     const namesOf = (team: Team) => view.players.filter((p) => p.team === team).map((p) => p.name);
     onPlayHere({
-      rules: { ...view.rules, theme: loadTheme() },
+      rules: view.rules,
       teamNames: view.teamNames,
       timerSec: view.timerSec,
       names: { morning: namesOf('morning'), evening: namesOf('evening') },
@@ -255,7 +248,7 @@ export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
   };
 
   if (editing && isHost && !paused)
-    return <RoomSettings view={view} send={send} theme={theme} onDone={() => setEditing(false)} />;
+    return <RoomSettings view={view} send={send} onDone={() => setEditing(false)} />;
 
   return (
     <Screen wide>
@@ -322,7 +315,7 @@ export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
             </Group>
           )}
           <Group>
-            <LookSetting />
+            <LookSetting chat={!live} />
           </Group>
         </div>
       </div>

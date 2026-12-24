@@ -54,14 +54,18 @@ it('odrzuca śmieci i akcje zarezerwowane dla serwera', () => {
   expect(parse({ type: 'start', extra: 'x'.repeat(MAX_MESSAGE_LENGTH) })).toBeNull();
 });
 
-it('strona otwarta przed wprowadzeniem paczek i motywów dalej może zmieniać zasady', () => {
-  const { packs, theme, ...older } = DEFAULT_RULES;
+it('strona otwarta przed wprowadzeniem paczek dalej może zmieniać zasady', () => {
+  const { packs, ...older } = DEFAULT_RULES;
   expect(parse({ type: 'setRules', rules: older })).toEqual({
     type: 'setRules',
-    rules: { ...older, packs, theme },
+    rules: { ...older, packs },
   });
   expect(parse({ type: 'setRules', rules: { ...older, packs: ['nieznana'] } })).toBeNull();
-  expect(parse({ type: 'setRules', rules: { ...older, theme: 'nieznany' } })).toBeNull();
+  // Strona otwarta przed usunięciem motywów wysyła jeszcze to pole, a serwer je pomija.
+  expect(parse({ type: 'setRules', rules: { ...older, packs, theme: 'cynk' } })).toEqual({
+    type: 'setRules',
+    rules: { ...older, packs },
+  });
 });
 
 it('przyjmuje najwyżej osiem ocen naraz', () => {

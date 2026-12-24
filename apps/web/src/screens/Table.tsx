@@ -4,8 +4,9 @@ import { Clock } from '../room/Clock';
 import { text } from '../text';
 import { GameBar, RoundLabel } from '../ui/GameBar';
 import { Icon } from '../ui/Icon';
-import { useTeamNames, useWording } from '../ui/theme';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, Heading, ScoreCard, Screen, ui } from '../ui/ui';
+import { words } from '../wording';
 import s from './Table.module.css';
 import { TurnEnd } from './TurnEnd';
 
@@ -60,7 +61,6 @@ interface TableProps {
 
 /** Ekran wspólny na czas rozmowy. Nie pokazuje żadnych sekretów. */
 export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
-  const words = useWording();
   const names = useTeamNames();
   const speaker = speakerOf(view.players, view.active, view.round);
   const counted = view.rules.scoring === 'guesses';

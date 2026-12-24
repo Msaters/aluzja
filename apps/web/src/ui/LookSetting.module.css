@@ -160,3 +160,13 @@
   width: 20px;
   height: 20px;
 }
+
+.chat {
+  margin-top: 20px;
+}
+
+.chat h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}

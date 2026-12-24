@@ -18,9 +18,9 @@ import { Table } from './screens/Table';
 import { HAS_SERVER } from './server';
 import { installing, text } from './text';
 import { GameBar, RoundLabel } from './ui/GameBar';
-import { GameTheme } from './ui/theme';
-import { loadTheme } from './ui/themeChoice';
+import { TeamNamesContext } from './ui/teamNames';
 import { Button } from './ui/ui';
+import { teamNamesOf } from './wording';
 
 interface GameProps {
   session: Session;
@@ -180,7 +180,7 @@ export function App() {
   if (place === 'settings')
     return (
       <Settings
-        initial={{ ...(session?.state.rules ?? SHARED_DEVICE_RULES), theme: loadTheme() }}
+        initial={session?.state.rules ?? SHARED_DEVICE_RULES}
         initialNames={session?.state.teamNames ?? NO_TEAM_NAMES}
         confirmLabel={text.startGame}
         onConfirm={(rules, teamNames) => {
@@ -192,9 +192,9 @@ export function App() {
     );
   if (place === 'game' && session)
     return (
-      <GameTheme theme={session.state.rules.theme} teamNames={session.state.teamNames}>
+      <TeamNamesContext value={teamNamesOf(session.state.teamNames)}>
         <Game session={session} send={send} onLeave={() => setPlace('start')} />
-      </GameTheme>
+      </TeamNamesContext>
     );
   return (
     <Start

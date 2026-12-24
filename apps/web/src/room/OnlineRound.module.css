@@ -787,3 +787,25 @@
     min-height: 140px;
   }
 }
+
+/* ---------- Mały czat na komputerze: pigułka obok ikon, a miejsce po czacie zostaje dla gry ---------- */
+@media (min-width: 1000px) {
+  .tools > button {
+    flex: 0 1 auto;
+    max-width: 280px;
+  }
+
+  .round[data-chat="small"][data-phase] .top {
+    padding-right: 480px;
+  }
+
+  :global([data-style="skupienie"]) .round[data-chat="small"] {
+    grid-template-rows: auto auto 1fr 0;
+    padding-bottom: 28px;
+    row-gap: 24px;
+  }
+
+  :global([data-style="stol"]) .round[data-chat="small"] {
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+  }
+}

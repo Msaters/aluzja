@@ -1,6 +1,6 @@
 import { rivalsGuess, type View } from '@przeciek/engine';
-import { useWording } from '../ui/theme';
 import { Button, ui } from '../ui/ui';
+import { words } from '../wording';
 import { type MarkAction, Marks, nextLabel } from './Marks';
 
 interface TurnEndProps {
@@ -10,7 +10,6 @@ interface TurnEndProps {
 
 /** Zakończenie tury, gdy typów nie ma w aplikacji, więc nie ma też czego odsłaniać. */
 export function TurnEnd({ view, send }: TurnEndProps) {
-  const words = useWording();
   const turn = view.turns?.[view.active];
   const { scoring } = view.rules;
   if (!turn || scoring === 'guesses') return null;

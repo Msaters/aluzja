@@ -1,8 +1,9 @@
 import { type Rules, type Score, TEAMS, type Team } from '@przeciek/engine';
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
 import { text } from '../text';
+import { CRESTS, HIT, words } from '../wording';
 import { Icon, type IconName } from './Icon';
-import { useTeamNames, useWording } from './theme';
+import { useTeamNames } from './teamNames';
 import s from './ui.module.css';
 
 export { s as ui };
@@ -151,10 +152,9 @@ export function TeamLabel({ team }: { team: Team }) {
 
 /** Znak drużyny. Różni się kształtem, a nie tylko kolorem. */
 export function Crest({ team }: { team: Team }) {
-  const words = useWording();
   return (
     <span className={s.crest} data-team={team} aria-hidden="true">
-      <Icon name={words.crests[team]} />
+      <Icon name={CRESTS[team]} />
     </span>
   );
 }
@@ -187,7 +187,6 @@ interface ScoreView {
 
 /** Wynik obu drużyn w pasku nad grą. */
 export function ScoreLine({ view: { score, rules } }: { view: ScoreView }) {
-  const words = useWording();
   const names = useTeamNames();
   return (
     <div className={s.scoreLine}>
@@ -204,7 +203,7 @@ export function ScoreLine({ view: { score, rules } }: { view: ScoreView }) {
             )}
           >
             <Crest team={team} />
-            <Pips icon={words.plusIcon} value={leaks} limit={rules.leaks} />
+            <Pips icon={HIT} value={leaks} limit={rules.leaks} />
             <Pips icon="cross" value={slips} limit={rules.slips} />
           </span>
         );
@@ -283,7 +282,6 @@ export function ScoreCard({
   view: ScoreView;
   children?: ReactNode;
 }) {
-  const words = useWording();
   const score = view.score[team];
   const { name } = useTeamNames()[team];
   return (

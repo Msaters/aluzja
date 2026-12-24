@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { askThen, button, checkScreen, chooseTheme } from './telefony';
+import { askThen, button, checkScreen } from './telefony';
 
 /** Przytrzymuje przycisk, czyta sekret i puszcza. */
 async function peekSecret(page: Page): Promise<string[]> {
@@ -321,29 +321,22 @@ test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page 
   await expect(page.getByRole('region', { name: 'Bardzo Długie Nazwy!' })).toBeVisible();
 });
 
-test('partia w innym motywie mówi jego słowami od ustawień po wynik', async ({ page }) => {
+test('partia zapisana jeszcze z motywem gra dalej zwykłymi słowami', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Gra na jednym urządzeniu').click();
-  // Bez wyboru w opcjach gra mówi zwykłymi słowami, a ustawienia partii o motyw nie pytają.
-  await expect(page.getByText('Motyw')).toHaveCount(0);
-  await expect(page.getByLabel('Pierwsza drużyna')).toHaveAttribute('placeholder', 'Drużyna A');
-  await chooseTheme(page, 'Drugie dno');
-  await page.reload();
-  await button(page, 'Gra na jednym urządzeniu').click();
-  await expect(page.getByLabel('Pierwsza drużyna')).toHaveAttribute('placeholder', 'Walizki');
-  await button(page, 'Rewizje do wygranej: 1').click();
-  await button(page, 'Rywale zgadują od rundy: 1').click();
-  await button(page, 'Liczenie punktów: Automatycznie').click();
   await button(page, 'Zaczynamy').click();
-
-  await handOver(page, 'Podchodzi siatka Walizki');
-  await handOver(page, 'Podchodzi siatka Parasole');
-  await handOver(page, 'Podchodzi przemytnik Walizek');
+  await page.evaluate(() => {
+    const key = 'przeciek:jedno-urzadzenie';
+    const saved = JSON.parse(localStorage.getItem(key) ?? '');
+    saved.session.state.rules.theme = 'cynk';
+    localStorage.setItem(key, JSON.stringify(saved));
+    localStorage.setItem('przeciek:motyw', 'cynk');
+  });
   await page.reload();
   await button(page, 'Wróć do partii').click();
-  await expect(page.getByRole('region', { name: 'Parasole' })).toContainText('Konfiskaty');
-  await expect(page.getByText(/redakcj|informator|wpadk|przeciek/i)).toHaveCount(0);
-  await checkScreen(page);
+  await handOver(page, 'Podchodzi drużyna A');
+  await handOver(page, 'Podchodzi drużyna B');
+  await playTurn(page, 'drużyny A');
 });
 
 test('można wybrać paczki haseł, a po partii ocenić hasła', async ({ page }) => {

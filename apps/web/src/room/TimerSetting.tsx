@@ -2,7 +2,7 @@ import type { View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { Setting } from '../screens/Settings';
 import { text } from '../text';
-import { useWording } from '../ui/theme';
+import { words } from '../wording';
 
 /** Zero oznacza grę bez limitu. */
 const TIMERS = [60, 90, 120, 180, 0] as const;
@@ -14,7 +14,6 @@ interface TimerSettingProps {
 
 /** Czas na ruch da się zmienić tylko przed grą. */
 export function TimerSetting({ view, send }: TimerSettingProps) {
-  const words = useWording();
   return (
     <Setting<number>
       title={text.room.timer}

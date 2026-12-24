@@ -8,7 +8,8 @@ import {
 } from '@przeciek/engine';
 import { codeText, text } from '../text';
 import { Icon } from '../ui/Icon';
-import { useTeamNames, useWording } from '../ui/theme';
+import { useTeamNames } from '../ui/teamNames';
+import { HIT, words } from '../wording';
 import s from './Outcomes.module.css';
 
 export const guessed = (draft: Result['ownGuess']) => (isComplete(draft) ? codeText(draft) : null);
@@ -21,11 +22,10 @@ interface RowProps {
 }
 
 function Row({ outcome, scores, children }: RowProps) {
-  const words = useWording();
   const scored = outcome === scores;
   return (
     <li data-scored={scored}>
-      {scored && <Icon name={scores === 'hit' ? words.plusIcon : 'cross'} />}
+      {scored && <Icon name={scores === 'hit' ? HIT : 'cross'} />}
       <span>{children}</span>
     </li>
   );
@@ -33,7 +33,6 @@ function Row({ outcome, scores, children }: RowProps) {
 
 /** Co wyszło z typów obu redakcji i kto dostał za to punkt. */
 export function Outcomes({ view, result }: { view: View; result: Result }) {
-  const words = useWording();
   const names = useTeamNames();
   const { team, own, rival } = result;
   const [ownName, rivalName] = [names[team], names[rivalOf(team)]];

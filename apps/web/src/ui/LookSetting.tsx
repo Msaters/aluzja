@@ -1,12 +1,18 @@
 import { text } from '../text';
 import { Icon } from './Icon';
 import s from './LookSetting.module.css';
-import { changeLook, MODES, STYLES, useDark, useLook } from './look';
+import { CHATS, changeLook, MODES, STYLES, useDark, useLook } from './look';
 import { Choice, ui } from './ui';
 
-/** Styl i jasny albo ciemny ekran. Zmiana działa od razu i tylko na tym urządzeniu. */
-export function LookSetting({ bare }: { bare?: boolean }) {
-  const { style, mode } = useLook();
+interface LookSettingProps {
+  bare?: boolean;
+  /** Wybór czatu ma sens tylko tam, gdzie można grać przez internet. */
+  chat?: boolean;
+}
+
+/** Styl, kolory i czat. Zmiana działa od razu i tylko na tym urządzeniu. */
+export function LookSetting({ bare, chat }: LookSettingProps) {
+  const { style, mode, chat: size } = useLook();
   return (
     <section className={ui.setting} aria-label={text.look.title}>
       {!bare && <h2>{text.look.title}</h2>}
@@ -39,6 +45,19 @@ export function LookSetting({ bare }: { bare?: boolean }) {
         show={(option) => text.look.modes[option]}
         onPick={(option) => changeLook({ mode: option })}
       />
+      {chat && (
+        <div className={s.chat}>
+          <h3>{text.look.chat}</h3>
+          <p className={ui.muted}>{text.look.chatNote}</p>
+          <Choice
+            options={CHATS}
+            value={size}
+            label={(option) => text.look.chatSize(text.look.chats[option])}
+            show={(option) => text.look.chats[option]}
+            onPick={(option) => changeLook({ chat: option })}
+          />
+        </div>
+      )}
     </section>
   );
 }

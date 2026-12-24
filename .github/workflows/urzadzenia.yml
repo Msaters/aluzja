@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       link:
-        description: Link do pokoju, na przykład https://przeciek.przeciek.workers.dev/#ABC234
-        default: https://przeciek.przeciek.workers.dev/
+        description: Link do pokoju, na przykład https://gra.aluzja.workers.dev/#ABC234
+        default: https://gra.aluzja.workers.dev/
       urzadzenia:
         description: Kto ma dołączyć
         type: choice

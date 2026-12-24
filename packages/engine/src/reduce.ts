@@ -585,12 +585,12 @@ function step(state: State, action: Action, ctx: Context): Reduced {
       // Na żywo zasady można zmienić także w trakcie partii, bo wszyscy siedzą razem.
       if ((!lobby || state.paused) && state.phase !== 'live') return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
-      const { scoring, leaks, slips, rivalsFrom, numbersOnly, packs, theme } = action.rules;
+      const { scoring, leaks, slips, rivalsFrom, numbersOnly, packs } = action.rules;
       if (!areRulesValid(action.rules) || (state.mode === 'online' && scoring !== 'guesses'))
         return fail('rules_invalid');
       return ok({
         ...state,
-        rules: { scoring, leaks, slips, rivalsFrom, numbersOnly, packs, theme },
+        rules: { scoring, leaks, slips, rivalsFrom, numbersOnly, packs },
       });
     }
     case 'start':

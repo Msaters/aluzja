@@ -8,8 +8,9 @@ import { text } from '../text';
 import { GameBar, RoundLabel } from '../ui/GameBar';
 import { HoldToReveal } from '../ui/HoldToReveal';
 import { SecretList } from '../ui/SecretList';
-import { useTeamNames, useWording } from '../ui/theme';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, Heading, LinkButton, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
+import { words } from '../wording';
 import { Clock, type Timing } from './Clock';
 import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
@@ -23,7 +24,6 @@ interface LiveTurnProps {
 
 /** Trwająca tura na własnym telefonie gracza albo całej redakcji. */
 export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
-  const words = useWording();
   const names = useTeamNames();
   // Partia zaczyna się od tematów, a potem można do nich wrócić w każdej chwili.
   const [open, setOpen] = useState<'topics' | 'settings' | null>(
