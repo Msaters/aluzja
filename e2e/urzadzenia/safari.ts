@@ -83,34 +83,34 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
     if (!id) throw new Error(`brak na ekranie: ${xpath}`);
     return `${session}/element/${id}`;
   };
+  const reference = (element: string) => ({ [ELEMENT]: element.split('/').at(-1) });
 
   return {
-    open: async (url) => {
-      await call('POST', `${session}/url`, { url });
-      // Pierwsze dotknięcie zamyka podpowiedzi samego Safari, które zasłaniają stronę.
-      if (where === 'iphone')
-        await call('POST', `${await first('//h1')}/click`, {}).catch(() => {});
-    },
+    open: (url) => call('POST', `${session}/url`, { url }),
     count: async (xpath) => (await all(xpath)).length,
     text: async (xpath) => call('GET', `${await first(xpath)}/text`),
     attribute: async (xpath, name) => call('GET', `${await first(xpath)}/attribute/${name}`),
-    click: async (xpath) => call('POST', `${await first(xpath)}/click`, {}),
+    click: async (xpath) => {
+      const element = await first(xpath);
+      // Na przeciążonym symulatorze krótkie stuknięcie zmienia się w przytrzymanie, więc klika strona.
+      if (where === 'iphone') await run('arguments[0].click()', [reference(element)]);
+      else await call('POST', `${element}/click`, {});
+    },
     type: async (xpath, value) => {
       const field = await first(xpath);
-      try {
-        await call('POST', `${field}/click`, {});
-        await call('POST', `${field}/clear`, {});
-        await call('POST', `${field}/value`, { text: value });
-      } catch (error) {
-        // Gdy zawodzi klawiatura symulatora, partia toczy się dalej, a w logu zostaje ślad.
-        console.log(`${where}: pisanie bez klawiatury, ${error}`);
+      if (where === 'iphone') {
         await run(
           `const [field, value] = arguments;
+          field.focus();
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, value);
           field.dispatchEvent(new Event('input', { bubbles: true }));`,
-          [{ [ELEMENT]: field.split('/').at(-1) }, value],
+          [reference(field), value],
         );
+        return;
       }
+      await call('POST', `${field}/click`, {});
+      await call('POST', `${field}/clear`, {});
+      await call('POST', `${field}/value`, { text: value });
     },
     run,
     photo: async (name) => {
@@ -121,9 +121,10 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
     },
     ...(where === 'iphone'
       ? {
+          slow: true,
           hold: async (name: string, photo: string) => {
             const button = await first(`//button[normalize-space(.)="${name}"]`);
-            const origin = { [ELEMENT]: button.split('/').at(-1) };
+            const origin = reference(button);
             // Sterownik odpowiada dopiero po puszczeniu, więc zdjęcie robi się obok.
             setTimeout(
               () =>

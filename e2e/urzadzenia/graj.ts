@@ -5,7 +5,7 @@
  * Z adresem bez kodu pierwsze urządzenie zakłada pokój i czeka na PLAYERS osób, najwyżej WAIT minut.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { type Device, holdSecret, play, type Report } from './gracz.ts';
+import { type Device, holdSecret, lookAway, play, type Report } from './gracz.ts';
 
 const NAMES: Record<string, string> = {
   android: 'Android',
@@ -69,7 +69,8 @@ const reports = await Promise.all(
       if (report || !device) return report ?? failed(name, 'brak urządzenia');
       if (!complete) return failed(name, 'partia odwołana, bo zabrakło urządzenia');
       // Przed partią, bo po powrocie z innej aplikacji Android nie podaje już miejsca przycisku.
-      const problems = await holdSecret(device, link).catch((error) => [`${error}`]);
+      const holding = () => holdSecret(device, link).catch((error) => [`${error}`]);
+      const problems = device.slow ? [] : await holding();
       if (process.env.BEZ_PARTII) {
         return { name, browser: '', result: 'tylko przycisk z sekretem', seen: [], problems };
       }
@@ -82,6 +83,7 @@ const reports = await Promise.all(
         onRoom,
       });
       played.problems.push(...problems);
+      if (device.slow) played.problems.push(...(await lookAway(device)), ...(await holding()));
       return played;
     } catch (error) {
       return failed(name, error);

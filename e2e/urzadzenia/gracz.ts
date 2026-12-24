@@ -14,6 +14,8 @@ export interface Device {
   putAway?(ms: number): Promise<void>;
   /** Trzyma palec na przycisku i w tym czasie robi zdjęcie. */
   hold?(name: string, photo: string): Promise<void>;
+  /** Powolny symulator: wyjście do innej aplikacji i przytrzymanie sprawdzamy dopiero po partii. */
+  readonly slow?: boolean;
   close(): Promise<void>;
 }
 
@@ -60,6 +62,17 @@ export async function holdSecret(device: Device, link: string): Promise<string[]
   if (await device.count('//main//li')) problems.push('tematy widać po puszczeniu palca');
   await device.photo('po-przytrzymaniu');
   return problems;
+}
+
+/** Ktoś zerka do innej aplikacji i wraca. Gra ma się sama połączyć i dogonić resztę. */
+export async function lookAway(device: Device): Promise<string[]> {
+  if (!device.putAway) return [];
+  await device.putAway(15_000);
+  const back = Date.now();
+  while ((await device.count(LOST)) && Date.now() - back < 20_000) await sleep(200);
+  console.log(`powrót z innej aplikacji, połączenie po ${Date.now() - back} ms`);
+  await device.photo('po-powrocie');
+  return (await device.count(LOST)) ? ['po powrocie do gry nie wróciło połączenie'] : [];
 }
 
 interface Game {
@@ -202,15 +215,9 @@ export async function play(
       } else if (await device.count(button('Dalej'))) {
         await sleep(5_000);
         if (await device.count(button('Dalej'))) await device.click(button('Dalej'));
-      } else if (!away && device.putAway && /pisze tropy|Tropy wysłane/.test(title)) {
-        // Ktoś zerka do innej aplikacji i wraca. Gra ma się sama połączyć i dogonić resztę.
+      } else if (!away && !device.slow && /pisze tropy|Tropy wysłane/.test(title)) {
         away = true;
-        await device.putAway(15_000);
-        const back = Date.now();
-        while ((await device.count(LOST)) && Date.now() - back < 20_000) await sleep(200);
-        if (await device.count(LOST)) problems.push('po powrocie do gry nie wróciło połączenie');
-        log(`powrót z innej aplikacji, połączenie po ${Date.now() - back} ms`);
-        await device.photo(`${photos++}-po-powrocie`);
+        problems.push(...(await lookAway(device)));
       }
     } catch (error) {
       console.log(`${name}: ponawiam, ${String(error).split('\n')[0]}`);
