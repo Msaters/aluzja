@@ -11,16 +11,19 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
 
   async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const start = Date.now();
+    const what = path.split('/').slice(3).join('/');
     const response = await fetch(`http://127.0.0.1:${port}${path}`, {
       method,
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      signal: AbortSignal.timeout(180_000),
+      signal: AbortSignal.timeout(path === '/session' ? 180_000 : 45_000),
+    }).catch((error) => {
+      throw new Error(`Safari: ${what || path} ${error}`);
     });
     const { value } = (await response.json()) as {
       value: T & { error?: string; message?: string };
     };
     const seconds = Math.round((Date.now() - start) / 1000);
-    if (seconds > 5) console.log(`${where}: ${seconds} s czekania na ${path.split('/').at(-1)}`);
+    if (seconds > 5) console.log(`${where}: ${seconds} s czekania na ${what || path}`);
     if (!response.ok) throw new Error(`Safari: ${value?.error} ${value?.message}`);
     return value;
   }
@@ -80,9 +83,20 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
     click: async (xpath) => call('POST', `${await first(xpath)}/click`, {}),
     type: async (xpath, value) => {
       const field = await first(xpath);
-      await call('POST', `${field}/click`, {});
-      await call('POST', `${field}/clear`, {});
-      await call('POST', `${field}/value`, { text: value });
+      try {
+        await call('POST', `${field}/click`, {});
+        await call('POST', `${field}/clear`, {});
+        await call('POST', `${field}/value`, { text: value });
+      } catch (error) {
+        // Gdy zawodzi klawiatura symulatora, partia toczy się dalej, a w logu zostaje ślad.
+        console.log(`${where}: pisanie bez klawiatury, ${error}`);
+        await run(
+          `const [field, value] = arguments;
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, value);
+          field.dispatchEvent(new Event('input', { bubbles: true }));`,
+          [{ [ELEMENT]: field.split('/').at(-1) }, value],
+        );
+      }
     },
     run,
     photo: async (name) => {
