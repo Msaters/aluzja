@@ -26,7 +26,7 @@ import s from './room.module.css';
 interface LiveTurnProps {
   view: View;
   timing: Timing;
-  send: (message: ClientMessage) => void;
+  send: (message: ClientMessage) => boolean;
   onLeave: () => void;
 }
 
