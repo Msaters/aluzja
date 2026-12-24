@@ -1,5 +1,4 @@
-import { PACKS, type Pack, TOPICS_PER_TEAM } from '@przeciek/engine';
-import { countWords } from '../game/words';
+import { PACKS, type Pack } from '@przeciek/engine';
 import { text } from '../text';
 import { Tick, ui } from '../ui/ui';
 import s from './PackSetting.module.css';
@@ -15,7 +14,6 @@ export function PackSetting({ packs, onChange }: PackSettingProps) {
     const next = PACKS.filter((p) => (p === pack) !== packs.includes(p));
     if (next.length > 0) onChange(next);
   };
-  const count = countWords(packs);
   return (
     <section className={ui.setting} aria-label={text.packs}>
       <h2>{text.packs}</h2>
@@ -35,9 +33,6 @@ export function PackSetting({ packs, onChange }: PackSettingProps) {
           </button>
         ))}
       </div>
-      <p className={ui.muted}>
-        {text.packsCount(count, Math.floor(count / (2 * TOPICS_PER_TEAM)))}
-      </p>
     </section>
   );
 }

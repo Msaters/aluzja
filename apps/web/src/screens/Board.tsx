@@ -1,7 +1,8 @@
-import type { Draft } from '@przeciek/engine';
-import { type CSSProperties, type ReactNode, useId } from 'react';
+import { type Draft, isComplete } from '@przeciek/engine';
+import { type CSSProperties, type RefObject, useEffect, useId, useRef } from 'react';
 import { usePlacement } from '../game/placement';
 import { text } from '../text';
+import { Button } from '../ui/ui';
 import s from './Board.module.css';
 
 const NUMBERS = [1, 2, 3, 4];
@@ -26,19 +27,67 @@ interface BoardProps {
   /** Co wiadomo o numerach. Bez tego widać same cyfry. */
   slots?: readonly Slot[];
   onPick: (slot: number, value: number | null) => void;
-  /** Przycisk zatwierdzenia. */
-  children: ReactNode;
+  confirmLabel: string;
+  onConfirm: () => void;
+}
+
+interface Keys {
+  type: (value: number) => void;
+  undo: () => void;
+  confirm: () => void;
+}
+
+/** Numery z klawiatury: 1–4 kładzie trop, Backspace cofa, a Enter zatwierdza cały typ. */
+function useKeys(board: RefObject<HTMLElement | null>, keys: Keys) {
+  const latest = useRef(keys);
+  useEffect(() => {
+    latest.current = keys;
+  });
+  useEffect(() => {
+    // Enter na przycisku wybranym myszą albo Tabem ma nacisnąć ten przycisk, a nie zatwierdzić typ.
+    let typing = false;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (target.closest('input, textarea') || document.querySelector('dialog[open]')) return;
+      const number = NUMBERS.includes(Number(e.key));
+      if (number || e.key === 'Backspace') {
+        e.preventDefault();
+        typing = true;
+        // Ramka na polu klikniętym wcześniej myliłaby się z wyborem z klawiatury.
+        if (board.current?.contains(target)) target.blur();
+        if (number) latest.current.type(Number(e.key));
+        else latest.current.undo();
+      } else if (e.key === 'Enter' && (typing || target === document.body)) {
+        e.preventDefault();
+        latest.current.confirm();
+      } else if (e.key === 'Tab') typing = false;
+    };
+    const onPointer = () => {
+      typing = false;
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [board]);
 }
 
 /** Trzy tropy i cztery numery. Stuknięcie w numer kładzie na nim trop, który jest na wierzchu. */
-export function Board({ draft: saved, clues, slots, onPick, children }: BoardProps) {
-  const { draft, active, take, tap } = usePlacement(saved, onPick);
+export function Board({ draft: saved, clues, slots, onPick, confirmLabel, onConfirm }: BoardProps) {
+  const placement = usePlacement(saved, onPick);
+  const { draft, active, take, tap } = placement;
+  const ready = isComplete(saved);
+  const board = useRef<HTMLDivElement>(null);
+  useKeys(board, { ...placement, confirm: () => ready && onConfirm() });
   const id = useId();
   const clueText = (slot: number) =>
     clues ? (clues[slot] ?? text.online.noClue) : text.clue(slot + 1);
   const big = active === null ? draft.join('-') : clueText(active);
   return (
-    <div className={s.board}>
+    <div className={s.board} ref={board}>
       <div className={s.stage} data-part="stage">
         <p className={s.big} style={fit(big, 2)}>
           {big}
@@ -67,7 +116,10 @@ export function Board({ draft: saved, clues, slots, onPick, children }: BoardPro
             </div>
           ))}
         </div>
-        {children}
+        <Button disabled={!ready} onClick={onConfirm}>
+          {confirmLabel}
+        </Button>
+        <p className={s.keys}>{text.board.keys}</p>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: to nie jest grupa pól formularza */}
       <div
@@ -97,6 +149,7 @@ export function Board({ draft: saved, clues, slots, onPick, children }: BoardPro
               <button
                 type="button"
                 className={s.hit}
+                aria-keyshortcuts={String(n)}
                 aria-pressed={lying >= 0}
                 aria-label={slot === null ? text.topic(n) : `${text.clue(slot + 1)}: ${n}`}
                 aria-describedby={known && `${id}-${n}`}

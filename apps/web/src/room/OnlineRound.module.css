@@ -432,7 +432,7 @@
   }
 
   :global([data-style="skupienie"]) .round [data-part="stage"] {
-    min-height: 34dvh;
+    min-height: calc(34dvh / var(--zoom));
   }
 
   :global([data-style="skupienie"]) .round {
@@ -643,8 +643,63 @@
   }
 }
 
+/* ---------- Duży monitor: części ekranu rosną, a siatka dalej wypełnia całe okno ---------- */
+@media (min-width: 1000px) {
+  .round > * {
+    --zoom: var(--big-screen, 1);
+    zoom: var(--zoom);
+  }
+}
+
+@media (min-width: 1800px) and (min-height: 880px) {
+  :global([data-style="skupienie"]) .round {
+    --big: 112px;
+    row-gap: 12px;
+  }
+
+  :global([data-style="skupienie"]) .round[data-phase="reveal"] .clues li {
+    min-height: 58px;
+    padding-block: 6px;
+  }
+
+  :global([data-style="skupienie"]) .round[data-phase="reveal"] .digit {
+    font-size: 42px;
+  }
+
+  :global([data-style="stol"]) .round {
+    grid-template-columns: 200px minmax(0, 1fr) 420px;
+    row-gap: 8px;
+  }
+
+  :global([data-style="stol"]) .round[data-phase="reveal"] .clues {
+    width: 360px;
+  }
+
+  :global([data-style="stol"]) .round .clues {
+    width: min(100%, 500px);
+  }
+
+  :global([data-style="stol"]) .round [data-part="stage"] {
+    gap: 10px;
+    padding-block: 14px 46px;
+  }
+
+  :global([data-style="stol"]) .round [data-part="tiles"] > div,
+  :global([data-style="stol"]) .archive li {
+    min-height: 172px;
+  }
+
+  .round[data-phase="reveal"] .outcomes li {
+    padding-block: 7px;
+  }
+}
+
 /* ---------- Niski laptop ---------- */
 @media (min-width: 1000px) and (max-height: 800px) {
+  :global([data-style="skupienie"]) .round {
+    --big: 104px;
+  }
+
   .round {
     row-gap: 10px;
   }

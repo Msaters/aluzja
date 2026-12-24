@@ -47,3 +47,19 @@
   background: var(--ink);
   color: var(--on-ink);
 }
+
+@media (min-width: 1200px) {
+  .marks {
+    gap: 14px;
+  }
+
+  .mark {
+    min-height: 72px;
+    padding-inline: 18px;
+    font-size: 18px;
+  }
+
+  .mark small {
+    font-size: 16px;
+  }
+}

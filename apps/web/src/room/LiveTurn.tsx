@@ -1,4 +1,4 @@
-import { isComplete, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
+import { rivalsGuess, speakerOf, TEAMS, type View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
 import { Board } from '../screens/Board';
@@ -46,7 +46,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
     return <RoomSettings view={view} send={send} onDone={() => setOpen(null)} />;
   if (open === 'topics')
     return (
-      <Screen team={team}>
+      <Screen team={team} split>
         <Heading title={text.room.topics(names[team])}>{text.room.topicsLead}</Heading>
         <HoldToReveal count={4}>
           <SecretList what="topics" team={team} view={view} />
@@ -57,6 +57,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
 
   const own = team === target;
   const informer = view.players.find((p) => p.id === turn.informerId);
+  const speaker = speakerOf(view.players, target, view.round);
   const isInformer = informer?.id === view.you;
   const both = rivalsGuess(view);
 
@@ -67,19 +68,38 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
 
   const lead = own
     ? !informer
-      ? text.room.needInformer
+      ? speaker
+        ? text.room.nowSpeaks(speaker)
+        : text.room.needInformer
       : isInformer
         ? rules.numbersOnly
           ? text.codeLeadNumbers
           : text.codeLead
-        : text.room.informerIs(informer.name)
+        : text.room.informerIs(speaker ?? informer.name)
     : both
       ? text.room.rivalsTurn
       : text.room.rivalsTurnListen;
 
+  const guess =
+    picks &&
+    (confirmed ? (
+      <p className={ui.muted}>{missing ? words.waitForGuess : text.tableReady}</p>
+    ) : (
+      <section className={s.guess} aria-label={text.codeOf(names[target])}>
+        <p className={ui.muted}>{own ? words.guessOwn : text.guessRival}</p>
+        <Board
+          key={`${view.round}-${target}`}
+          draft={turn.draft}
+          onPick={(slot, value) => send({ type: 'select', target, slot, value })}
+          confirmLabel={text.room.confirm}
+          onConfirm={() => send({ type: 'confirm', target })}
+        />
+      </section>
+    ));
+
   return (
     <Screen team={team} wide>
-      <div className={ui.columns}>
+      <div className={`${ui.columns} ${ui.roomy}`}>
         <div className={ui.column}>
           <div className={s.top}>
             <span>{text.round(view.round)}</span>
@@ -94,28 +114,11 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
               <SecretList what="code" team={target} view={view} />
             </HoldToReveal>
           )}
-          {picks &&
-            (confirmed ? (
-              <p className={ui.muted}>{missing ? words.waitForGuess : text.tableReady}</p>
-            ) : (
-              <section className={s.guess} aria-label={text.codeOf(names[target])}>
-                <p className={ui.muted}>{own ? words.guessOwn : text.guessRival}</p>
-                <Board
-                  key={`${view.round}-${target}`}
-                  draft={turn.draft}
-                  onPick={(slot, value) => send({ type: 'select', target, slot, value })}
-                >
-                  <Button
-                    disabled={!isComplete(turn.draft)}
-                    onClick={() => send({ type: 'confirm', target })}
-                  >
-                    {text.room.confirm}
-                  </Button>
-                </Board>
-              </section>
-            ))}
+          {!isInformer && guess}
         </div>
         <div className={ui.column}>
+          {/* Nad typem podpowiadającego jest już zasłonięty układ, więc typ idzie do drugiej kolumny. */}
+          {isInformer && guess}
           {rules.scoring !== 'none' && (
             <div className={ui.pair}>
               {TEAMS.map((t) => (

@@ -1,6 +1,6 @@
 .packs {
   display: grid;
-  margin: 8px -18px;
+  margin: 8px -18px -18px;
 }
 
 .pack {
@@ -49,4 +49,20 @@
   border-color: var(--ink);
   background: var(--ink);
   color: var(--on-ink);
+}
+
+/* Ostatni wiersz dochodzi do zaokrąglonego brzegu karty. */
+.pack:last-child {
+  border-radius: 0 0 19px 19px;
+}
+
+@media (min-width: 1200px) {
+  .packs {
+    margin: 10px -26px -24px;
+  }
+
+  .pack {
+    min-height: 68px;
+    padding-inline: 26px;
+  }
 }

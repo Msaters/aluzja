@@ -1,44 +1,51 @@
-import { THEMES, type Theme } from '@przeciek/engine';
+import { NO_TEAM_NAMES, THEMES, type Theme } from '@przeciek/engine';
+import { useState } from 'react';
 import { text } from '../text';
 import { wordingOf } from '../themes';
 import { Icon } from '../ui/Icon';
-import { useWording } from '../ui/theme';
-import { Choice, Crest, ui } from '../ui/ui';
+import { GameTheme } from '../ui/theme';
+import { loadTheme, saveTheme } from '../ui/themeChoice';
+import { Crest, ui } from '../ui/ui';
 import s from './ThemeSetting.module.css';
 
-interface ThemeSettingProps {
-  theme: Theme;
-  onPick: (theme: Theme) => void;
-}
-
-const nameOf = (theme: Theme) => wordingOf(theme).name;
-
-/** Motyw całej partii z podglądem znaków drużyn oraz nazw plusa i minusa. */
-export function ThemeSetting({ theme, onPick }: ThemeSettingProps) {
-  const words = useWording();
+/** Motyw słów w opcjach strony, z podglądem znaków drużyn oraz nazw plusa i minusa. */
+export function ThemeSetting() {
+  const [theme, setTheme] = useState(loadTheme);
+  const words = wordingOf(theme);
   return (
     <section className={ui.setting} aria-label={text.theme}>
-      <h2>{text.theme}</h2>
-      <p className={ui.muted}>{words.tag}</p>
-      <Choice
-        options={THEMES}
-        value={theme}
-        label={(option) => `${text.theme}: ${nameOf(option)}`}
-        show={nameOf}
-        onPick={onPick}
-      />
-      <p className={s.preview}>
-        <Crest team="morning" />
-        <Crest team="evening" />
-        <span>
-          <Icon name={words.plusIcon} />
-          {text.themePlus(words.plus)}
-        </span>
-        <span>
-          <Icon name="cross" />
-          {text.themeMinus(words.minus)}
-        </span>
-      </p>
+      <label className={s.pick}>
+        <span>{text.theme}</span>
+        <select
+          value={theme}
+          onChange={(e) => {
+            const next = e.target.value as Theme;
+            setTheme(next);
+            saveTheme(next);
+          }}
+        >
+          {THEMES.map((option) => (
+            <option key={option} value={option}>
+              {wordingOf(option).name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className={ui.muted}>{text.themeNote}</p>
+      <GameTheme theme={theme} teamNames={NO_TEAM_NAMES}>
+        <p className={s.preview}>
+          <Crest team="morning" />
+          <Crest team="evening" />
+          <span>
+            <Icon name={words.plusIcon} />
+            {text.themePlus(words.plus)}
+          </span>
+          <span>
+            <Icon name="cross" />
+            {text.themeMinus(words.minus)}
+          </span>
+        </p>
+      </GameTheme>
     </section>
   );
 }

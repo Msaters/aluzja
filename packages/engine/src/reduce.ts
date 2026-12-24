@@ -13,6 +13,7 @@ import {
   rivalsGuess,
   type Scores,
   scoreOf,
+  TEAMS,
   TOPICS_PER_TEAM,
   tidy,
   verdict,
@@ -35,6 +36,7 @@ import type {
 } from './types';
 
 export const MAX_PLAYERS = 8;
+export const MAX_PER_TEAM = MAX_PLAYERS - 2;
 export const MAX_NAME_LENGTH = 20;
 export const NO_TEAM_NAMES: TeamNames = { morning: null, evening: null };
 export const DEFAULT_TIMER_SEC = 90;
@@ -49,6 +51,8 @@ const withMode = (state: State, mode: Mode): State => ({
   ...state,
   mode,
   timerSec: mode === 'live' ? null : DEFAULT_TIMER_SEC,
+  // Przez internet każdy gra na swoim urządzeniu.
+  players: mode === 'live' ? state.players : state.players.filter((p) => !p.guest),
   rules: { ...state.rules, scoring: mode === 'live' ? 'marks' : 'guesses' },
 });
 
@@ -84,6 +88,19 @@ const fail = (error: ErrorCode): Reduced => ({ ok: false, error });
 
 export const membersOf = (state: State, team: Team): Player[] =>
   state.players.filter((p) => p.team === team);
+
+/** Osoby z własnym urządzeniem. */
+export const devicesOf = (players: readonly Player[]): Player[] => players.filter((p) => !p.guest);
+
+/**
+ * Kto podpowiada w tej rundzie, gdy w drużynie są osoby wpisane przez gospodarza.
+ * Bez nich `null`, bo wtedy rolę przejmuje się na własnym telefonie.
+ */
+export function speakerOf(players: readonly Player[], team: Team, round: number): string | null {
+  const members = players.filter((p) => p.team === team);
+  if (!members.some((p) => p.guest)) return null;
+  return members[(round - 1) % members.length]?.name ?? null;
+}
 
 /** W trybie na żywo wystarczy jedno urządzenie na redakcję. */
 export const minPerTeam = (mode: Mode): number => (mode === 'live' ? 1 : 2);
@@ -137,7 +154,7 @@ function startRound(state: State, ctx: Context): State {
 
 function startGame(state: State, ctx: Context): Reduced {
   const min = minPerTeam(state.mode);
-  if (membersOf(state, 'morning').length < min || membersOf(state, 'evening').length < min)
+  if (TEAMS.some((team) => devicesOf(membersOf(state, team)).length < min))
     return fail('teams_not_ready');
   const pool = ctx.words.filter((w) => state.rules.packs.includes(w.pack));
   const topics = drawTopics(pool, state.usedWords, ctx.random);
@@ -258,17 +275,35 @@ const cluesUsedBy = (state: State, team: Team): string[] =>
 function handOverHost(state: State): State {
   const host = state.players.find((p) => p.id === state.hostId);
   if (host) return state;
-  const next = state.players.find((p) => p.connected) ?? state.players[0];
+  const next = state.players.find((p) => p.connected) ?? devicesOf(state.players)[0];
   return { ...state, hostId: next?.id ?? '' };
+}
+
+/** Sprawdza, czy ktoś o tym imieniu może zająć miejsce. */
+function checkNewName(state: State, name: string): ErrorCode | null {
+  if (state.phase !== 'lobby') return 'wrong_phase';
+  if (state.players.length >= MAX_PLAYERS) return 'room_full';
+  if (name === '' || name.length > MAX_NAME_LENGTH) return 'name_invalid';
+  return state.players.some((p) => normalize(p.name) === normalize(name)) ? 'name_taken' : null;
+}
+
+function addGuest(state: State, team: Team, rawName: string): Reduced {
+  if (state.mode !== 'live') return fail('not_allowed');
+  const name = tidy(rawName);
+  const error = checkNewName(state, name);
+  if (error) return fail(error);
+  if (membersOf(state, team).length >= MAX_PER_TEAM) return fail('team_full');
+  let n = 1;
+  while (state.players.some((p) => p.id === `gosc-${n}`)) n++;
+  const guest: Player = { id: `gosc-${n}`, name, team, connected: false, guest: true };
+  return ok({ ...state, players: [...state.players, guest] });
 }
 
 function join(state: State, id: string, rawName: string): Reduced {
   if (state.players.some((p) => p.id === id)) return fail('not_allowed');
-  if (state.phase !== 'lobby') return fail('wrong_phase');
-  if (state.players.length >= MAX_PLAYERS) return fail('room_full');
   const name = tidy(rawName);
-  if (name === '' || name.length > MAX_NAME_LENGTH) return fail('name_invalid');
-  if (state.players.some((p) => normalize(p.name) === normalize(name))) return fail('name_taken');
+  const error = checkNewName(state, name);
+  if (error) return fail(error);
   const team: Team =
     membersOf(state, 'evening').length < membersOf(state, 'morning').length ? 'evening' : 'morning';
   const players = [...state.players, { id, name, team, connected: true }];
@@ -432,10 +467,12 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
       if (!isHost || !absent) return fail('not_allowed');
       return ok({ ...state, players: state.players.filter((p) => p !== absent) });
     }
+    case 'addGuest':
+      return isHost ? addGuest(state, action.team, action.name) : fail('not_allowed');
     case 'switchTeam': {
       if (!lobby) return fail('wrong_phase');
       if (player.team === action.team) return ok(state);
-      if (membersOf(state, action.team).length >= MAX_PLAYERS - 2) return fail('team_full');
+      if (membersOf(state, action.team).length >= MAX_PER_TEAM) return fail('team_full');
       const players = state.players.map((p) =>
         p.id === player.id ? { ...p, team: action.team } : p,
       );

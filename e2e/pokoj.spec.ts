@@ -2,6 +2,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import {
   button,
   checkScreen,
+  chooseTheme,
   closePhones,
   createRoom,
   joinByLink,
@@ -53,7 +54,7 @@ test.afterEach(closePhones);
 test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser }) => {
   const [ola, jan] = [await phone(browser), await phone(browser)];
   const link = await createRoom(ola.page, 'Ola');
-  await expect(button(ola.page, 'Zaczynamy')).toBeDisabled();
+  await expect(button(ola.page, 'Zaczynamy')).toHaveCount(0);
   await checkScreen(ola.page);
 
   // Drugie takie samo imię odpada, a po zmianie można dołączyć.
@@ -199,17 +200,70 @@ test('telefon po zerwaniu połączenia i odświeżeniu wraca na swoje miejsce', 
 
 test('szybkie zmiany ustawień nie giną, gdy serwer odpowiada wolno', async ({ browser }) => {
   const { page } = await phone(browser, 500);
+  await chooseTheme(page, 'Cynk');
   await createRoom(page, 'Ola');
-  await button(page, 'Motyw: Cynk').click();
   await button(page, 'Ustawienia gry').click();
   await page.getByRole('button', { name: /^(Pomyłki|Niewypały) do przegranej: 1$/ }).click();
   await button(page, /^Polska/).click();
   await button(page, /^Dwa słowa/).click();
   await button(page, /^Klasyczna/).click();
   await button(page, 'Gotowe').click();
-  await expect(page.getByText(/niewypały do przegranej: 1/)).toContainText(
-    'Motyw: Cynk. Hasła: Polska, Dwa słowa.',
-  );
+  await button(page, 'Ustawienia gry').click();
+  // Nic nie wróciło do stanu sprzed zmian, gdy przyszła odpowiedź na pierwszą z nich.
+  await page.waitForTimeout(1_500);
+  await button(page, 'Gotowe').click();
+  await button(page, 'Ustawienia gry').click();
+  for (const name of ['Niewypały do przegranej: 1', /^Polska/, /^Dwa słowa/])
+    await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, /^Klasyczna/)).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('gra na żywo na jednym urządzeniu z dopisanymi graczami', async ({ page }) => {
+  await createRoom(page, 'Ola');
+  // Na żywo kod jest potrzebny dopiero wtedy, gdy dołącza drugi telefon.
+  const code = page.getByRole('region', { name: 'Kod pokoju' });
+  await expect(code).toHaveCount(0);
+  await expect(page.getByText(/^Gra na żywo:/)).toHaveCount(0);
+
+  const first = page.getByLabel('Dopisz osobę: drużyna A', { exact: true });
+  const second = page.getByLabel('Dopisz osobę: drużyna B', { exact: true });
+  await first.fill('Ewa');
+  await first.press('Enter');
+  await expect(page.getByText('Ewa', { exact: true })).toBeVisible();
+  await second.fill('ewa');
+  await second.press('Enter');
+  await expect(page.getByRole('alert')).toHaveText('Takie imię już jest.');
+  await second.fill('Jan');
+  await button(page, '+ Dodaj: drużyna B').click();
+  await second.fill('Pomyłka');
+  await second.press('Enter');
+  await button(page, 'Usuń: Pomyłka').click();
+  await expect(page.getByText('Pomyłka', { exact: true })).toHaveCount(0);
+  await checkScreen(page);
+  await button(page, 'Dołącz drugi telefon').click();
+  await expect(code).toBeVisible();
+  await checkScreen(page);
+
+  await button(page, 'Gramy na tym urządzeniu').click();
+  for (const heading of ['Podchodzi drużyna A', 'Podchodzi drużyna B', 'Podchodzi Ola']) {
+    await expect(title(page)).toHaveText(heading);
+    await peek(page);
+    await checkScreen(page);
+    await button(page, 'Zasłoń i przekaż dalej').click();
+  }
+  await expect(page.getByText('Podpowiada Ola.')).toBeVisible();
+  await button(page, 'Teraz tura drużyny B').click();
+  // Jedna osoba w drużynie to nie kolejka, więc gra pyta o nią tak jak bez imion.
+  await expect(title(page)).toHaveText('Podchodzi podpowiadający drużyny B');
+  await peek(page);
+  await button(page, 'Zasłoń i przekaż dalej').click();
+  await button(page, 'Następna runda').click();
+  await expect(title(page)).toHaveText('Podchodzi Ewa');
+
+  // Pokój czeka razem z wpisanymi osobami.
+  await page.goto('/');
+  await button(page, /^Wróć do pokoju/).click();
+  await expect(page.getByText('Ewa', { exact: true })).toBeVisible();
 });
 
 test('zmiana ustawień w trakcie partii dociera do wszystkich', async ({ browser }) => {
@@ -290,32 +344,38 @@ test('drużyna wymyśla własną nazwę i widzą ją obie strony', async ({ brow
   await checkScreen(jan.page);
 });
 
-test('motyw wybiera gospodarz, a widzi go cały pokój', async ({ browser }) => {
+test('przez internet cały pokój ma motyw gospodarza, a na żywo każdy ma swój', async ({
+  browser,
+}) => {
   const [ola, jan] = [await phone(browser), await phone(browser)];
+  await chooseTheme(ola.page, 'Zmowa');
+  await chooseTheme(jan.page, 'Cynk');
   const link = await createRoom(ola.page, 'Ola');
   await joinByLink(jan.page, link, 'Jan');
-  await expect(jan.page.getByRole('region', { name: 'drużyna A' })).toBeVisible();
-  await expect(jan.page.getByRole('button', { name: /^Motyw/ })).toHaveCount(0);
-  await button(ola.page, 'Motyw: Zmowa').click();
+  await expect(ola.page.getByRole('region', { name: 'szajka Lisy' })).toBeVisible();
+  await expect(jan.page.getByRole('region', { name: /Lisy/ })).toHaveCount(0);
+  await button(ola.page, 'Tryb gry: Przez internet').click();
   for (const { page } of [ola, jan]) {
     await expect(page.getByRole('region', { name: 'szajka Lisy' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'szajka Kruki' })).toBeVisible();
-    await expect(page.getByText('Motyw: Zmowa.')).toBeVisible();
     await checkScreen(page);
   }
+  await expect(jan.page.getByText('Motyw: Zmowa.')).toBeVisible();
+  await button(ola.page, 'Tryb gry: Na żywo').click();
+  await expect(jan.page.getByRole('region', { name: /Lisy/ })).toHaveCount(0);
   // Własna nazwa wygrywa z nazwą z motywu.
   await button(jan.page, 'Zmień nazwę').click();
   await jan.page.getByLabel('Nazwa Waszej drużyny').fill('Żbiki');
   await button(jan.page, 'Zapisz').click();
   await expect(ola.page.getByRole('region', { name: 'drużyna Żbiki' })).toBeVisible();
   await button(jan.page, 'Zasady w skrócie').click();
-  await expect(jan.page.getByText('jedna osoba zostaje hersztem')).toBeVisible();
+  await expect(jan.page.getByText('jedna osoba zostaje hersztem')).toHaveCount(0);
   await button(jan.page, 'Zamknij').click();
 
   await button(ola.page, 'Zaczynamy').click();
   await expect(title(ola.page)).toHaveText('Hasła Lisów');
   await button(jan.page, 'Przejdź do gry').click();
-  await expect(title(jan.page)).toHaveText('Tura Lisów');
+  await expect(title(jan.page)).not.toHaveText('Tura Lisów');
   await checkScreen(jan.page);
 });
 
@@ -326,7 +386,9 @@ test('start, zasady i dołączanie są czytelne na każdej szerokości', async (
   await checkScreen(page);
   await button(page, 'Grasz pierwszy raz? Zasady w skrócie').click();
   const rules = page.getByRole('dialog', { name: 'Zasady w skrócie' });
-  await expect(rules.getByRole('listitem')).toHaveCount(6);
+  await expect(rules.getByRole('listitem')).toHaveCount(5);
+  await checkScreen(page);
+  await rules.getByText('Szczegóły').click();
   await expect(rules.getByText('Przez internet')).toBeVisible();
   await checkScreen(page);
   await button(rules, 'Zamknij').click();
@@ -337,7 +399,7 @@ test('start, zasady i dołączanie są czytelne na każdej szerokości', async (
   await page.getByLabel('Twoje imię').fill('Ola');
   await checkScreen(page);
   await button(page, 'Zasady w skrócie').click();
-  await expect(rules.getByRole('listitem')).toHaveCount(6);
+  await expect(rules.getByRole('listitem')).toHaveCount(5);
   await page.keyboard.press('Escape');
   await expect(rules).toHaveCount(0);
   await expect(page.getByLabel('Twoje imię')).toHaveValue('Ola');

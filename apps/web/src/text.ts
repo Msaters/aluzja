@@ -29,6 +29,18 @@ export const text = {
   newHere: 'Grasz pierwszy raz?',
   howTo: 'Zasady w skrócie',
   details: 'Szczegóły',
+  /** Jeden przykład prowadzi przez wszystkie kroki zasad. */
+  example: {
+    topics: ['zima', 'szkoła', 'morze', 'zegar'],
+    code: [4, 2, 1],
+    clues: ['budzik', 'tablica', 'śnieg'],
+    rivalGuess: [4, 3, 1],
+    steps: ['Hasła', 'Układ i skojarzenia', 'Zgadują swoi', 'Zgadują rywale', 'Koniec gry'],
+    topicsLabel: 'Przykładowe hasła: 1 zima, 2 szkoła, 3 morze, 4 zegar.',
+    codeLabel: 'Przykład: numer 4 to „budzik”, numer 2 to „tablica”, numer 1 to „śnieg”.',
+    ownLabel: 'Przykład: swoi typują 4-2-1.',
+    rivalsLabel: 'Przykład: rywale typują 4-3-1.',
+  },
   close: 'Zamknij',
   install: 'Zainstaluj na tym urządzeniu',
   installNow: 'Zainstaluj',
@@ -56,6 +68,7 @@ export const text = {
   board: {
     clues: 'Tropy',
     numbers: 'Numery',
+    keys: 'Klawisze: 1–4 wybiera numer, Backspace cofa, Enter zatwierdza.',
     unknown: 'Hasło nieznane',
     clue: (slot: number, clue: string | null, n: number | null) =>
       `Weź trop ${slot}${clue ? `, ${clue}` : ''}, ${n === null ? 'bez numeru' : `numer ${n}`}`,
@@ -89,9 +102,11 @@ export const text = {
     'dwa-slowa': 'Na przykład czarna owca, nocna zmiana',
     trudne: 'Same pojęcia, na przykład ironia, przypadek, wstyd',
   } satisfies Record<Pack, string>,
-  packsCount: (words: number, games: number) =>
-    `Wybrane hasła: ${words}. Partie bez powtórek: około ${games}.`,
+  options: 'Opcje',
+  optionsNote: 'Wygląd i motyw',
   theme: 'Motyw',
+  themeNote:
+    'Zmienia nazwy drużyn i opisy na tym urządzeniu. Przez internet cały pokój widzi motyw gospodarza.',
   themePlus: (name: string) => `plus: ${name}`,
   themeMinus: (name: string) => `minus: ${name}`,
   scoring: 'Liczenie punktów',
@@ -111,6 +126,9 @@ export const text = {
   toTable: 'Wróć do stołu',
 
   topicsTitle: (t: TeamName) => `Podchodzi ${t.full}`,
+  comesUp: (name: string) => `Podchodzi ${name}`,
+  turnFor: (t: TeamName) => `Kolej ${t.of}.`,
+  speaks: (name: string) => `Podpowiada ${name}.`,
   topicsLead: 'Razem albo po jednej osobie. Zapamiętajcie lub zapiszcie swoje cztery hasła.',
   codeLead: 'Tylko jedna osoba, w każdej rundzie inna. Podaj po jednym tropie w tej kolejności.',
   codeLeadNumbers:
@@ -192,6 +210,15 @@ export const text = {
 
     lobby: 'Pokój',
     lobbyLead: 'Pozostali dołączą z zaproszenia albo po wpisaniu tego kodu.',
+    lobbyAlone: 'Gracie na tym urządzeniu i podajecie je sobie.',
+    lobbyLive: 'Każda drużyna gra na swoim telefonie.',
+    addPhone: 'Dołącz drugi telefon',
+    startHere: 'Gramy na tym urządzeniu',
+    guestPlaceholder: 'Imię',
+    guestName: (t: TeamName) => `Dopisz osobę: ${t.full}`,
+    addGuest: (t: TeamName) => `+ Dodaj: ${t.full}`,
+    removeGuest: (name: string) => `Usuń: ${name}`,
+    nameTaken: 'Takie imię już jest.',
     invite: 'Wyślij zaproszenie',
     copied: 'Link skopiowany',
     you: 'Ty',
@@ -217,6 +244,7 @@ export const text = {
     ownTurn: 'Wasza tura',
     turnOf: (t: TeamName) => `Tura ${t.of}`,
     needInformer: 'Kto teraz podpowiada? W każdej rundzie powinien to być ktoś inny.',
+    nowSpeaks: (name: string) => `Teraz podpowiada ${name}.`,
     claim: 'Ja podpowiadam',
     informs: 'podpowiada',
     informerIs: (name: string) =>

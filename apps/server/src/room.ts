@@ -3,6 +3,7 @@ import {
   type Action,
   canChat,
   createState,
+  devicesOf,
   type ErrorCode,
   reduce,
   type State,
@@ -245,7 +246,7 @@ export class Room extends DurableObject<Env> {
   }
 
   private save(changed: Saved): void {
-    const absent = changed.state.players.filter((p) => !p.connected);
+    const absent = devicesOf(changed.state.players).filter((p) => !p.connected);
     const now = Date.now();
     const absentSince = new Map(absent.map((p) => [p.id, changed.absentSince.get(p.id) ?? now]));
     this.saved = { ...changed, absentSince };

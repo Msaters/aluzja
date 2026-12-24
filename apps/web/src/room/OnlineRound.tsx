@@ -1,4 +1,4 @@
-import { isComplete, type Result, rivalsGuess, type TurnView, type View } from '@przeciek/engine';
+import { type Result, rivalsGuess, type TurnView, type View } from '@przeciek/engine';
 import type { ChatMessage, ClientMessage } from '@przeciek/protocol';
 import type { ReactNode } from 'react';
 import { Board, type Slot } from '../screens/Board';
@@ -188,14 +188,9 @@ function Guessing({ view, turn, send }: PhaseProps) {
         clues={turn.clues ?? []}
         slots={slots}
         onPick={(slot, value) => send({ type: 'select', target, slot, value })}
-      >
-        <Button
-          disabled={!isComplete(turn.draft)}
-          onClick={() => send({ type: 'confirm', target })}
-        >
-          {text.room.confirm}
-        </Button>
-      </Board>
+        confirmLabel={text.room.confirm}
+        onConfirm={() => send({ type: 'confirm', target })}
+      />
     </>
   );
 }

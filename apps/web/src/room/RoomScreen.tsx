@@ -1,9 +1,11 @@
 import { rivalOf, type View } from '@przeciek/engine';
 import type { ChatMessage, ClientMessage } from '@przeciek/protocol';
+import type { Setup } from '../game/session';
 import { Finished, Tiebreak } from '../screens/End';
 import { Result } from '../screens/Result';
 import { text } from '../text';
 import { GameTheme, useTeamNames } from '../ui/theme';
+import { loadTheme } from '../ui/themeChoice';
 import { Button, ConfirmLink, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { Archive } from './Archive';
 import { Chat } from './Chat';
@@ -16,6 +18,7 @@ import s from './room.module.css';
 import type { Room } from './useRoom';
 
 interface PhaseProps {
+  onPlayHere: (setup: Setup) => void;
   code: string;
   view: View;
   chat: readonly ChatMessage[];
@@ -24,12 +27,14 @@ interface PhaseProps {
   onLeave: () => void;
 }
 
-function Phase({ code, view, chat, timing, send, onLeave }: PhaseProps) {
+function Phase({ code, view, chat, timing, send, onPlayHere, onLeave }: PhaseProps) {
   const names = useTeamNames();
   const online = view.mode === 'online';
   switch (view.phase) {
     case 'lobby':
-      return <Lobby code={code} view={view} send={send} onLeave={onLeave} />;
+      return (
+        <Lobby code={code} view={view} send={send} onPlayHere={onPlayHere} onLeave={onLeave} />
+      );
     case 'live':
       return view.turns?.[view.active].revealed ? (
         <Result view={view} send={send} />
@@ -100,10 +105,12 @@ function Phase({ code, view, chat, timing, send, onLeave }: PhaseProps) {
 interface RoomScreenProps {
   room: Room;
   send: (message: ClientMessage) => boolean;
+  /** Zaczyna partię na tym jednym urządzeniu, poza pokojem. */
+  onPlayHere: (setup: Setup) => void;
   onLeave: () => void;
 }
 
-export function RoomScreen({ room, send, onLeave }: RoomScreenProps) {
+export function RoomScreen({ room, send, onPlayHere, onLeave }: RoomScreenProps) {
   const { code, status, view, chat, clockOffset } = room;
   if (!view)
     return (
@@ -112,8 +119,10 @@ export function RoomScreen({ room, send, onLeave }: RoomScreenProps) {
         <LinkButton onClick={onLeave}>{text.back}</LinkButton>
       </Screen>
     );
+  // Na żywo każdy patrzy na swój ekran, więc widzi swój motyw. Przez internet wszyscy mają motyw gospodarza.
+  const theme = view.mode === 'live' ? loadTheme() : view.rules.theme;
   return (
-    <GameTheme theme={view.rules.theme} teamNames={view.teamNames}>
+    <GameTheme theme={theme} teamNames={view.teamNames}>
       {status === 'lost' && (
         <p className={s.lost} role="status">
           {text.room.lost}
@@ -125,6 +134,7 @@ export function RoomScreen({ room, send, onLeave }: RoomScreenProps) {
         chat={chat}
         timing={{ deadline: view.deadline, offset: clockOffset }}
         send={send}
+        onPlayHere={onPlayHere}
         onLeave={onLeave}
       />
     </GameTheme>

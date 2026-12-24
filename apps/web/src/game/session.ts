@@ -10,6 +10,7 @@ import {
   rivalOf,
   rivalsGuess,
   type State,
+  TEAMS,
   type Team,
   type TeamNames,
   type Word,
@@ -61,11 +62,13 @@ function apply(state: State, ctx: Context, ...actions: Action[]): State {
   }, state);
 }
 
-/** Losuje układ redakcji, której tura właśnie się zaczyna, i zaprasza jej informatora. */
+/** Losuje układ redakcji, której tura właśnie się zaczyna, i zaprasza jej informatora. Zegar rusza od nowa. */
 function startTurn(state: State, ctx: Context): Session {
   const team = state.active;
+  const { timerSec } = state;
+  const deadline = timerSec === null ? null : ctx.now + timerSec * 1000;
   return {
-    state: apply(state, ctx, { type: 'claimInformer', id: team }),
+    state: apply({ ...state, deadline }, ctx, { type: 'claimInformer', id: team }),
     step: { kind: 'code', team, peek: false },
   };
 }
@@ -82,19 +85,34 @@ export interface Setup {
   readonly rules?: Rules;
   readonly teamNames?: TeamNames;
   readonly usedWords?: readonly string[];
+  readonly timerSec?: number | null;
+  /** Imiona w kolejności podpowiadania. Puste, gdy nikt ich nie wpisał. */
+  readonly names?: Readonly<Record<Team, readonly string[]>>;
 }
 
 export function newSession(
   ctx: Context,
-  { rules = SHARED_DEVICE_RULES, teamNames = NO_TEAM_NAMES, usedWords = [] }: Setup = {},
+  {
+    rules = SHARED_DEVICE_RULES,
+    teamNames = NO_TEAM_NAMES,
+    usedWords = [],
+    timerSec = null,
+    names = { morning: [], evening: [] },
+  }: Setup = {},
 ): Session {
+  // Pierwsza osoba z listy zajmuje miejsce drużyny w silniku, a pozostałe są do niej dopisane.
+  const guests = TEAMS.flatMap((team) =>
+    names[team].slice(1).map((name): Action => ({ type: 'addGuest', id: 'morning', team, name })),
+  );
   const state = apply(
     { ...createState(), teamNames, usedWords },
     ctx,
-    { type: 'join', id: 'morning', name: 'Poranna' },
-    { type: 'join', id: 'evening', name: 'Wieczorna' },
+    { type: 'join', id: 'morning', name: names.morning[0] ?? 'Poranna' },
+    { type: 'join', id: 'evening', name: names.evening[0] ?? 'Wieczorna' },
     { type: 'setMode', id: 'morning', mode: 'live' },
+    { type: 'setTimer', id: 'morning', seconds: timerSec },
     { type: 'setRules', id: 'morning', rules },
+    ...guests,
     { type: 'start', id: 'morning' },
   );
   return { state, step: firstTopics };

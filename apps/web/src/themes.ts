@@ -520,7 +520,7 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
     leak: (t: TeamName) => `${capital(plus.one)} dla ${t.of}`,
 
     modeNotes: {
-      live: `Siedzicie razem. Tropy mówicie na głos i zapisujecie na kartkach. Wystarczy jeden telefon na ${group.to}.`,
+      live: `Siedzicie razem. Tropy mówicie na głos i zapisujecie na kartkach. Wystarczy jedno urządzenie albo po telefonie na ${group.to}.`,
       online: `Tropy piszecie w aplikacji, a dziennik zapisuje je razem z typami, układami i punktami. ${capital(group.one)} naradza się na czacie, ale możecie też siedzieć razem.`,
     } satisfies Record<Mode, string>,
     timerNote: {
@@ -529,7 +529,7 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
     } satisfies Record<Mode, string>,
     notReady: (min: number) =>
       min === 1
-        ? `W każdej ${group.in} musi być przynajmniej jedna osoba.`
+        ? `W każdej ${group.in} musi być przynajmniej jeden telefon.`
         : `W każdej ${group.in} muszą być przynajmniej ${min} osoby.`,
     informerMarks: `${whenDone}, wynik zaznaczy ${informer.one} na swoim telefonie.`,
     informerEnds: `${whenDone}, turę zakończy ${informer.one} na swoim telefonie.`,
@@ -545,7 +545,9 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
           : `punkty ${scoring === 'marks' ? 'ręcznie' : 'automatycznie'}, ${plus.many} do wygranej: ${leaks}, ${minus.many} do przegranej: ${slips}`;
       const time =
         timerSec === null ? 'bez limitu czasu' : `czas na ruch ${text.minutes(timerSec)}`;
-      return `Gra ${mode === 'live' ? 'na żywo' : 'przez internet'}: ${points}, rywale zgadują od rundy ${rivalsFrom}, ${time}. Motyw: ${name}. Hasła: ${packs.map((p) => text.packNames[p]).join(', ')}.`;
+      // Bez motywu nie ma o czym mówić, bo to zwykły stan gry.
+      const motif = name === VOCABULARY.zwykly.name ? '' : `Motyw: ${name}. `;
+      return `Gra ${mode === 'live' ? 'na żywo' : 'przez internet'}: ${points}, rywale zgadują od rundy ${rivalsFrom}, ${time}. ${motif}Hasła: ${packs.map((p) => text.packNames[p]).join(', ')}.`;
     },
 
     notebook: {
@@ -583,14 +585,17 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
     write: `Napisz do ${group.of}`,
 
     /** Zasady dla kogoś, kto gra pierwszy raz. */
-    shortRules: [
-      `Wasza ${group.one} ma cztery tajne hasła, na przykład: 1 zima, 2 szkoła, 3 morze, 4 zegar.`,
-      `W każdej rundzie jedna osoba zostaje ${informer.become} i losuje układ, czyli trzy numery, na przykład 4-2-1.`,
-      `${capital(informer.one)} podaje do nich po jednym tropie, w tej samej kolejności: „budzik”, „tablica”, „śnieg”.`,
-      `Znacie swoje hasła, więc odgadujecie układ. Błędny typ to ${minus.one}.`,
-      `Rywale znają te same tropy, ale nie hasła. Od drugiej rundy też zgadują, a gdy im się uda, mają ${plus.to}.`,
-      `${plus.two} wygrywają, ${minus.two} przegrywają. Trop ma być jasny dla swoich i mglisty dla rywali.`,
-    ] as readonly string[],
+    howTo: {
+      topics: `Wasza ${group.one} ma cztery tajne hasła. Są te same przez całą grę.`,
+      code: `Jedna osoba zostaje ${informer.become}. Losuje trzy numery i do każdego podaje skojarzenie.`,
+      own: `Znacie hasła, więc z samych skojarzeń odgadujecie numery. Błędny typ to ${minus.one}.`,
+      ownDone: 'Zgadza się',
+      rivals: `Rywale słyszą to samo, ale nie znają haseł. Od drugiej rundy też zgadują. Gdy im się uda, mają ${plus.to}.`,
+      rivalsDone: 'Tym razem pudło',
+      win: `${plus.two} wygrywają`,
+      lose: `${capital(minus.two)} przegrywają`,
+      tip: 'Mów jasno dla swoich i mgliście dla rywali.',
+    },
     rules: [
       {
         title: 'Na żywo',

@@ -46,7 +46,7 @@ test('kolory jak w systemie zmieniają się razem z nim', async ({ page }) => {
   await expect.poll(() => look(page)).toBe('skupienie light');
 
   // Wybrany na stałe jasny ekran nie słucha systemu.
-  await button(page, 'Zmień wygląd').click();
+  await button(page, 'Wygląd i motyw Opcje').click();
   await button(page, 'Kolory: Jasne').click();
   await checkScreen(page);
   await button(page, 'Zamknij').click();
@@ -81,4 +81,30 @@ test('jeden przycisk na starcie i w pokoju przełącza kolory', async ({ page })
   await button(page, 'Kolory: Jak w systemie').click();
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(button(page, 'Jasne kolory')).toBeVisible();
+});
+
+test('kreska pisania miga tylko w polach tekstowych', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Gra na kilku urządzeniach').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS(
+    'caret-color',
+    'rgba(0, 0, 0, 0)',
+  );
+  await expect(page.getByLabel('Twoje imię')).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+});
+
+test('długie okno przewija się do końca, a „Zamknij” zostaje na górze', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 390, height: 420 });
+  await page.goto('/');
+  await button(page, /Zasady w skrócie/).click();
+  const sheet = page.getByRole('dialog');
+  // Kółka myszy nie ma w mobilnym WebKicie.
+  await sheet.evaluate((e) => e.scrollTo(0, e.scrollHeight));
+  await expect
+    .poll(() => sheet.evaluate((e) => e.scrollHeight - e.clientHeight - e.scrollTop))
+    .toBeLessThan(2);
+  expect(await sheet.evaluate((e) => e.scrollTop)).toBeGreaterThan(50);
+  await expect(button(sheet, 'Zamknij')).toBeInViewport({ ratio: 1 });
+  await button(sheet, 'Zamknij').click();
+  await expect(sheet).toHaveCount(0);
 });

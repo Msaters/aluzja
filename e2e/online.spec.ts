@@ -2,6 +2,7 @@ import { type Browser, expect, type Locator, type Page, test } from '@playwright
 import {
   button,
   checkScreen,
+  chooseTheme,
   closePhones,
   createRoom,
   joinByLink,
@@ -29,11 +30,12 @@ async function onlineGame(
   browser: Browser,
   settings: string[] = [],
   time = '1:30',
-  theme = 'Bez motywu',
+  theme?: string,
 ): Promise<Phones> {
   const list = await Promise.all(NAMES.map(() => phone(browser)));
   const phones = Object.fromEntries(NAMES.map((n, i) => [n, list[i]])) as Phones;
   const host = phones.Ola.page;
+  if (theme) await chooseTheme(host, theme);
   const link = await createRoom(host, 'Ola');
   await button(host, 'Tryb gry: Przez internet').click();
   await expect(host.getByText('muszą być przynajmniej 2 osoby')).toBeVisible();
@@ -41,8 +43,6 @@ async function onlineGame(
   await expect(button(host, 'Czas na ruch: 1:30')).toHaveAttribute('aria-pressed', 'true');
   await button(host, `Czas na ruch: ${time}`).click();
   await expect(button(host, `Czas na ruch: ${time}`)).toHaveAttribute('aria-pressed', 'true');
-  await button(host, `Motyw: ${theme}`).click();
-  await expect(button(host, `Motyw: ${theme}`)).toHaveAttribute('aria-pressed', 'true');
   await button(host, 'Ustawienia gry').click();
   await expect(button(host, 'Liczenie punktów: Ręcznie')).toHaveCount(0);
   for (const name of settings) {

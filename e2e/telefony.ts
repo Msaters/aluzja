@@ -67,6 +67,16 @@ export async function phone(browser: Browser, delay = 0): Promise<Phone> {
   };
 }
 
+/** Motyw wybiera się w opcjach na stronie startowej, a gra zapamiętuje go na urządzeniu. */
+export async function chooseTheme(page: Page, theme: string): Promise<void> {
+  await page.goto('/');
+  await button(page, 'Wygląd i motyw Opcje').click();
+  const options = page.getByRole('dialog', { name: 'Opcje' });
+  await options.getByRole('combobox', { name: 'Motyw' }).selectOption({ label: theme });
+  await checkScreen(page);
+  await button(options, 'Zamknij').click();
+}
+
 export async function createRoom(page: Page, name: string): Promise<string> {
   await page.goto('/');
   await button(page, 'Gra na kilku urządzeniach').click();

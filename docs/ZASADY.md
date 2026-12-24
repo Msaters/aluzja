@@ -16,7 +16,7 @@ Gra mówi zwykłymi słowami, bez przebrania i bez fabuły.
 | Odgadnięcie układu rywali  | Trafienie                |
 | Błąd we własnej drużynie   | Pomyłka                  |
 
-Tak jest domyślnie. Dla chętnych jest osiem motywów, które wybiera gospodarz albo osoba zakładająca partię na jednym urządzeniu. Motyw obowiązuje cały pokój, żeby wszyscy mówili tak samo. Zmienia nazwy drużyn i ich znaki, nazwy roli, plusa i minusa oraz opisy sytuacji. Hasło, trop, układ i zasady są wszędzie te same. Własna nazwa drużyny ma pierwszeństwo przed nazwą z motywu.
+Tak jest domyślnie. Dla chętnych jest osiem motywów, schowanych w „Opcjach” na stronie startowej. Wybór zapisuje się na urządzeniu i działa w nowych partiach. Na żywo każde urządzenie ma swój motyw, a przez internet cały pokój widzi motyw gospodarza, żeby wszyscy mówili tak samo. Zmienia nazwy drużyn i ich znaki, nazwy roli, plusa i minusa oraz opisy sytuacji. Hasło, trop, układ i zasady są wszędzie te same. Własna nazwa drużyny ma pierwszeństwo przed nazwą z motywu.
 
 | Motyw            | Drużyny                       | Podpowiada     | Plus      | Minus      |
 | ---------------- | ----------------------------- | -------------- | --------- | ---------- |
@@ -143,7 +143,7 @@ Cała grupa może grać na jednym telefonie, tablecie lub laptopie, do którego 
 Pełna partia mieści się w siedmiu ekranach, pokazanych na [szkicach](https://claude.ai/artifact/7qZCHogWndJepTbQh1vjQ5).
 
 1. **Start:** imię, założenie pokoju albo wpisanie kodu.
-2. **Lobby:** kod pokoju, link do wysłania, skład drużyny i limit czasu.
+2. **Lobby:** skład drużyn i tryb gry. Przez internet widać kod pokoju i link do wysłania. Na żywo kod jest pod przyciskiem „Dołącz drugi telefon”, a gospodarz może dopisać osoby bez telefonu. Gdy nikt nie dołączył, partia toczy się na tym jednym urządzeniu, a dopisane osoby podpowiadają po kolei.
 3. **Tropy:** podpowiadający widzi układ i pisze trzy tropy.
 4. **Typowanie:** drużyna wybiera cyfry, mając pod ręką swoje hasła i archiwum.
 5. **Odsłonięcie:** prawdziwy układ, oba typy i wynik.

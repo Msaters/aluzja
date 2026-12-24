@@ -1,26 +1,225 @@
 .steps {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: step;
 }
 
-.steps li {
+.steps > li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.steps h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.steps h3 > span {
   display: grid;
-  grid-template-columns: 28px 1fr;
-  counter-increment: step;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--team);
+  color: var(--on-team);
+  font-size: 15px;
+  place-items: center;
 }
 
-.steps li::before {
+.steps li > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* Rysunki stoją na dole, żeby w dwóch kolumnach były na jednej wysokości. */
+.steps li > div {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.card {
+  border-radius: 12px;
+  background: var(--k);
+  color: var(--on-k);
+}
+
+.topics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.topics > .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 104px;
+  padding: 10px 8px;
+}
+
+.topics b {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.topics span {
+  font-size: clamp(14px, 4.2vw, 17px);
+  font-weight: 700;
+}
+
+.code,
+.guess {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.code > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.code .card {
+  display: grid;
+  height: 56px;
+  font-size: 32px;
+  font-weight: 800;
+  place-items: center;
+}
+
+/* Dymek pod numerem: to, co słychać na głos. */
+.says {
+  position: relative;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 700;
+  text-align: center;
+}
+
+.says::before {
+  position: absolute;
+  top: -5px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 4px;
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
   font-weight: 600;
-  content: counter(step);
+}
+
+.pick b {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--k);
+  color: var(--on-k);
+  font-size: 22px;
+  font-weight: 800;
+  place-items: center;
+}
+
+.guess > p {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.end {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.end p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--team-tint);
+  font-weight: 700;
+}
+
+.end svg:nth-of-type(2) {
+  margin-right: 8px;
+}
+
+:global([data-style="stol"]) .card {
+  background: var(--card);
+  color: var(--on-card);
+  box-shadow: 0 4px 12px -6px #0008;
+}
+
+:global([data-style="stol"]) .card b,
+:global([data-style="stol"]) b.card {
+  color: var(--token);
+}
+
+/* Na Stole numer to żeton położony na karcie ze skojarzeniem. */
+:global([data-style="stol"]) .pick {
+  border-color: transparent;
+  background: var(--card);
+  color: var(--on-card);
+  box-shadow: 0 4px 12px -6px #0008;
+}
+
+:global([data-style="stol"]) .pick b {
+  border-radius: 50%;
+  background: var(--token);
+  color: #fff;
 }
 
 .details {
-  margin: 32px 0 10px;
+  margin-top: 20px;
+}
+
+.details summary {
+  padding: 10px 0;
   font-size: 19px;
   font-weight: 600;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps > li:last-child {
+    grid-column: 1 / -1;
+  }
 }
