@@ -621,6 +621,11 @@
     flex: none;
   }
 
+  :global([data-style="stol"]) .round [data-part="stage"] > form input {
+    padding: 0 8px;
+    font-size: 16px;
+  }
+
   :global([data-style="stol"]) .round [data-part="stage"] > form > :not(label) {
     grid-column: 1 / -1;
     justify-self: center;

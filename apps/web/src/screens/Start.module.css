@@ -70,3 +70,11 @@
   border-color: #2a4a7c;
   rotate: 3deg;
 }
+
+/* Najdłuższe słowo mieści się na karcie także na wąskim telefonie. */
+@media (max-width: 379px) {
+  :global([data-style="stol"]) .doors button {
+    padding: 14px 10px;
+    font-size: 17px;
+  }
+}
