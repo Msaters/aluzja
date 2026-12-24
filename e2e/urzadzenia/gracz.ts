@@ -113,7 +113,10 @@ export async function play(
   await device.type(nameField, name);
   await device.photo('2-klawiatura');
   await device.click(button(hosting ? 'Załóż pokój' : 'Dołącz'));
-  await waitFor(`//h1[normalize-space(.)="Pokój"]`);
+  // Ostatnia osoba może trafić od razu do partii, bo gospodarz nie czeka.
+  await waitFor('//body[not(.//form//input[@autocomplete="nickname"])]//button');
+  const problem = '//*[@role="alert"]';
+  if (await device.count(problem)) throw new Error(`${name}: ${await device.text(problem)}`);
   const room = await device.run<string>('return location.href');
   log(`w pokoju ${room}`);
   if (hosting) {

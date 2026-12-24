@@ -47,9 +47,10 @@ jobs:
           echo no | avdmanager create avd --name telefon --package "$IMAGE" --device pixel_7
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup emulator -avd telefon -no-window -gpu swiftshader_indirect \
-            -no-audio -no-boot-anim -no-snapshot -memory 4096 > emulator.log 2>&1 &
+            -change-locale pl-PL -no-audio -no-boot-anim -no-snapshot -memory 4096 > emulator.log 2>&1 &
           timeout 300 adb wait-for-device shell \
             'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+          adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS
           adb shell settings put secure show_ime_with_hard_keyboard 1
           adb shell dumpsys package com.android.chrome | grep versionName | head -1
       - run: node e2e/urzadzenia/graj.ts "$LINK" android
