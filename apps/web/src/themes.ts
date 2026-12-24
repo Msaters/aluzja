@@ -585,14 +585,17 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
     write: `Napisz do ${group.of}`,
 
     /** Zasady dla kogoś, kto gra pierwszy raz. */
-    shortRules: [
-      `Wasza ${group.one} ma cztery tajne hasła, na przykład: 1 zima, 2 szkoła, 3 morze, 4 zegar.`,
-      `W każdej rundzie jedna osoba zostaje ${informer.become} i losuje układ, czyli trzy numery, na przykład 4-2-1.`,
-      `${capital(informer.one)} podaje do nich po jednym tropie, w tej samej kolejności: „budzik”, „tablica”, „śnieg”.`,
-      `Znacie swoje hasła, więc odgadujecie układ. Błędny typ to ${minus.one}.`,
-      `Rywale znają te same tropy, ale nie hasła. Od drugiej rundy też zgadują, a gdy im się uda, mają ${plus.to}.`,
-      `${plus.two} wygrywają, ${minus.two} przegrywają. Trop ma być jasny dla swoich i mglisty dla rywali.`,
-    ] as readonly string[],
+    howTo: {
+      topics: `Wasza ${group.one} ma cztery tajne hasła. Są te same przez całą grę.`,
+      code: `Jedna osoba zostaje ${informer.become}. Losuje trzy numery i do każdego podaje skojarzenie.`,
+      own: `Znacie hasła, więc z samych skojarzeń odgadujecie numery. Błędny typ to ${minus.one}.`,
+      ownDone: 'Zgadza się',
+      rivals: `Rywale słyszą to samo, ale nie znają haseł. Od drugiej rundy też zgadują. Gdy im się uda, mają ${plus.to}.`,
+      rivalsDone: 'Tym razem pudło',
+      win: `${plus.two} wygrywają`,
+      lose: `${capital(minus.two)} przegrywają`,
+      tip: 'Mów jasno dla swoich i mgliście dla rywali.',
+    },
     rules: [
       {
         title: 'Na żywo',

@@ -29,6 +29,18 @@ export const text = {
   newHere: 'Grasz pierwszy raz?',
   howTo: 'Zasady w skrócie',
   details: 'Szczegóły',
+  /** Jeden przykład prowadzi przez wszystkie kroki zasad. */
+  example: {
+    topics: ['zima', 'szkoła', 'morze', 'zegar'],
+    code: [4, 2, 1],
+    clues: ['budzik', 'tablica', 'śnieg'],
+    rivalGuess: [4, 3, 1],
+    steps: ['Hasła', 'Układ i skojarzenia', 'Zgadują swoi', 'Zgadują rywale', 'Koniec gry'],
+    topicsLabel: 'Przykładowe hasła: 1 zima, 2 szkoła, 3 morze, 4 zegar.',
+    codeLabel: 'Przykład: numer 4 to „budzik”, numer 2 to „tablica”, numer 1 to „śnieg”.',
+    ownLabel: 'Przykład: swoi typują 4-2-1.',
+    rivalsLabel: 'Przykład: rywale typują 4-3-1.',
+  },
   close: 'Zamknij',
   install: 'Zainstaluj na tym urządzeniu',
   back: 'Wróć',
