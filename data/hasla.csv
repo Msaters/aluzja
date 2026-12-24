@@ -1,0 +1,289 @@
+﻿temat,kategoria
+bocian,zwierzęta
+jeż,zwierzęta
+wieloryb,zwierzęta
+kret,zwierzęta
+papuga,zwierzęta
+żółw,zwierzęta
+lis,zwierzęta
+pszczoła,zwierzęta
+krokodyl,zwierzęta
+koń,zwierzęta
+sowa,zwierzęta
+pająk,zwierzęta
+łoś,zwierzęta
+rekin,zwierzęta
+kogut,zwierzęta
+nietoperz,zwierzęta
+wielbłąd,zwierzęta
+ślimak,zwierzęta
+wilk,zwierzęta
+pingwin,zwierzęta
+mrówka,zwierzęta
+paw,zwierzęta
+kameleon,zwierzęta
+osioł,zwierzęta
+pierogi,jedzenie
+miód,jedzenie
+cebula,jedzenie
+czekolada,jedzenie
+chleb,jedzenie
+pieprz,jedzenie
+lody,jedzenie
+arbuz,jedzenie
+ser,jedzenie
+kawa,jedzenie
+jajko,jedzenie
+grzyb,jedzenie
+cytryna,jedzenie
+popcorn,jedzenie
+zupa,jedzenie
+czosnek,jedzenie
+naleśnik,jedzenie
+ocet,jedzenie
+marchew,jedzenie
+rosół,jedzenie
+piernik,jedzenie
+oliwa,jedzenie
+musztarda,jedzenie
+ananas,jedzenie
+lustro,dom
+dywan,dom
+klucz,dom
+lodówka,dom
+poduszka,dom
+świeca,dom
+zegar,dom
+schody,dom
+kominek,dom
+wanna,dom
+szafa,dom
+parasol,dom
+żarówka,dom
+miotła,dom
+firanka,dom
+komin,dom
+dzwonek,dom
+materac,dom
+piwnica,dom
+balkon,dom
+szuflada,dom
+żelazko,dom
+wieszak,dom
+durszlak,dom
+wulkan,przyroda
+tęcza,przyroda
+pustynia,przyroda
+burza,przyroda
+jaskinia,przyroda
+wyspa,przyroda
+śnieg,przyroda
+rzeka,przyroda
+bursztyn,przyroda
+księżyc,przyroda
+mgła,przyroda
+las,przyroda
+wodospad,przyroda
+piasek,przyroda
+lawina,przyroda
+kaktus,przyroda
+huragan,przyroda
+jezioro,przyroda
+liść,przyroda
+cień,przyroda
+lód,przyroda
+bagno,przyroda
+korzeń,przyroda
+kometa,przyroda
+lotnisko,miejsca
+muzeum,miejsca
+szpital,miejsca
+latarnia,miejsca
+zamek,miejsca
+kopalnia,miejsca
+biblioteka,miejsca
+cmentarz,miejsca
+stadion,miejsca
+apteka,miejsca
+most,miejsca
+piekarnia,miejsca
+więzienie,miejsca
+teatr,miejsca
+port,miejsca
+szkoła,miejsca
+cyrk,miejsca
+hotel,miejsca
+tunel,miejsca
+młyn,miejsca
+labirynt,miejsca
+kino,miejsca
+stacja,miejsca
+plaża,miejsca
+kucharz,ludzie
+pirat,ludzie
+sędzia,ludzie
+fryzjer,ludzie
+astronauta,ludzie
+król,ludzie
+listonosz,ludzie
+magik,ludzie
+żołnierz,ludzie
+dentysta,ludzie
+rolnik,ludzie
+nurek,ludzie
+bliźnięta,ludzie
+strażak,ludzie
+detektyw,ludzie
+kelner,ludzie
+krawiec,ludzie
+niemowlę,ludzie
+sąsiad,ludzie
+rycerz,ludzie
+górnik,ludzie
+aktor,ludzie
+wampir,ludzie
+hydraulik,ludzie
+młotek,przedmioty
+mapa,przedmioty
+igła,przedmioty
+lina,przedmioty
+walizka,przedmioty
+okulary,przedmioty
+nożyczki,przedmioty
+pieniądze,przedmioty
+kompas,przedmioty
+aparat,przedmioty
+latawiec,przedmioty
+pierścień,przedmioty
+drabina,przedmioty
+butelka,przedmioty
+znaczek,przedmioty
+balon,przedmioty
+magnes,przedmioty
+list,przedmioty
+kotwica,przedmioty
+moneta,przedmioty
+łopata,przedmioty
+termometr,przedmioty
+flaga,przedmioty
+skarbonka,przedmioty
+tramwaj,transport
+rower,transport
+statek,transport
+prom,transport
+rakieta,transport
+traktor,transport
+hulajnoga,transport
+pociąg,transport
+helikopter,transport
+karetka,transport
+winda,transport
+żaglówka,transport
+motocykl,transport
+autostrada,transport
+paliwo,transport
+hamulec,transport
+bagaż,transport
+kierownica,transport
+opona,transport
+spadochron,transport
+bilet,transport
+szyny,transport
+taksówka,transport
+sanki,transport
+ząb,ciało i zdrowie
+serce,ciało i zdrowie
+kość,ciało i zdrowie
+łza,ciało i zdrowie
+broda,ciało i zdrowie
+sen,ciało i zdrowie
+katar,ciało i zdrowie
+pięta,ciało i zdrowie
+krew,ciało i zdrowie
+szkielet,ciało i zdrowie
+tatuaż,ciało i zdrowie
+kichnięcie,ciało i zdrowie
+plaster,ciało i zdrowie
+pięść,ciało i zdrowie
+język,ciało i zdrowie
+brzuch,ciało i zdrowie
+blizna,ciało i zdrowie
+oddech,ciało i zdrowie
+zmarszczka,ciało i zdrowie
+gorączka,ciało i zdrowie
+puls,ciało i zdrowie
+warkocz,ciało i zdrowie
+palec,ciało i zdrowie
+szczepionka,ciało i zdrowie
+szachy,kultura i zabawa
+gitara,kultura i zabawa
+taniec,kultura i zabawa
+maska,kultura i zabawa
+smok,kultura i zabawa
+bajka,kultura i zabawa
+orkiestra,kultura i zabawa
+kostka,kultura i zabawa
+lalka,kultura i zabawa
+komiks,kultura i zabawa
+chór,kultura i zabawa
+plakat,kultura i zabawa
+zagadka,kultura i zabawa
+duch,kultura i zabawa
+karnawał,kultura i zabawa
+bęben,kultura i zabawa
+film,kultura i zabawa
+rzeźba,kultura i zabawa
+puzzle,kultura i zabawa
+wróżka,kultura i zabawa
+scena,kultura i zabawa
+karaoke,kultura i zabawa
+konfetti,kultura i zabawa
+piosenka,kultura i zabawa
+robot,nauka i technika
+magnetofon,nauka i technika
+teleskop,nauka i technika
+antena,nauka i technika
+bateria,nauka i technika
+satelita,nauka i technika
+internet,nauka i technika
+hasło,nauka i technika
+atom,nauka i technika
+silnik,nauka i technika
+mikroskop,nauka i technika
+radio,nauka i technika
+laser,nauka i technika
+drukarka,nauka i technika
+klawiatura,nauka i technika
+prąd,nauka i technika
+kalkulator,nauka i technika
+ekran,nauka i technika
+telefon,nauka i technika
+dron,nauka i technika
+skaner,nauka i technika
+śruba,nauka i technika
+wzór,nauka i technika
+alfabet,nauka i technika
+wesele,wydarzenia i pojęcia
+wybory,wydarzenia i pojęcia
+cisza,wydarzenia i pojęcia
+czas,wydarzenia i pojęcia
+wakacje,wydarzenia i pojęcia
+wojna,wydarzenia i pojęcia
+podatek,wydarzenia i pojęcia
+plotka,wydarzenia i pojęcia
+zemsta,wydarzenia i pojęcia
+szczęście,wydarzenia i pojęcia
+strajk,wydarzenia i pojęcia
+urodziny,wydarzenia i pojęcia
+sekret,wydarzenia i pojęcia
+przyjaźń,wydarzenia i pojęcia
+nuda,wydarzenia i pojęcia
+wyścig,wydarzenia i pojęcia
+egzamin,wydarzenia i pojęcia
+zima,wydarzenia i pojęcia
+ślad,wydarzenia i pojęcia
+podróż,wydarzenia i pojęcia
+kłótnia,wydarzenia i pojęcia
+awaria,wydarzenia i pojęcia
+nagroda,wydarzenia i pojęcia
+kłamstwo,wydarzenia i pojęcia

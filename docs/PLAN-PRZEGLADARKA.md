@@ -1,0 +1,203 @@
+# Przeciek: plan budowy wersji przeglądarkowej
+
+Stan na 24 grudnia 2026.
+
+Cel: 4–8 osób wchodzi z telefonu lub komputera na stronę, dołącza do jednego pokoju kodem i rozgrywa pełną partię po polsku. Gra ma dwa tryby: **online**, w którym wszystko dzieje się w aplikacji, i **na żywo**, w którym ludzie siedzą razem z kartkami, a aplikacja głównie losuje. Aplikacje na Androida, iPhone'a i Windows powstaną później z tego samego kodu i będą łączyć się z tym samym serwerem.
+
+**Poza zakresem tego etapu:** aplikacje do sklepów, konta graczy, płatności, publiczne lobby z obcymi, wersja angielska i ostateczny wygląd. Obecne szkice ekranów służą jako wygląd roboczy.
+
+## 1. Stack
+
+| Warstwa       | Wybór                                               | Dlaczego                                                                                        |
+| ------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Język         | TypeScript 7.1                                      | Jeden język na stronie, serwerze i w zasadach gry                                               |
+| Strona        | React 19.3, Vite 8.4                                | Szybka praca lokalna; gotowy kod da się potem zapakować w aplikacje                             |
+| Style         | CSS Modules i zmienne CSS                           | Kolory, odstępy i czcionka w jednym pliku, więc ostateczny wygląd wymienimy bez ruszania logiki |
+| Komunikacja   | WebSocket, komunikaty JSON sprawdzane przez Zod 4.6 | Zmiany widać u wszystkich od razu, a błędne dane odpadają na wejściu                            |
+| Serwer        | Cloudflare Workers i Durable Objects                | Jeden obiekt na jeden pokój, z własnym stanem i zegarem                                         |
+| Zapis stanu   | SQLite wbudowany w Durable Object                   | Partia przetrwa restart serwera; osobna baza nie jest potrzebna                                 |
+| Testy         | Vitest 4.1, Playwright 1.66                         | Zasady testowane bez przeglądarki, pełna partia w kilku przeglądarkach naraz                    |
+| Jakość kodu   | Biome 2.6                                           | Formatowanie i lint w jednym narzędziu                                                          |
+| Automatyzacja | GitHub Actions                                      | Testy przy każdej zmianie                                                                       |
+
+Trzy wybory wersji są celowe:
+
+- **Vitest 4.1, a nie najnowszy 5.1**, bo narzędzie Cloudflare do testów (`@cloudflare/vitest-pool-workers` 0.23) wymaga Vitest 4.
+- **Wtyczka Cloudflare do Vite w wersji 1.72**, bo wersja 2 używa innego formatu konfiguracji niż narzędzie do testów.
+- **Biome zamiast ESLint**, bo `typescript-eslint` nie obsługuje jeszcze TypeScriptu 7.
+
+### Dlaczego Cloudflare
+
+| Opcja                                  | Zalety                                                                                                                      | Wady                                                                                                                                                                                        |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cloudflare Durable Objects (wybór)** | Model „jeden pokój, jeden obiekt” pasuje do gry; nieaktywny pokój nie zużywa limitu czasu; strona i serwer w jednym miejscu | Kod serwera częściowo zależy od Cloudflare                                                                                                                                                  |
+| Node.js i `ws` na Render               | Zwykły serwer, łatwy do przeniesienia                                                                                       | Darmowa usługa [zasypia po 15 minutach bez ruchu](https://render.com/changelog/free-web-services-now-remain-active-while-receiving-websocket-messages); stan partii trzeba zapisywać osobno |
+| Własny VPS                             | Pełna kontrola                                                                                                              | Stały koszt i samodzielna administracja                                                                                                                                                     |
+
+Zależność od Cloudflare ograniczamy tak, że zasady gry leżą w osobnym pakiecie, który nic nie wie o serwerze.
+
+### Koszt
+
+Na start 0 zł. [Darmowy plan](https://developers.cloudflare.com/durable-objects/platform/pricing/) daje dziennie 100 000 żądań, 13 000 GB-s pracy i 100 000 zapisanych wierszy. Pliki strony są [bezpłatne i bez limitu](https://developers.cloudflare.com/workers/platform/pricing/).
+
+Najciaśniejszy będzie limit zapisów. Przy około 200 zapisach na partię wystarczy na mniej więcej 500 partii dziennie. To szacunek, który sprawdzimy w etapie 7. Po przekroczeniu limitu gra przestaje działać do północy UTC, a płatny plan kosztuje od 5 USD miesięcznie.
+
+## 2. Architektura
+
+```text
+przeciek/
+├── packages/
+│   ├── engine/      zasady gry: czyste funkcje, bez sieci i zegara
+│   └── protocol/    komunikaty i ich schematy (Zod)
+├── apps/
+│   ├── web/         React: ekrany i połączenie z serwerem
+│   └── server/      Worker i Durable Object „Room”
+├── data/hasla.csv   288 haseł w 12 kategoriach
+├── e2e/             testy pełnej partii (Playwright)
+└── docs/            zasady i ten plan
+```
+
+Trzy zasady, których trzymamy się wszędzie:
+
+1. **Decyduje serwer.** Przeglądarka wysyła tylko zamiar, np. „zatwierdzam 4-2-1”. Serwer sprawdza, czy wolno, i zmienia stan.
+2. **Tajne dane nie opuszczają serwera.** Funkcja `viewFor(stan, gracz)` buduje osobny widok dla każdego. Tematów rywali ani cudzego układu nie ma nawet w danych, które można podejrzeć w przeglądarce.
+3. **Silnik jest przewidywalny.** `reduce(stan, akcja)` dostaje losowość i czas z zewnątrz, więc każdą sytuację da się odtworzyć w teście.
+
+### Przebieg partii online
+
+| Faza                               | Kto działa                                                       | Przejście dalej                                              |
+| ---------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |
+| `lobby`                            | Wszyscy wybierają redakcję                                       | Gospodarz startuje; w każdej redakcji są co najmniej 2 osoby |
+| `clues`                            | Obaj informatorzy piszą tropy                                    | Oba zestawy wysłane albo koniec czasu                        |
+| `guess` (Poranna, potem Wieczorna) | Redakcja typuje swój układ, a od 2. rundy rywale go przechwytują | Oba typy zatwierdzone albo koniec czasu                      |
+| `reveal`                           | Wszyscy widzą układ i wynik                                      | Gospodarz klika „Dalej” albo mija 15 sekund                  |
+| `tiebreak`                         | Każda redakcja zgaduje tematy rywali                             | Tylko przy remisie punktowym                                 |
+| `finished`                         | Wynik i odsłonięte tematy                                        | Rewanż albo powrót do lobby                                  |
+
+### Tryb na żywo
+
+Gospodarz wybiera go w lobby. Wystarczy jeden telefon na redakcję, ale każdy może dołączyć własnym.
+
+| Krok        | Co robi aplikacja                                                                                           | Co robią ludzie                                                                         |
+| ----------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Start       | Losuje po 4 tematy i pokazuje je tylko właściwej redakcji                                                   | Zapisują je albo zaglądają do telefonu                                                  |
+| Runda       | Losuje układ, np. 4-2-1; widzi go tylko osoba, która zgłosi się jako informator, po przytrzymaniu przycisku | Informator mówi tropy na głos, reszta notuje i rozmawia                                 |
+| Typowanie   | Pozwala zaznaczyć typy, ale tego nie wymaga                                                                 | Ustalają odpowiedź między sobą                                                          |
+| Odsłonięcie | Pokazuje układ wszystkim; z zaznaczonych typów sama liczy wynik                                             | Bez zaznaczeń dopisują przeciek albo wpadkę jednym dotknięciem, z możliwością cofnięcia |
+| Koniec      | Pilnuje 2 przecieków, 2 wpadek i 8 rund, potem odsłania tematy                                              | Mogą zagrać rewanż                                                                      |
+
+W tym trybie nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony. Losowanie, liczenie wyniku i ukrywanie sekretów to ten sam kod co w trybie online.
+
+### Komunikaty
+
+| Kierunek       | Komunikaty                                                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gracz → serwer | `join`, `switchTeam`, `setTimer`, `start`, `submitClues`, `select`, `confirm`, `chat`, `next`, `guessTopics`, `rematch`, a w trybie na żywo także `claimInformer`, `reveal` i `mark` |
+| Serwer → gracz | `view` (cały widok gracza), `chat`, `error`                                                                                                                                          |
+
+Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jest mały, a powrót po zerwaniu połączenia działa wtedy tak samo jak zwykła aktualizacja.
+
+## 3. Etapy
+
+### Etap 0. Szkielet projektu
+
+- [x] Monorepo na npm workspaces, TypeScript, Biome
+- [x] Pusta strona i serwer uruchamiane jednym poleceniem `npm run dev`
+- [ ] GitHub Actions: typy, lint i testy
+
+**Gotowe, gdy** świeżo pobrany kod rusza po `npm install` i `npm run dev`, a testy na GitHubie są zielone.
+
+### Etap 1. Silnik zasad
+
+- [x] Losowanie tematów (różne kategorie w redakcji) i układów
+- [x] Sprawdzanie tropów: puste, powtórzone, równe własnemu tematowi
+- [x] Rozliczanie wpadek i przecieków, brak przechwytywania w 1. rundzie
+- [x] Koniec gry, limit 8 rund, punkty i dogrywka
+- [x] Tryb na żywo: losowanie, typy nieobowiązkowe, ręczne dopisywanie i cofanie wyniku
+- [x] `viewFor` z testem, że żaden widok nie zawiera cudzych sekretów
+
+**Gotowe, gdy** testy pokrywają każdą regułę z opisu zasad, a tysiące losowych partii kończą się bez błędu.
+
+### Etap 2. Serwer pokoju
+
+- [ ] Tworzenie pokoju i dołączanie kodem
+- [ ] Durable Object z zapisem stanu po każdej akcji
+- [ ] Limity czasu na alarmach Durable Object
+- [ ] Token gracza w przeglądarce i powrót na swoje miejsce
+- [ ] Sprawdzanie komunikatów, limity długości i częstotliwości
+
+**Gotowe, gdy** test rozgrywa partię przez prawdziwe połączenia WebSocket, także z rozłączeniem i restartem obiektu w trakcie.
+
+### Etap 3. Tryb na żywo: pierwsza grywalna wersja
+
+- [ ] Wspólne elementy: przycisk, karta, pole, wybór cyfry, wynik
+- [ ] Start i lobby z linkiem do wysłania i wyborem trybu
+- [ ] Tematy redakcji i układ informatora, zasłonięte do czasu przytrzymania
+- [ ] Nieobowiązkowe typy, odsłonięcie, wynik i kolejna runda
+- [ ] Ekran nie gaśnie w trakcie partii, jeśli przeglądarka na to pozwala
+
+**Gotowe, gdy** dwie redakcje z dwoma telefonami i kartkami rozegrają całą partię.
+
+Ten tryb idzie pierwszy, bo ma mniej ekranów, a sprawdza w praktyce hasła, losowanie i pokoje.
+
+### Etap 4. Ekrany trybu online
+
+- [ ] Tropy, typowanie, przechwytywanie i odsłonięcie
+- [ ] Narada redakcji (czat), dogrywka i koniec gry
+- [ ] Krótkie „Jak grać?”
+- [ ] Teksty w jednym pliku, żeby później łatwo dodać angielski
+
+**Gotowe, gdy** całą partię da się rozegrać ręcznie na telefonie i komputerze.
+
+### Etap 5. Odporność
+
+- [ ] Ponowne łączenie z widocznym stanem połączenia
+- [ ] Zastępstwo za informatora nieobecnego ponad 30 sekund
+- [ ] Przekazanie roli gospodarza, gdy wyjdzie
+- [ ] Usuwanie pokoju po 24 godzinach bez ruchu
+
+**Gotowe, gdy** partia przetrwa odświeżenie strony, wygaszenie telefonu i wyjście gospodarza.
+
+### Etap 6. Testy całości
+
+- [ ] Playwright: pełna partia w obu trybach, w 4 przeglądarkach naraz, w Chromium, Firefoksie i WebKicie
+- [ ] Obsługa klawiaturą, kontrast, czytniki ekranu
+- [ ] Szerokości od 360 px do dużego monitora
+
+**Gotowe, gdy** testy przechodzą na GitHubie i nie ma znanych błędów blokujących grę.
+
+### Etap 7. Wersja testowa w internecie
+
+- [ ] Wdrożenie na darmowy adres `workers.dev`
+- [ ] Partia próbna ze znajomymi na różnych urządzeniach
+- [ ] Pomiar zużycia limitów na partię
+- [ ] Poprawki trudnych haseł i limitów czasu
+
+**Gotowe, gdy** co najmniej jedna prawdziwa partia 4–8 osób skończy się bez pomocy z naszej strony.
+
+Etapy idą po kolei. Wersję z etapu 3 można wdrożyć od razu na próbę, bez czekania na tryb online.
+
+## 4. Ryzyka
+
+| Ryzyko                                         | Co robimy                                                                                |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Podejrzenie haseł przez narzędzia przeglądarki | Osobne widoki po stronie serwera i test na wycieki                                       |
+| Zerwane połączenia na telefonach               | Zapis stanu, automatyczny powrót, zastępstwo informatora                                 |
+| Zgadywanie kodów pokojów                       | Losowe kody z dużą liczbą kombinacji i limit prób                                        |
+| Podobieństwo do Decrypto                       | Własna nazwa, motyw, hasła, teksty i grafika; przed zarabianiem konsultacja z prawnikiem |
+| Wyczerpanie darmowego limitu                   | Pomiar w etapie 7 i jasny komunikat dla graczy                                           |
+
+## 5. Co będzie potrzebne od Ciebie
+
+- **Przed etapem 0:** puste prywatne repozytorium na GitHubie z dostępem dla Claude.
+- **Przed etapem 7:** darmowe konto Cloudflare.
+- **Przed aplikacją na iPhone'a:** dostęp do komputera z macOS albo budowanie w chmurze, bo [narzędzia Apple działają tylko na macOS](https://v2.tauri.app/start/prerequisites/).
+
+## 6. Ustalone reguły
+
+Potwierdzone 24 grudnia 2026:
+
+1. **Typ redakcji:** wszyscy typujący widzą wspólny wybór na żywo, a zatwierdzić może każdy z nich.
+2. **Informator a przechwytywanie:** może pomagać w przechwytywaniu układu rywali, ale nie pisze na czacie, dopóki jego własny układ jest tajny.
+3. **Kod pokoju:** 6 losowych znaków bez mylących się par, takich jak O i 0.
+4. **Tryb na żywo:** aplikacja losuje tematy i układy, zaznaczanie typów jest nieobowiązkowe, a tropy i narady odbywają się na głos i na kartce.

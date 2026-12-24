@@ -1,0 +1,451 @@
+import {
+  CLUES_PER_CODE,
+  checkClues,
+  countTopicHits,
+  drawCode,
+  drawTopics,
+  isComplete,
+  matches,
+  normalize,
+  TOPICS_PER_TEAM,
+  tidy,
+  verdict,
+} from './rules';
+import type {
+  Action,
+  Context,
+  Draft,
+  ErrorCode,
+  Mode,
+  Outcome,
+  Player,
+  Reduced,
+  Result,
+  State,
+  Team,
+  Turn,
+} from './types';
+
+export const MAX_PLAYERS = 8;
+export const MAX_NAME_LENGTH = 20;
+export const DEFAULT_TIMER_SEC = 90;
+export const REVEAL_SEC = 15;
+const MIN_TIMER_SEC = 30;
+const MAX_TIMER_SEC = 600;
+const EMPTY: Draft = [null, null, null];
+
+export function createState(): State {
+  return {
+    mode: 'online',
+    phase: 'lobby',
+    hostId: '',
+    players: [],
+    timerSec: DEFAULT_TIMER_SEC,
+    deadline: null,
+    round: 0,
+    topics: null,
+    turns: null,
+    active: 'morning',
+    lastInformer: { morning: null, evening: null },
+    results: [],
+    topicGuesses: { morning: null, evening: null },
+    winner: null,
+    usedWords: [],
+  };
+}
+
+const ok = (state: State): Reduced => ({ ok: true, state });
+const fail = (error: ErrorCode): Reduced => ({ ok: false, error });
+
+export const membersOf = (state: State, team: Team): Player[] =>
+  state.players.filter((p) => p.team === team);
+
+/** W trybie na żywo wystarczy jedno urządzenie na redakcję. */
+export const minPerTeam = (mode: Mode): number => (mode === 'live' ? 1 : 2);
+
+/** Informator milczy na czacie, dopóki jego własny układ jest tajny. */
+export function canChat(state: State, id: string): boolean {
+  const player = state.players.find((p) => p.id === id);
+  if (!player || state.mode === 'live') return false;
+  if (!state.turns || state.phase === 'lobby' || state.phase === 'finished') return true;
+  const turn = state.turns[player.team];
+  return turn.informerId !== id || turn.revealed;
+}
+
+const deadlineAfter = (seconds: number | null, now: number): number | null =>
+  seconds === null ? null : now + seconds * 1000;
+
+const newTurn = (informerId: string | null, random: () => number): Turn => ({
+  code: drawCode(random),
+  informerId,
+  clues: null,
+  ownDraft: EMPTY,
+  rivalDraft: EMPTY,
+  ownConfirmed: false,
+  rivalConfirmed: false,
+  revealed: false,
+});
+
+/** Następna obecna osoba w redakcji, licząc od ostatniego informatora. */
+function nextInformer(state: State, team: Team): string | null {
+  const members = membersOf(state, team);
+  const last = members.findIndex((p) => p.id === state.lastInformer[team]);
+  const order = members.map((_, i) => members[(last + 1 + i) % members.length] as Player);
+  return (order.find((p) => p.connected) ?? order[0])?.id ?? null;
+}
+
+function startRound(state: State, ctx: Context): State {
+  const live = state.mode === 'live';
+  const morning = live ? null : nextInformer(state, 'morning');
+  const evening = live ? null : nextInformer(state, 'evening');
+  return {
+    ...state,
+    phase: live ? 'live' : 'clues',
+    round: state.round + 1,
+    active: 'morning',
+    turns: { morning: newTurn(morning, ctx.random), evening: newTurn(evening, ctx.random) },
+    lastInformer: live ? state.lastInformer : { morning, evening },
+    deadline: deadlineAfter(state.timerSec, ctx.now),
+  };
+}
+
+function startGame(state: State, ctx: Context): Reduced {
+  const min = minPerTeam(state.mode);
+  if (membersOf(state, 'morning').length < min || membersOf(state, 'evening').length < min)
+    return fail('teams_not_ready');
+  const topics = drawTopics(ctx.words, state.usedWords, ctx.random);
+  if (!topics) return fail('not_enough_words');
+  const drawn = [...topics.morning, ...topics.evening];
+  const reused = drawn.some((w) => state.usedWords.includes(w));
+  return ok(
+    startRound(
+      {
+        ...state,
+        round: 0,
+        topics,
+        results: [],
+        topicGuesses: { morning: null, evening: null },
+        winner: null,
+        usedWords: reused ? drawn : [...state.usedWords, ...drawn],
+      },
+      ctx,
+    ),
+  );
+}
+
+const setTurn = (state: State, team: Team, patch: Partial<Turn>): State =>
+  state.turns
+    ? { ...state, turns: { ...state.turns, [team]: { ...state.turns[team], ...patch } } }
+    : state;
+
+function toGuess(state: State, team: Team, ctx: Context): State {
+  return {
+    ...state,
+    phase: 'guess',
+    active: team,
+    deadline: deadlineAfter(state.timerSec, ctx.now),
+  };
+}
+
+/** Odsłania układ redakcji i dopisuje wynik do historii. */
+function resolveTurn(state: State, team: Team): State {
+  if (!state.turns) return state;
+  const turn = state.turns[team];
+  const own: Outcome = isComplete(turn.ownDraft)
+    ? matches(turn.ownDraft, turn.code)
+      ? 'hit'
+      : 'miss'
+    : state.mode === 'online'
+      ? 'miss'
+      : null;
+  const rival: Outcome =
+    state.round > 1 && isComplete(turn.rivalDraft)
+      ? matches(turn.rivalDraft, turn.code)
+        ? 'hit'
+        : 'miss'
+      : null;
+  const result: Result = {
+    round: state.round,
+    team,
+    code: turn.code,
+    clues: turn.clues,
+    ownGuess: turn.ownDraft,
+    rivalGuess: turn.rivalDraft,
+    own,
+    rival,
+  };
+  return { ...setTurn(state, team, { revealed: true }), results: [...state.results, result] };
+}
+
+function maybeReveal(state: State, ctx: Context, force = false): State {
+  if (!state.turns) return state;
+  const turn = state.turns[state.active];
+  const rivalDone = state.round === 1 || turn.rivalConfirmed;
+  if (!force && !(turn.ownConfirmed && rivalDone)) return state;
+  return {
+    ...resolveTurn(state, state.active),
+    phase: 'reveal',
+    deadline: deadlineAfter(REVEAL_SEC, ctx.now),
+  };
+}
+
+function endRound(state: State, ctx: Context): State {
+  const v = verdict(state.results, state.round);
+  if (v === 'continue') return startRound(state, ctx);
+  if (v === 'tiebreak')
+    return { ...state, phase: 'tiebreak', deadline: deadlineAfter(state.timerSec, ctx.now) };
+  return { ...state, phase: 'finished', winner: v, deadline: null };
+}
+
+function maybeEndTiebreak(state: State, force = false): State {
+  const { morning, evening } = state.topicGuesses;
+  if (!state.topics || (!force && !(morning && evening))) return state;
+  const m = countTopicHits(morning ?? [], state.topics.evening);
+  const e = countTopicHits(evening ?? [], state.topics.morning);
+  const winner = m === e ? 'draw' : m > e ? 'morning' : 'evening';
+  return { ...state, phase: 'finished', winner, deadline: null };
+}
+
+const cluesUsedBy = (state: State, team: Team): string[] =>
+  state.results
+    .filter((r) => r.team === team)
+    .flatMap((r) => r.clues ?? [])
+    .filter((c) => c !== null);
+
+function handOverHost(state: State): State {
+  const host = state.players.find((p) => p.id === state.hostId);
+  if (host) return state;
+  const next = state.players.find((p) => p.connected) ?? state.players[0];
+  return { ...state, hostId: next?.id ?? '' };
+}
+
+function join(state: State, id: string, rawName: string): Reduced {
+  if (state.players.some((p) => p.id === id)) return fail('not_allowed');
+  if (state.phase !== 'lobby') return fail('wrong_phase');
+  if (state.players.length >= MAX_PLAYERS) return fail('room_full');
+  const name = tidy(rawName);
+  if (name === '' || name.length > MAX_NAME_LENGTH) return fail('name_invalid');
+  if (state.players.some((p) => normalize(p.name) === normalize(name))) return fail('name_taken');
+  const team: Team =
+    membersOf(state, 'evening').length < membersOf(state, 'morning').length ? 'evening' : 'morning';
+  const players = [...state.players, { id, name, team, connected: true }];
+  return ok({ ...state, players, hostId: state.hostId || id });
+}
+
+function select(
+  state: State,
+  player: Player,
+  { target, slot, value }: Extract<Action, { type: 'select' }>,
+): Reduced {
+  if (!state.turns) return fail('wrong_phase');
+  const live = state.mode === 'live';
+  if (live ? state.phase !== 'live' : state.phase !== 'guess' || state.active !== target)
+    return fail('wrong_phase');
+  const turn = state.turns[target];
+  if (turn.revealed) return fail('wrong_phase');
+  const own = player.team === target;
+  // Na żywo jeden telefon służy całej redakcji, więc informator też może zaznaczać.
+  if (own && !live && turn.informerId === player.id) return fail('not_allowed');
+  if (!own && state.round === 1) return fail('not_allowed');
+  if (own ? turn.ownConfirmed : turn.rivalConfirmed) return fail('not_allowed');
+  if (!Number.isInteger(slot) || slot < 0 || slot >= CLUES_PER_CODE)
+    return fail('selection_invalid');
+  if (value !== null && (!Number.isInteger(value) || value < 1 || value > TOPICS_PER_TEAM))
+    return fail('selection_invalid');
+  const before = own ? turn.ownDraft : turn.rivalDraft;
+  // Ta sama cyfra nie może stać dwa razy, więc wybór przenosi ją na nowe miejsce.
+  const draft = before.map((d, i) => (i === slot ? value : d === value ? null : d));
+  return ok(setTurn(state, target, own ? { ownDraft: draft } : { rivalDraft: draft }));
+}
+
+function confirm(state: State, player: Player, target: Team, ctx: Context): Reduced {
+  if (state.phase !== 'guess' || !state.turns || state.active !== target)
+    return fail('wrong_phase');
+  const turn = state.turns[target];
+  const own = player.team === target;
+  if (own && turn.informerId === player.id) return fail('not_allowed');
+  if (!own && state.round === 1) return fail('not_allowed');
+  if (!isComplete(own ? turn.ownDraft : turn.rivalDraft)) return fail('selection_incomplete');
+  const next = setTurn(state, target, own ? { ownConfirmed: true } : { rivalConfirmed: true });
+  return ok(maybeReveal(next, ctx));
+}
+
+function submitClues(
+  state: State,
+  player: Player,
+  clues: readonly string[],
+  ctx: Context,
+): Reduced {
+  if (state.phase !== 'clues' || !state.turns || !state.topics) return fail('wrong_phase');
+  const turn = state.turns[player.team];
+  if (turn.informerId !== player.id || turn.clues) return fail('not_allowed');
+  const error = checkClues(clues, state.topics[player.team], cluesUsedBy(state, player.team));
+  if (error) return fail(error);
+  const next = setTurn(state, player.team, { clues: clues.map(tidy) });
+  const both = next.turns?.morning.clues && next.turns.evening.clues;
+  return ok(both ? toGuess(next, 'morning', ctx) : next);
+}
+
+function next(state: State, ctx: Context): Reduced {
+  if (state.phase === 'reveal')
+    return ok(state.active === 'morning' ? toGuess(state, 'evening', ctx) : endRound(state, ctx));
+  if (state.phase === 'live') {
+    if (!state.turns?.morning.revealed || !state.turns.evening.revealed)
+      return fail('not_revealed');
+    return ok(endRound(state, ctx));
+  }
+  return fail('wrong_phase');
+}
+
+function timeout(state: State, ctx: Context): Reduced {
+  switch (state.phase) {
+    case 'clues': {
+      const blank = [null, null, null];
+      let s = state;
+      if (!s.turns?.morning.clues) s = setTurn(s, 'morning', { clues: blank });
+      if (!s.turns?.evening.clues) s = setTurn(s, 'evening', { clues: blank });
+      return ok(toGuess(s, 'morning', ctx));
+    }
+    case 'guess':
+      return ok(maybeReveal(state, ctx, true));
+    case 'reveal':
+      return next(state, ctx);
+    case 'tiebreak':
+      return ok(maybeEndTiebreak(state, true));
+    case 'live':
+      // Na żywo zegar tylko przypomina: rundę kończą ludzie.
+      return ok({ ...state, deadline: null });
+    default:
+      return fail('wrong_phase');
+  }
+}
+
+export function reduce(state: State, action: Action, ctx: Context): Reduced {
+  if (action.type === 'timeout') return timeout(state, ctx);
+  if (action.type === 'join') return join(state, action.id, action.name);
+  if (action.type === 'replaceInformer') {
+    if (state.phase !== 'clues' || !state.turns) return fail('wrong_phase');
+    if (state.turns[action.team].clues) return fail('not_allowed');
+    const informerId = nextInformer(state, action.team);
+    if (!informerId || informerId === state.turns[action.team].informerId)
+      return fail('not_allowed');
+    const turns = { ...state.turns, [action.team]: newTurn(informerId, ctx.random) };
+    return ok({
+      ...state,
+      turns,
+      lastInformer: { ...state.lastInformer, [action.team]: informerId },
+      deadline: deadlineAfter(state.timerSec, ctx.now),
+    });
+  }
+
+  const player = state.players.find((p) => p.id === action.id);
+  if (!player) return fail('unknown_player');
+  const isHost = state.hostId === player.id;
+  const lobby = state.phase === 'lobby';
+
+  switch (action.type) {
+    case 'setConnected': {
+      const players = state.players.map((p) =>
+        p.id === player.id ? { ...p, connected: action.connected } : p,
+      );
+      return ok({ ...state, players });
+    }
+    case 'leave': {
+      // W trakcie partii miejsce zostaje, żeby można było wrócić.
+      const players = lobby
+        ? state.players.filter((p) => p.id !== player.id)
+        : state.players.map((p) => (p.id === player.id ? { ...p, connected: false } : p));
+      if (lobby) return ok(handOverHost({ ...state, players }));
+      const heir = players.find((p) => p.connected);
+      return ok({ ...state, players, hostId: isHost && heir ? heir.id : state.hostId });
+    }
+    case 'switchTeam': {
+      if (!lobby) return fail('wrong_phase');
+      if (player.team === action.team) return ok(state);
+      if (membersOf(state, action.team).length >= MAX_PLAYERS - 2) return fail('team_full');
+      const players = state.players.map((p) =>
+        p.id === player.id ? { ...p, team: action.team } : p,
+      );
+      return ok({ ...state, players });
+    }
+    case 'setMode': {
+      if (!lobby) return fail('wrong_phase');
+      if (!isHost) return fail('not_allowed');
+      const timerSec = action.mode === 'live' ? null : DEFAULT_TIMER_SEC;
+      return ok(action.mode === state.mode ? state : { ...state, mode: action.mode, timerSec });
+    }
+    case 'setTimer': {
+      if (!lobby) return fail('wrong_phase');
+      if (!isHost) return fail('not_allowed');
+      const s = action.seconds;
+      if (s !== null && (!Number.isInteger(s) || s < MIN_TIMER_SEC || s > MAX_TIMER_SEC))
+        return fail('timer_invalid');
+      return ok({ ...state, timerSec: s });
+    }
+    case 'start':
+      if (!lobby) return fail('wrong_phase');
+      return isHost ? startGame(state, ctx) : fail('not_allowed');
+    case 'submitClues':
+      return submitClues(state, player, action.clues, ctx);
+    case 'claimInformer': {
+      if (state.phase !== 'live' || !state.turns) return fail('wrong_phase');
+      const turn = state.turns[player.team];
+      if (turn.revealed) return fail('wrong_phase');
+      if (turn.informerId === player.id) return ok(state);
+      // Przejęcie roli losuje nowy układ, bo poprzedni ktoś już widział.
+      return ok(
+        turn.informerId === null
+          ? setTurn(state, player.team, { informerId: player.id })
+          : setTurn(state, player.team, newTurn(player.id, ctx.random)),
+      );
+    }
+    case 'select':
+      return select(state, player, action);
+    case 'confirm':
+      return confirm(state, player, action.target, ctx);
+    case 'reveal': {
+      if (state.phase !== 'live' || !state.turns) return fail('wrong_phase');
+      const turn = state.turns[player.team];
+      if (turn.revealed) return fail('wrong_phase');
+      if (turn.informerId !== player.id) return fail('not_allowed');
+      return ok(resolveTurn(state, player.team));
+    }
+    case 'mark': {
+      if (state.phase !== 'live' || !state.turns) return fail('wrong_phase');
+      if (!state.turns[action.target].revealed) return fail('not_revealed');
+      if (action.field === 'rival' && state.round === 1) return fail('not_allowed');
+      const results = state.results.map((r) =>
+        r.round === state.round && r.team === action.target
+          ? { ...r, [action.field]: action.value }
+          : r,
+      );
+      return ok({ ...state, results });
+    }
+    case 'next':
+      // Na żywo rundę zamyka każdy, online tylko gospodarz.
+      return isHost || state.mode === 'live' ? next(state, ctx) : fail('not_allowed');
+    case 'guessTopics': {
+      if (state.phase !== 'tiebreak') return fail('wrong_phase');
+      if (state.topicGuesses[player.team]) return fail('not_allowed');
+      const { topics } = action;
+      if (topics.length !== TOPICS_PER_TEAM || topics.some((t) => tidy(t).length > 40))
+        return fail('topics_invalid');
+      const topicGuesses = { ...state.topicGuesses, [player.team]: topics.map(tidy) };
+      return ok(maybeEndTiebreak({ ...state, topicGuesses }));
+    }
+    case 'rematch':
+      if (state.phase !== 'finished') return fail('wrong_phase');
+      return isHost ? startGame(state, ctx) : fail('not_allowed');
+    case 'toLobby':
+      if (state.phase !== 'finished') return fail('wrong_phase');
+      if (!isHost) return fail('not_allowed');
+      return ok({
+        ...createState(),
+        mode: state.mode,
+        timerSec: state.timerSec,
+        hostId: state.hostId,
+        players: state.players,
+        usedWords: state.usedWords,
+      });
+  }
+}

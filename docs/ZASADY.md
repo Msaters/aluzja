@@ -1,0 +1,103 @@
+# Projekt gry: zasady, motyw i ekrany
+## Nazwa i motyw
+
+Nazwa robocza to **Przeciek**. Dwie konkurencyjne redakcje przygotowują jutrzejsze wydanie. Informator podpowiada swojej redakcji, które tematy idą na pierwszą stronę, a rywale próbują wyłapać przeciek.
+
+Motyw prasowy odróżnia grę od Decrypto, bo nie ma w nim szyfrantów, szpiegów ani starych komputerów.
+
+| Element gry                | Nazwa w Przecieku              |
+| -------------------------- | ------------------------------ |
+| Drużyna                    | Redakcja (Poranna i Wieczorna) |
+| Tajne słowo                | Temat                          |
+| Osoba podająca skojarzenia | Informator                     |
+| Skojarzenie                | Trop                           |
+| Trzycyfrowy kod            | Układ strony, np. 4-2-1        |
+| Odgadnięcie układu rywali  | Przeciek                       |
+| Błąd we własnej redakcji   | Wpadka                         |
+
+Pobieżne wyszukiwanie nie pokazało gry o tej nazwie. Przed publikacją trzeba jeszcze sprawdzić rejestry znaków towarowych i sklepy z aplikacjami.
+
+## Zasady gry
+
+Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zaliczy 2 wpadki, przegrywa.
+
+### Przygotowanie
+
+- Gra od 4 do 8 osób w dwóch redakcjach, po co najmniej 2 osoby w każdej.
+- Każda redakcja dostaje 4 tematy ponumerowane od 1 do 4. Widzi je tylko ona, przez całą grę.
+
+### Runda
+
+1. W każdej redakcji kolejna osoba zostaje informatorem i dostaje losowy układ: trzy różne cyfry od 1 do 4.
+2. Obaj informatorzy jednocześnie piszą po trzy tropy, po jednym do każdej cyfry układu, w tej samej kolejności.
+3. Gra pokazuje wszystkim tropy Redakcji Porannej. Jej członkowie, bez informatora, ustalają układ. Od drugiej rundy rywale równolegle typują ten sam układ.
+4. Gra odsłania prawdziwy układ. Błąd własnej redakcji to wpadka, a trafienie rywali to przeciek.
+5. Kroki 3 i 4 powtarzają się dla Redakcji Wieczornej.
+6. Tropy trafiają do archiwum pod właściwe numery. Archiwum obu redakcji widzą wszyscy.
+
+### Tropy
+
+- Trop odnosi się do znaczenia tematu, a nie do jego pisowni, liczby liter ani brzmienia.
+- Trop nie może być żadnym z własnych tematów, jego tłumaczeniem ani podpowiedzią cyfry.
+- Tego samego tropu nie wolno użyć dwa razy w jednej grze.
+- Gra sama blokuje powtórki i własne tematy. Resztę oceniają gracze.
+
+### Koniec gry
+
+- Wynik sprawdzamy dopiero po rozliczeniu obu redakcji w rundzie. Gra trwa najwyżej 8 rund.
+- Gdy obie redakcje spełnią warunek końca naraz, jedna ma 2 przecieki i 2 wpadki albo minie 8 rund, liczą się punkty: +1 za przeciek, −1 za wpadkę.
+- Przy remisie każda redakcja zgaduje 4 tematy rywali. Więcej trafień wygrywa, a równa liczba oznacza remis.
+
+### Czas i rozłączenia
+
+- Domyślnie jest 90 sekund na tropy i 90 sekund na typowanie. Gospodarz może zmienić limit albo go wyłączyć.
+- Brak tropu po czasie to puste pole. Brak typu własnej redakcji to wpadka, a brak typu rywali nic nie kosztuje.
+- Rozłączony gracz wraca na swoje miejsce. Jeśli informatora nie ma dłużej niż 30 sekund, zastępuje go następna osoba z nowym układem.
+
+Mechanikę porównano z [instrukcją Decrypto](https://www.scorpionmasque.com/sites/scorpionmasque.com/files/decrypto_en_rules_20sep2019.pdf). Limity czasu i obsługa rozłączeń to propozycje tego projektu.
+
+## Tryb na żywo
+
+Tryb na żywo jest dla osób siedzących razem: aplikacja losuje, a gra toczy się na głos i na kartkach. Wystarczy jeden telefon na redakcję, ale każdy może dołączyć własnym.
+
+1. Aplikacja losuje po 4 tematy i pokazuje je tylko właściwej redakcji.
+2. Co rundę losuje układ dla informatora. Widzi go tylko on, po przytrzymaniu przycisku.
+3. Informator mówi tropy na głos, a pozostali notują i rozmawiają.
+4. Typy można zaznaczyć w aplikacji, ale nie trzeba.
+5. Po odsłonięciu układu aplikacja liczy wynik z zaznaczonych typów. Bez nich przeciek albo wpadkę dopisuje się jednym dotknięciem.
+
+Zasady wygranej są te same co w trybie online. Nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony.
+
+## Ekrany i przebieg rozgrywki
+
+Pełna partia mieści się w siedmiu ekranach, pokazanych na [szkicach](https://claude.ai/artifact/7qZCHogWndJepTbQh1vjQ5).
+
+1. **Start:** imię, założenie pokoju albo wpisanie kodu.
+2. **Lobby:** kod pokoju, link do wysłania, skład redakcji i limit czasu.
+3. **Tropy:** informator widzi układ i pisze trzy tropy.
+4. **Typowanie:** redakcja wybiera cyfry, mając pod ręką swoje tematy i archiwum.
+5. **Odsłonięcie:** prawdziwy układ, oba typy i wynik.
+6. **Przechwytywanie:** typowanie układu rywali, naszkicowane w widoku na komputer.
+7. **Koniec gry:** wynik, tajne tematy obu redakcji i rewanż.
+
+Redakcja naradza się na wewnętrznym czacie. Informator nie może w nim pisać, dopóki jego układ jest tajny.
+
+## Hasła
+
+Na start jest 288 polskich haseł w 12 kategoriach, po 24 w każdej. Jedna gra zużywa 8, więc zestaw starcza na 36 partii bez powtórek.
+
+Hasła to pojedyncze, znane rzeczowniki, ułożone na potrzeby tej gry. W jednej redakcji gra nie losuje dwóch haseł z tej samej kategorii, żeby tropy się nie zlewały.
+
+## Założenia techniczne i decyzje
+
+Jeden serwer prowadzi pokoje dla wszystkich platform i sam pilnuje zasad. Do gracza trafiają tylko te dane, które wolno mu zobaczyć.
+
+Strona internetowa powstaje pierwsza, a aplikacje na telefon i Windows korzystają z jej kodu. Konta graczy nie są potrzebne: wystarczy imię i kod pokoju.
+
+Ustalone 24 grudnia 2026:
+
+- Nazwa Przeciek zostaje.
+- Gra jest po polsku.
+- Aplikacja mobilna działa na Androidzie i iPhonie.
+- Na start gra jest darmowa.
+- Wygląd jest minimalistyczny: jasne tło, stonowane kolory redakcji i jeden ciemny przycisk na ekran.

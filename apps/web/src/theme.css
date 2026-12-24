@@ -1,0 +1,26 @@
+/* Jedyne miejsce z kolorami, odstępami i czcionką. Ostateczny wygląd zmieniamy tutaj. */
+:root {
+  --ground: #fafafb;
+  --surface: #ffffff;
+  --ink: #1b1c20;
+  --muted: #676a73;
+  --line: #e6e7ea;
+  --control-line: #c9cbd1;
+  --morning: #a8642a;
+  --morning-tint: #fbf4ec;
+  --evening: #4b5b92;
+  --evening-tint: #f0f2f8;
+  --radius: 14px;
+  --font: "Figtree Variable", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 16px / 1.45 var(--font);
+}

@@ -1,0 +1,19 @@
+.start {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 112px 24px 24px;
+}
+
+.title {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 12px 0 0;
+  font-size: 19px;
+  color: var(--muted);
+}

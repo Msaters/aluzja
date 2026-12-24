@@ -1,0 +1,129 @@
+export type Team = 'morning' | 'evening';
+export type Mode = 'online' | 'live';
+export type Phase = 'lobby' | 'clues' | 'guess' | 'reveal' | 'live' | 'tiebreak' | 'finished';
+
+/** Trzy różne cyfry od 1 do 4 w kolejności podawania tropów. */
+export type Code = readonly [number, number, number];
+/** Typ w trakcie zaznaczania: puste miejsca to `null`. */
+export type Draft = readonly (number | null)[];
+
+export interface Word {
+  readonly word: string;
+  readonly category: string;
+}
+
+export interface Player {
+  readonly id: string;
+  readonly name: string;
+  readonly team: Team;
+  readonly connected: boolean;
+}
+
+/** Sekrety i typy jednej redakcji w bieżącej rundzie. */
+export interface Turn {
+  readonly code: Code;
+  readonly informerId: string | null;
+  readonly clues: readonly (string | null)[] | null;
+  readonly ownDraft: Draft;
+  readonly rivalDraft: Draft;
+  readonly ownConfirmed: boolean;
+  readonly rivalConfirmed: boolean;
+  readonly revealed: boolean;
+}
+
+/** `null` oznacza brak rozstrzygnięcia: nikt nie typował albo nie dopisano wyniku. */
+export type Outcome = 'hit' | 'miss' | null;
+
+export interface Result {
+  readonly round: number;
+  readonly team: Team;
+  readonly code: Code;
+  readonly clues: readonly (string | null)[] | null;
+  readonly ownGuess: Draft;
+  readonly rivalGuess: Draft;
+  /** Czy redakcja odgadła własny układ. `miss` to wpadka. */
+  readonly own: Outcome;
+  /** Czy rywale odgadli układ. `hit` to przeciek na korzyść rywali. */
+  readonly rival: Outcome;
+}
+
+export interface Score {
+  readonly leaks: number;
+  readonly slips: number;
+}
+
+export type Winner = Team | 'draw';
+
+export interface State {
+  readonly mode: Mode;
+  readonly phase: Phase;
+  readonly hostId: string;
+  readonly players: readonly Player[];
+  /** Limit czasu na ruch w sekundach; `null` wyłącza zegar. */
+  readonly timerSec: number | null;
+  /** Chwila (ms), po której serwer wyśle akcję `timeout`. */
+  readonly deadline: number | null;
+  readonly round: number;
+  readonly topics: Readonly<Record<Team, readonly string[]>> | null;
+  readonly turns: Readonly<Record<Team, Turn>> | null;
+  /** Redakcja, której tropy są teraz typowane w trybie online. */
+  readonly active: Team;
+  readonly lastInformer: Readonly<Record<Team, string | null>>;
+  readonly results: readonly Result[];
+  readonly topicGuesses: Readonly<Record<Team, readonly string[] | null>>;
+  readonly winner: Winner | null;
+  /** Hasła użyte w tym pokoju, pomijane przy rewanżu, dopóki starcza nowych. */
+  readonly usedWords: readonly string[];
+}
+
+export type Action =
+  | { type: 'join'; id: string; name: string }
+  | { type: 'leave'; id: string }
+  | { type: 'setConnected'; id: string; connected: boolean }
+  | { type: 'switchTeam'; id: string; team: Team }
+  | { type: 'setMode'; id: string; mode: Mode }
+  | { type: 'setTimer'; id: string; seconds: number | null }
+  | { type: 'start'; id: string }
+  | { type: 'submitClues'; id: string; clues: readonly string[] }
+  | { type: 'replaceInformer'; team: Team }
+  | { type: 'claimInformer'; id: string }
+  | { type: 'select'; id: string; target: Team; slot: number; value: number | null }
+  | { type: 'confirm'; id: string; target: Team }
+  | { type: 'reveal'; id: string }
+  | { type: 'mark'; id: string; target: Team; field: 'own' | 'rival'; value: Outcome }
+  | { type: 'next'; id: string }
+  | { type: 'guessTopics'; id: string; topics: readonly string[] }
+  | { type: 'rematch'; id: string }
+  | { type: 'toLobby'; id: string }
+  | { type: 'timeout' };
+
+/** Wszystko, co pochodzi spoza gry: zegar, losowość i lista haseł. */
+export interface Context {
+  readonly now: number;
+  readonly random: () => number;
+  readonly words: readonly Word[];
+}
+
+export type ErrorCode =
+  | 'not_allowed'
+  | 'wrong_phase'
+  | 'unknown_player'
+  | 'room_full'
+  | 'name_invalid'
+  | 'name_taken'
+  | 'team_full'
+  | 'teams_not_ready'
+  | 'timer_invalid'
+  | 'selection_invalid'
+  | 'selection_incomplete'
+  | 'clue_missing'
+  | 'clue_too_long'
+  | 'clue_is_topic'
+  | 'clue_is_number'
+  | 'clue_repeated'
+  | 'topics_invalid'
+  | 'not_revealed'
+  | 'not_enough_words';
+
+export type Reduced =
+  { readonly ok: true; readonly state: State } | { readonly ok: false; readonly error: ErrorCode };
