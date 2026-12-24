@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 import { text } from '../text';
 import s from './room.module.css';
 
@@ -12,16 +12,16 @@ const secondsLeft = ({ deadline, offset }: Timing): number | null =>
   deadline === null ? null : Math.max(0, Math.ceil((deadline - Date.now() - offset) / 1000));
 
 /** Ile sekund zostało, albo `null` bez limitu czasu. */
-export function useSecondsLeft({ deadline, offset }: Timing): number | null {
-  const [left, setLeft] = useState(() => secondsLeft({ deadline, offset }));
+export function useSecondsLeft(timing: Timing): number | null {
+  // Liczymy przy każdym rysowaniu, bo zapamiętany czas mignąłby na ekranie kolejnej fazy.
+  const [, tick] = useReducer((n: number) => n + 1, 0);
+  const runs = timing.deadline !== null;
   useEffect(() => {
-    const update = () => setLeft(secondsLeft({ deadline, offset }));
-    update();
-    if (deadline === null) return;
-    const timer = setInterval(update, 250);
+    if (!runs) return;
+    const timer = setInterval(tick, 250);
     return () => clearInterval(timer);
-  }, [deadline, offset]);
-  return left;
+  }, [runs]);
+  return secondsLeft(timing);
 }
 
 export function Clock({ timing }: { timing: Timing }) {

@@ -17,10 +17,9 @@ Stan na 24 grudnia 2026. Nic z tej listy nie zatrzymuje pracy. Przy każdym punk
 
 6. **Czas na ruch przez internet:** przyjąłem 90 sekund, a gospodarz może wybrać od 1 do 3 minut albo grę bez limitu. Pasuje?
 7. **Kto przechodzi dalej po odsłonięciu układu:** gospodarz, a gdy nic nie kliknie, zegar po 15 sekundach. Pasuje?
-8. **Czy informator ma być wyciszony na czacie?** Teraz czyta czat, ale pisze dopiero po odsłonięciu swojego układu. Mógłby inaczej zdradzić odpowiedź.
-9. **Które hasła są za trudne albo za łatwe?** Lista jest w `data/hasla.csv`. Wystarczy, że wypiszesz złe.
+8. **Które hasła są za trudne albo za łatwe?** Lista jest w `data/hasla.csv`. Wystarczy, że wypiszesz złe.
 
 ## Co dalej
 
-10. **Co robimy po tej wersji?** Do wyboru: ostateczny wygląd, strona instalowana jak aplikacja albo wersja angielska. Zacząłbym od strony instalowanej jak aplikacja (PWA). Dostaje ikonę na ekranie głównym Androida, iPhone'a i Windowsa, jest darmowa i nie wymaga sklepów ani Maca. Osobne aplikacje do sklepów można dorobić później.
-11. **Czy masz dostęp do komputera Mac?** Bez niego aplikacji na iPhone'a nie da się zbudować na miejscu, a wydanie jej w App Store wymaga płatnego konta Apple. Na razie iPhone gra przez stronę i to nic nie kosztuje.
+9. **Co robimy po tej wersji?** Do wyboru: ostateczny wygląd, strona instalowana jak aplikacja albo wersja angielska. Zacząłbym od strony instalowanej jak aplikacja (PWA). Dostaje ikonę na ekranie głównym Androida, iPhone'a i Windowsa, jest darmowa i nie wymaga sklepów ani Maca. Osobne aplikacje do sklepów można dorobić później.
+10. **Czy masz dostęp do komputera Mac?** Bez niego aplikacji na iPhone'a nie da się zbudować na miejscu, a wydanie jej w App Store wymaga płatnego konta Apple. Na razie iPhone gra przez stronę i to nic nie kosztuje.

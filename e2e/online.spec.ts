@@ -251,6 +251,27 @@ test('zegar odlicza, a gotowe tropy wysyłają się same w ostatniej chwili', as
     Date.now = () => now() + 59_500;
   });
   await expect(title(page)).toHaveText('Tropy wysłane');
+
+  // Po odsłonięciu zegar od pierwszej klatki liczy nowe 15 sekund.
+  const other = phones[partner].page;
+  const [rival] = await informerOf(phones, ['Jan', 'Adam']);
+  await sendClues(phones[rival].page, 'wieczór');
+  await expect(title(other)).toHaveText('Odgadnijcie swój układ');
+  await other.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    const look = () => {
+      if (document.querySelector('h1')?.textContent?.startsWith('Układ Porannej'))
+        seen.push(document.querySelector('[role=timer]')?.textContent ?? '');
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await guess(other, [1, 2, 3]);
+  await expect(title(other)).toHaveText(/^Układ Porannej/);
+  await expect(other.getByRole('timer')).toHaveText(/^0:1\d$/);
+  const seen = await other.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(seen.filter((time) => !/^0:1\d$/.test(time))).toEqual([]);
 });
 
 test('gracz po zerwaniu połączenia wraca do rundy razem z czatem', async ({ browser }) => {
