@@ -1,5 +1,6 @@
 import type { ErrorCode, Mode, Pack } from '@przeciek/engine';
 import type { Browser } from './install';
+import type { Volume } from './sound/player';
 import type { ChatSize, Mode as LookMode, Style } from './ui/look';
 
 /** Wszystkie teksty gry w jednym miejscu, żeby łatwo je poprawiać i kiedyś przetłumaczyć. */
@@ -73,6 +74,20 @@ export const text = {
     >,
   },
 
+  sound: {
+    title: 'Dźwięk',
+    note: 'Ustawienie dotyczy tylko tego urządzenia.',
+    volume: (name: string) => `Dźwięk: ${name}`,
+    volumes: {
+      off: 'Brak',
+      low: 'Cicho',
+      medium: 'Średnio',
+      high: 'Głośno',
+    } satisfies Record<Volume, string>,
+    /** Nazwa karty w przeglądarce, gdy gra czeka na tę osobę. */
+    yourTurn: '● Twoja kolej | Aluzja',
+  },
+
   board: {
     clues: 'Skojarzenia',
     numbers: 'Numery',
@@ -111,7 +126,7 @@ export const text = {
     trudne: 'Same pojęcia, na przykład ironia, przypadek, wstyd',
   } satisfies Record<Pack, string>,
   options: 'Opcje',
-  optionsNote: 'Wygląd gry',
+  optionsNote: 'Wygląd i dźwięk',
   scoring: 'Liczenie punktów',
   scoringNames: { marks: 'Ręcznie', guesses: 'Automatycznie', none: 'Bez punktów' },
   rivalsFrom: 'Rywale zgadują od rundy',

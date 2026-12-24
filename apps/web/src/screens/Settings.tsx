@@ -13,6 +13,7 @@ import {
 import { useState } from 'react';
 import { text } from '../text';
 import { LookSetting, ModeSwitch } from '../ui/LookSetting';
+import { SoundSetting } from '../ui/SoundSetting';
 import { TeamNamesContext } from '../ui/teamNames';
 import { ActionBar, Button, Choice, Group, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { teamNamesOf, words } from '../wording';
@@ -144,6 +145,9 @@ export function Settings({
           <div className={ui.column}>
             <Group>
               <LookSetting />
+            </Group>
+            <Group>
+              <SoundSetting />
             </Group>
             <Group>
               <PackSetting

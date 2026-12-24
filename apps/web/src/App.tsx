@@ -24,6 +24,7 @@ import { Settings } from './screens/Settings';
 import { Guide, type InstallLink, Start } from './screens/Start';
 import { Table } from './screens/Table';
 import { HAS_SERVER } from './server';
+import { useDeviceSounds, useRoomSounds } from './sound/useSounds';
 import { installedHow, installing, installWhy, text } from './text';
 import { GameBar, RoundLabel } from './ui/GameBar';
 import { TeamNamesContext } from './ui/teamNames';
@@ -125,6 +126,8 @@ export function App() {
     invitedTo() ? 'join' : missedApp ? 'install' : 'start',
   );
   useWakeLock(place === 'game' || room !== null);
+  useRoomSounds(room);
+  useDeviceSounds(!room && place === 'game' ? session : null);
 
   const step = session?.step;
   const view = room?.view;
