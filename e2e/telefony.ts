@@ -1,5 +1,11 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { type Browser, expect, type Page, type WebSocketRoute } from '@playwright/test';
+import {
+  type Browser,
+  type BrowserContext,
+  expect,
+  type Page,
+  type WebSocketRoute,
+} from '@playwright/test';
 
 export const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: true });
@@ -26,9 +32,17 @@ export interface Phone {
   online: () => void;
 }
 
+const open: BrowserContext[] = [];
+/** Po każdym teście, żeby raport błędu nie pokazywał strony z poprzedniej partii. */
+export async function closePhones(): Promise<void> {
+  await Promise.all(open.splice(0).map((context) => context.close()));
+}
+
 /** Osobny kontekst przeglądarki to osobne urządzenie. */
 export async function phone(browser: Browser): Promise<Phone> {
-  const page = await (await browser.newContext()).newPage();
+  const context = await browser.newContext();
+  open.push(context);
+  const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   let current: WebSocketRoute | undefined;

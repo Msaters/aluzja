@@ -2,6 +2,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import {
   button,
   checkScreen,
+  closePhones,
   createRoom,
   joinByLink,
   lost,
@@ -85,6 +86,8 @@ async function say(page: Page, message: string): Promise<void> {
 
 const wrong = (code: readonly number[]) => [...code].reverse();
 const all = (phones: Phones) => NAMES.map((n) => phones[n]);
+
+test.afterEach(closePhones);
 
 test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ browser }) => {
   test.setTimeout(60_000);

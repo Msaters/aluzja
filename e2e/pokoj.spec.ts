@@ -1,5 +1,14 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { button, checkScreen, createRoom, joinByLink, lost, phone, title } from './telefony';
+import {
+  button,
+  checkScreen,
+  closePhones,
+  createRoom,
+  joinByLink,
+  lost,
+  phone,
+  title,
+} from './telefony';
 
 /** Przytrzymuje przycisk i odczytuje sekret. */
 async function peek(page: Page): Promise<string[]> {
@@ -38,6 +47,8 @@ async function startedGame(browser: Browser, settings: string[] = []) {
   }
   return { ola, jan, link, topics: topics as [string[], string[]] };
 }
+
+test.afterEach(closePhones);
 
 test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser }) => {
   const [ola, jan] = [await phone(browser), await phone(browser)];

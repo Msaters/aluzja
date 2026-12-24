@@ -22,5 +22,5 @@ Stan na 24 grudnia 2026. Nic z tej listy nie zatrzymuje pracy. Przy każdym punk
 
 ## Co dalej
 
-10. **Co robimy po tej wersji?** Do wyboru: ostateczny wygląd, aplikacja na Androida i Windows albo wersja angielska. Zacząłbym od wyglądu, bo aplikacje korzystają z tych samych ekranów.
+10. **Co robimy po tej wersji?** Do wyboru: ostateczny wygląd, strona instalowana jak aplikacja albo wersja angielska. Zacząłbym od strony instalowanej jak aplikacja (PWA). Dostaje ikonę na ekranie głównym Androida, iPhone'a i Windowsa, jest darmowa i nie wymaga sklepów ani Maca. Osobne aplikacje do sklepów można dorobić później.
 11. **Czy masz dostęp do komputera Mac?** Bez niego aplikacji na iPhone'a nie da się zbudować na miejscu, a wydanie jej w App Store wymaga płatnego konta Apple. Na razie iPhone gra przez stronę i to nic nie kosztuje.
