@@ -35,7 +35,7 @@ Na jednym komputerze wystarczą dwa okna przeglądarki, każde z innym imieniem.
 
 ### Instalacja jak aplikacja
 
-Na stronie startowej jest „Zainstaluj na tym urządzeniu”. Aluzja dostaje wtedy ikonę i własne okno, a gra na jednym urządzeniu działa bez internetu. Chrome i Edge na komputerze od wersji 158 otwierają okienko instalacji od razu po kliknięciu. Android i starsze wersje pozwalają na to dopiero po około 30 sekundach na stronie, więc do tego czasu przycisk pokazuje instrukcję. iPhone zawsze wymaga menu „Udostępnij”. Zajmuje się tym `apps/web/src/sw.js`, który istnieje tylko w zbudowanej grze: `npm run build`, a potem `npm run preview -w @przeciek/web`.
+Na stronie startowej jest „Zainstaluj na tym urządzeniu”. Aluzja dostaje wtedy ikonę i własne okno, a gra na jednym urządzeniu działa bez internetu. Okienko instalacji otwiera się po jednym kliknięciu w Chrome, Edge i Brave. Android i starsze wersje pozwalają na to czasem dopiero po około 30 sekundach na stronie, więc do tego czasu przycisk pokazuje instrukcję. iPhone zawsze wymaga menu „Udostępnij”. Gdy gra jest już zainstalowana, w Chrome i Edge przycisk otwiera jej okno, a w Brave i na Androidzie mówi, gdzie jest ikona. Przeglądarka rozpoznaje to po pełnym adresie w `related_applications` w `manifest.webmanifest`, więc przy zmianie adresu trzeba zmienić go także tam. Zajmuje się tym `apps/web/src/sw.js`, który istnieje tylko w zbudowanej grze: `npm run build`, a potem `npm run preview -w @przeciek/web`.
 
 ### Dźwięki
 
@@ -48,7 +48,7 @@ W zakładce Actions na GitHubie jest zadanie „Urządzenia”. Podajesz link do
 Pokój trzeba założyć wcześniej, ustawić w nim „Przez internet” i zacząć partię, gdy wszyscy dojdą. Może to zrobić człowiek na własnym telefonie albo ten sam program:
 
 ```sh
-PLAYERS=6 node e2e/urzadzenia/graj.ts https://przeciek.przeciek.workers.dev/ chrome
+PLAYERS=6 node e2e/urzadzenia/graj.ts https://gra.aluzja.workers.dev/ chrome
 ```
 
 Sam link do gry, bez kodu pokoju, wystarczy przy wyborze „iphone”. Wtedy iPhone i trzy Chrome'y zakładają własny pokój na jednej maszynie.
@@ -68,11 +68,11 @@ Pull request sprawdza styl kodu, typy i testy, a potem gra pełne partie w Chrom
 
 ### Adres w internecie
 
-Gra działa pod adresem [przeciek.przeciek.workers.dev](https://przeciek.przeciek.workers.dev), na darmowym planie [Cloudflare](https://dash.cloudflare.com). Każda zmiana na gałęzi `main` sama tam trafia, bo repo jest połączone z kontem (Workers & Pages → Create application → GitHub). Ustawienia projektu:
+Gra działa pod adresem [gra.aluzja.workers.dev](https://gra.aluzja.workers.dev), na darmowym planie [Cloudflare](https://dash.cloudflare.com). Każda zmiana na gałęzi `main` sama tam trafia, bo repo jest połączone z kontem (Workers & Pages → Create application → GitHub). Ustawienia projektu:
 
 | Pole           | Wartość                           |
 | -------------- | --------------------------------- |
-| Nazwa projektu | `przeciek`                        |
+| Nazwa projektu | `gra`                             |
 | Build command  | `npm run build`                   |
 | Deploy command | `npm run deploy -w @przeciek/web` |
 | Root directory | puste                             |
@@ -95,7 +95,7 @@ Do zmiany zależności używaj npm 11 (`npx npm@11 install`). npm 10 przerywa ic
 
 ## Układ kodu
 
-Gra nazywała się wcześniej Przeciek. Ta nazwa została w adresie, w nazwach paczek i w zapisie w przeglądarce, żeby działały dawne linki i zapisane partie.
+Gra nazywała się wcześniej Przeciek. Ta nazwa została w nazwach paczek i w zapisie w przeglądarce.
 
 | Folder              | Zawartość                                                                                                 |
 | ------------------- | --------------------------------------------------------------------------------------------------------- |

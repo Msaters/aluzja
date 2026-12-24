@@ -6,7 +6,7 @@ Stan na 24 grudnia 2026.
 
 - Gra nazywa się Aluzja i mówi zwykłymi słowami. Osiem motywów zostało usuniętych.
 - Konto Cloudflare jest na darmowym planie.
-- Adres gry to [przeciek.przeciek.workers.dev](https://przeciek.przeciek.workers.dev).
+- Adres gry to [gra.aluzja.workers.dev](https://gra.aluzja.workers.dev).
 - Czas na ruch przez internet to 90 sekund, a gospodarz zmienia go w lobby.
 - Gra instaluje się jak aplikacja, za darmo i bez sklepów.
 - Wygląd: styl Skupienie jako domyślny, a Stół jako drugi.
@@ -28,6 +28,4 @@ Stan na 24 grudnia 2026.
 
 4. **Czy na GitHubie masz podpiętą kartę?** Sprawdzisz to w [Payment information](https://github.com/settings/billing/payment_information). Bez karty nic nie da się naliczyć: po zużyciu [darmowych 12 USD](https://docs.github.com/en/billing/concepts/product-billing/github-actions) testy po prostu staną do pierwszego dnia miesiąca. Jeśli karta jest, ustaw w [Budgets](https://github.com/settings/billing/budgets) budżet Actions na 0 USD.
 5. **Kto przechodzi dalej po odsłonięciu układu?** Teraz gospodarz, a gdy nic nie kliknie, zegar po 15 sekundach. Pasuje?
-6. **Czy wyłączyć próbne budowanie innych gałęzi?** Daje tylko czerwony znaczek na GitHubie. Wyłącza się to w projekcie `przeciek`: Settings → Build → Branch control, odznacz „Enable Preview Builds”.
-7. **Czy zmienić adres gry?** Teraz ma w sobie starą nazwę. Domena `aluzja.app` była wolna 24 grudnia 2026, ale jest płatna. Po zmianie dawne linki i zapisane partie przestaną działać, jeśli stary adres nie zostanie obok nowego.
-8. **Kto sprawdzi znak towarowy?** Przed wydaniem w sklepach trzeba przejrzeć rejestry UPRP i EUIPO oraz Google Play.
+6. **Kto sprawdzi znak towarowy?** Przed wydaniem w sklepach trzeba przejrzeć rejestry UPRP i EUIPO oraz Google Play.
