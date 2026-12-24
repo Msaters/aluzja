@@ -9,10 +9,9 @@ const simctl = (...args: string[]) => execFileSync('xcrun', ['simctl', ...args])
 export async function safari(where: 'iphone' | 'mac', photos: string): Promise<Device> {
   const port = where === 'iphone' ? 4711 : 4712;
   const driver = spawn('safaridriver', ['--port', String(port)], { stdio: 'inherit' });
-  await new Promise((resolve) => setTimeout(resolve, 2_000));
 
   async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const response = await fetch(`http://localhost:${port}${path}`, {
+    const response = await fetch(`http://127.0.0.1:${port}${path}`, {
       method,
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(180_000),
@@ -22,6 +21,16 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
     };
     if (!response.ok) throw new Error(`Safari: ${value?.error} ${value?.message}`);
     return value;
+  }
+  // Zaraz po starcie symulatora Mac jest zajęty i sterownik wstaje dopiero po chwili.
+  for (let tries = 90; ; tries--) {
+    try {
+      await call('GET', '/status');
+      break;
+    } catch (error) {
+      if (tries === 0) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+    }
   }
   const phone =
     where === 'iphone'

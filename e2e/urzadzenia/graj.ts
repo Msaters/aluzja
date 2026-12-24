@@ -51,7 +51,13 @@ const reports = await Promise.all(
         onRoom,
       });
     } catch (error) {
-      return { name, browser: '', result: '', seen: [], problems: [String(error)] };
+      return {
+        name,
+        browser: '',
+        result: '',
+        seen: [],
+        problems: [`${error} ${error instanceof Error ? (error.cause ?? '') : ''}`.trim()],
+      };
     } finally {
       await device?.close().catch(() => {});
     }

@@ -36,7 +36,7 @@ const adb = (...args: string[]) => execFileSync('adb', args, { maxBuffer: 1 << 2
 export async function android(photos: string): Promise<Device> {
   const [phone] = await _android.devices();
   if (!phone) throw new Error('Nie ma podłączonego Androida');
-  const context: BrowserContext = await phone.launchBrowser();
+  const context: BrowserContext = await phone.launchBrowser({ hasTouch: true });
   const page = context.pages()[0] ?? (await context.newPage());
   const app = adb('shell', 'dumpsys', 'activity', 'activities')
     .toString()
