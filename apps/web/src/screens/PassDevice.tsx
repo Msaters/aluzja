@@ -5,8 +5,9 @@ import { text } from '../text';
 import { GameBar, RoundLabel } from '../ui/GameBar';
 import { HoldToReveal } from '../ui/HoldToReveal';
 import { SecretList } from '../ui/SecretList';
-import { useTeamNames, useWording } from '../ui/theme';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, Heading, Screen } from '../ui/ui';
+import { words } from '../wording';
 
 interface PassDeviceProps {
   what: 'topics' | 'code';
@@ -20,7 +21,6 @@ interface PassDeviceProps {
 
 /** Zasłona, przy której podchodzi redakcja po tematy albo informator po układ. */
 export function PassDevice({ what, team, peek, view, send, onQuit }: PassDeviceProps) {
-  const words = useWording();
   const names = useTeamNames();
   const [seen, setSeen] = useState(false);
   const speaker = speakerOf(view.players, team, view.round);

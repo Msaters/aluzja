@@ -1,15 +1,14 @@
 import { rivalOf, type Team, type View } from '@przeciek/engine';
 import { useState } from 'react';
 import { text } from '../text';
-import { useWording } from '../ui/theme';
 import { BarButton, Button, Choice, Sheet, ui } from '../ui/ui';
+import { words } from '../wording';
 import { Archive } from './Archive';
 import { Clock, type Timing } from './Clock';
 import { type Entry, entriesOf } from './entries';
 import s from './Notebook.module.css';
 
 function Rounds({ entries, mine }: { entries: readonly Entry[]; mine: boolean }) {
-  const words = useWording();
   if (entries.length === 0)
     return (
       <p className={ui.muted}>{mine ? words.notebook.emptyOurs : text.notebook.emptyTheirs}</p>

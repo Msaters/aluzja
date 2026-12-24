@@ -181,17 +181,19 @@ it('po restarcie serwera wraca się z tokenem, a nieobecni są oznaczeni', async
   expect(back.v.players.map((p) => p.connected)).toEqual([false, true, false, false]);
 });
 
-it('pokój założony przed wprowadzeniem nazw drużyn, paczek haseł i motywów działa dalej', async () => {
+it('pokój założony przed wprowadzeniem nazw drużyn i paczek haseł działa dalej', async () => {
   const { code, clients } = await lobby();
   await runInDurableObject(roomOf(code), (_, ctx) => {
     const saved = ctx.storage.kv.get<{ state: State }>(KEY);
     if (!saved) throw new Error('Brak zapisu pokoju');
     const { teamNames, rules, ...older } = saved.state;
-    const { packs, theme, ...olderRules } = rules;
+    const { packs, ...olderRules } = rules;
     expect(teamNames).toBeDefined();
     expect(packs).toBeDefined();
-    expect(theme).toBeDefined();
-    ctx.storage.kv.put(KEY, { ...saved, state: { ...older, rules: olderRules } });
+    ctx.storage.kv.put(KEY, {
+      ...saved,
+      state: { ...older, rules: { ...olderRules, theme: 'cynk' } },
+    });
   });
   await evictDurableObject(roomOf(code), { webSockets: 'close' });
   await until(() => clients.every((c) => c.closed !== null));
@@ -199,9 +201,10 @@ it('pokój założony przed wprowadzeniem nazw drużyn, paczek haseł i motywów
   expect(back.v.teamNames).toEqual({ morning: null, evening: null });
   back.send({ type: 'setTeamName', name: 'Nocne Marki' });
   await until(() => back.v.teamNames.morning === 'Nocne Marki');
+  // Pole `theme` jest tylko dla stron otwartych przed usunięciem motywów.
   expect(back.v.rules).toMatchObject({ packs: ['klasyczna'], theme: 'zwykly' });
-  back.send({ type: 'setRules', rules: { ...back.v.rules, theme: 'golebnik' } });
-  await until(() => back.v.rules.theme === 'golebnik');
+  back.send({ type: 'setRules', rules: { ...back.v.rules, leaks: 3 } });
+  await until(() => back.v.rules.leaks === 3);
 });
 
 it('zamyka połączenie, które zalewa serwer komunikatami', async () => {

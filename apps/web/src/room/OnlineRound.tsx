@@ -7,8 +7,9 @@ import { text } from '../text';
 import { GameTools } from '../ui/GameBar';
 import { Icon, type IconName } from '../ui/Icon';
 import { useLook } from '../ui/look';
-import { useTeamNames, useWording } from '../ui/theme';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, ScoreLine, TeamLabel, ui } from '../ui/ui';
+import { HIT, words } from '../wording';
 import { Archive, earlierClues } from './Archive';
 import { Chat, ChatPeek } from './Chat';
 import { Clock, type Timing } from './Clock';
@@ -71,7 +72,6 @@ function ClueList({ turn, topics }: ClueListProps) {
 }
 
 function Writing({ view, turn, send, timing }: PhaseProps & { timing: Timing }) {
-  const words = useWording();
   const { style } = useLook();
   const informer = view.players.find((p) => p.id === turn.informerId);
   if (informer?.id !== view.you)
@@ -83,9 +83,9 @@ function Writing({ view, turn, send, timing }: PhaseProps & { timing: Timing }) 
         {style === 'stol' && (
           <div className={s.stage} data-part="stage" aria-hidden="true">
             <div className={s.backs}>
-              <Icon name={words.plusIcon} />
-              <Icon name={words.plusIcon} />
-              <Icon name={words.plusIcon} />
+              <Icon name={HIT} />
+              <Icon name={HIT} />
+              <Icon name={HIT} />
             </div>
           </div>
         )}
@@ -128,7 +128,6 @@ function canPlace(view: View, turn: TurnView): boolean {
 }
 
 function Guessing({ view, turn, send }: PhaseProps) {
-  const words = useWording();
   const names = useTeamNames();
   const target = view.active;
   const own = target === view.team;
@@ -200,13 +199,12 @@ function Revealed({
   result,
   send,
 }: { view: View; result: Result } & Pick<PhaseProps, 'send'>) {
-  const words = useWording();
   const names = useTeamNames();
   const { team } = result;
   const host = view.players.find((p) => p.id === view.hostId);
   return (
     <>
-      <Title icon={words.plusIcon} lead={words.story(result.own, result.rival)}>
+      <Title icon={HIT} lead={words.story(result.own, result.rival)}>
         {text.online.revealed(names[team], result.code.join('-'))}
       </Title>
       <div className={s.stage} data-part="stage">
@@ -232,7 +230,7 @@ interface OnlineRoundProps {
 
 /** Runda przez internet: pisanie tropów, odgadywanie obu układów i ich odsłonięcie. */
 export function OnlineRound({ view, chat, timing, send, onLeave }: OnlineRoundProps) {
-  const { style } = useLook();
+  const { style, chat: chatSize } = useLook();
   const { phase, team, turns } = view;
   const target = phase === 'clues' ? team : view.active;
   const turn = turns?.[target];
@@ -245,7 +243,13 @@ export function OnlineRound({ view, chat, timing, send, onLeave }: OnlineRoundPr
   else content = <Writing view={view} turn={turn} send={send} timing={timing} />;
 
   return (
-    <main className={s.round} data-team={team} data-target={target} data-phase={phase}>
+    <main
+      className={s.round}
+      data-team={team}
+      data-target={target}
+      data-phase={phase}
+      data-chat={chatSize}
+    >
       <div className={s.top}>
         <div className={s.who}>
           <TeamLabel team={team} />
@@ -256,8 +260,8 @@ export function OnlineRound({ view, chat, timing, send, onLeave }: OnlineRoundPr
         <Notebook view={view} timing={timing} start={target} />
       </div>
       <div className={s.tools}>
-        <ChatPeek view={view} chat={chat} />
-        <GameTools room onLeave={onLeave} />
+        <ChatPeek view={view} chat={chat} send={send} />
+        <GameTools room online onLeave={onLeave} />
       </div>
       {style === 'stol' && <Seats view={view} side="rival" />}
       {content}
@@ -267,9 +271,11 @@ export function OnlineRound({ view, chat, timing, send, onLeave }: OnlineRoundPr
         </div>
       )}
       {style === 'stol' && <Seats view={view} side="own" />}
-      <div className={s.talk}>
-        <Chat view={view} chat={chat} send={send} />
-      </div>
+      {chatSize === 'full' && (
+        <div className={s.talk}>
+          <Chat view={view} chat={chat} send={send} />
+        </div>
+      )}
     </main>
   );
 }

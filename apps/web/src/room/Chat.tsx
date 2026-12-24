@@ -3,8 +3,9 @@ import { type ChatMessage, type ClientMessage, MAX_CHAT_LENGTH } from '@przeciek
 import { type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { text } from '../text';
 import { Icon } from '../ui/Icon';
-import { useWording } from '../ui/theme';
-import { ui } from '../ui/ui';
+import { useLook } from '../ui/look';
+import { Sheet, ui } from '../ui/ui';
+import { words } from '../wording';
 import s from './room.module.css';
 
 const CHAT = 'czat';
@@ -18,26 +19,58 @@ interface ChatProps {
 const nameOf = (view: View, id: string) =>
   id === view.you ? text.room.you : (view.players.find((p) => p.id === id)?.name ?? '');
 
-/** Ostatnia wiadomość nad grą. Na telefonie czat jest niżej, więc bez tego łatwo ją przeoczyć. */
-export function ChatPeek({ view, chat }: Pick<ChatProps, 'view' | 'chat'>) {
+/**
+ * Ostatnia wiadomość nad grą. Na telefonie czat jest niżej, więc bez tego łatwo ją przeoczyć.
+ * Przy małym czacie to cały czat, a rozmowa otwiera się w oknie.
+ */
+export function ChatPeek({ view, chat, send }: ChatProps) {
+  const small = useLook().chat === 'small';
+  const [open, setOpen] = useState(false);
   const last = chat.at(-1);
+  const [seen, setSeen] = useState(last?.id);
+  // Własnej wiadomości ani tej z otwartego okna nie trzeba nikomu sygnalizować.
+  const fresh = small && !open && !!last && last.id !== seen && last.playerId !== view.you;
   const line = last ? `${nameOf(view, last.playerId)}: ${last.text}` : text.online.chatEmpty;
+  const toggle = (next: boolean) => {
+    setOpen(next);
+    setSeen(last?.id);
+  };
   return (
-    <button
-      type="button"
-      className={s.peek}
-      aria-label={text.online.toChat(line)}
-      onClick={() => document.getElementById(CHAT)?.scrollIntoView({ block: 'end' })}
-    >
-      <Icon name="chat" />
-      <span>{line}</span>
-    </button>
+    <>
+      <button
+        type="button"
+        className={s.peek}
+        data-small={small}
+        data-new={fresh}
+        aria-label={small ? text.online.openChat(line) : text.online.toChat(line)}
+        onClick={() =>
+          small ? toggle(true) : document.getElementById(CHAT)?.scrollIntoView({ block: 'end' })
+        }
+      >
+        <Icon name="chat" />
+        <span>{line}</span>
+      </button>
+      {open && (
+        <Sheet title={words.chat} onClose={() => toggle(false)}>
+          <Conversation view={view} chat={chat} send={send} />
+        </Sheet>
+      )}
+    </>
   );
 }
 
-/** Narada redakcji. Rywale tych wiadomości nie dostają. */
-export function Chat({ view, chat, send }: ChatProps) {
-  const words = useWording();
+/** Narada drużyny. Rywale tych wiadomości nie dostają. */
+export function Chat(props: ChatProps) {
+  if (useLook().chat === 'small') return <ChatPeek {...props} />;
+  return (
+    <section id={CHAT} className={`${ui.card} ${s.chat}`} aria-label={words.chat}>
+      <h2>{words.chat}</h2>
+      <Conversation {...props} />
+    </section>
+  );
+}
+
+function Conversation({ view, chat, send }: ChatProps) {
   const [draft, setDraft] = useState('');
   const list = useRef<HTMLDivElement>(null);
   const lastId = chat.at(-1)?.id;
@@ -52,8 +85,7 @@ export function Chat({ view, chat, send }: ChatProps) {
   };
 
   return (
-    <section id={CHAT} className={`${ui.card} ${s.chat}`} aria-label={words.chat}>
-      <h2>{words.chat}</h2>
+    <div className={s.talk}>
       {chat.length > 0 ? (
         // biome-ignore lint/a11y/noNoninteractiveTabindex: przewijaną listę trzeba móc przewinąć klawiaturą
         <div ref={list} role="log" aria-label={text.online.messages} tabIndex={0}>
@@ -82,6 +114,6 @@ export function Chat({ view, chat, send }: ChatProps) {
       ) : (
         <p className={ui.muted}>{text.online.chatMuted}</p>
       )}
-    </section>
+    </div>
   );
 }

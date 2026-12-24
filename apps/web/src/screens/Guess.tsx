@@ -2,8 +2,9 @@ import type { Team, View } from '@przeciek/engine';
 import type { Event } from '../game/session';
 import { text } from '../text';
 import { GameBar, RoundLabel } from '../ui/GameBar';
-import { useTeamNames, useWording } from '../ui/theme';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, Crest, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { words } from '../wording';
 import { Board } from './Board';
 
 interface GuessProps {
@@ -18,7 +19,6 @@ interface GuessProps {
 
 /** Typy wpisuje jedna redakcja naraz, a rywale zobaczą je dopiero po odsłonięciu układu. */
 export function Guess({ team, ready, view, send, onQuit }: GuessProps) {
-  const words = useWording();
   const names = useTeamNames();
   const target = view.active;
   const draft = view.turns?.[target].draft ?? [];

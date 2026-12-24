@@ -1,4 +1,4 @@
-import { DEFAULT_RULES, PACKS, THEMES, TOPICS_PER_TEAM } from '@przeciek/engine';
+import { DEFAULT_RULES, PACKS, TOPICS_PER_TEAM } from '@przeciek/engine';
 import { z } from 'zod';
 import { type ClientMessage, MAX_CHAT_LENGTH, type Ratings } from './messages';
 
@@ -38,12 +38,11 @@ const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion('type', [
       slips: z.number(),
       rivalsFrom: z.union([z.literal(1), z.literal(2)]),
       numbersOnly: z.boolean(),
-      // Strona otwarta przed wprowadzeniem paczek i motywów jeszcze ich nie wysyła.
+      // Strona otwarta przed wprowadzeniem paczek jeszcze ich nie wysyła.
       packs: z
         .array(z.enum(PACKS))
         .max(PACKS.length)
         .default([...DEFAULT_RULES.packs]),
-      theme: z.enum(THEMES).default(DEFAULT_RULES.theme),
     }),
   }),
   just('start'),

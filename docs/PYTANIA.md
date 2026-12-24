@@ -4,7 +4,7 @@ Stan na 24 grudnia 2026.
 
 ## Ustalone
 
-- Gra nazywa się Aluzja i domyślnie mówi zwykłymi słowami. Osiem motywów zostaje jako dodatek.
+- Gra nazywa się Aluzja i mówi zwykłymi słowami. Osiem motywów zostało usuniętych.
 - Konto Cloudflare jest na darmowym planie.
 - Adres gry to [przeciek.przeciek.workers.dev](https://przeciek.przeciek.workers.dev).
 - Czas na ruch przez internet to 90 sekund, a gospodarz zmienia go w lobby.

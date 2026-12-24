@@ -3,16 +3,20 @@ import { useSyncExternalStore } from 'react';
 /** Wygląd gry. Każdy wybiera go dla swojego ekranu, więc serwer nic o nim nie wie. */
 export const STYLES = ['skupienie', 'stol'] as const;
 export const MODES = ['system', 'light', 'dark'] as const;
+export const CHATS = ['full', 'small'] as const;
 export type Style = (typeof STYLES)[number];
 export type Mode = (typeof MODES)[number];
+export type ChatSize = (typeof CHATS)[number];
 export interface Look {
   readonly style: Style;
   readonly mode: Mode;
+  /** Czat w grze przez internet. Mały jest dla tych, którzy rozmawiają gdzie indziej. */
+  readonly chat: ChatSize;
 }
 
 /** Ten sam klucz czyta skrypt w `index.html`, żeby strona nie mignęła innym kolorem. */
 const KEY = 'przeciek:wyglad';
-const DEFAULT: Look = { style: 'skupienie', mode: 'system' };
+const DEFAULT: Look = { style: 'skupienie', mode: 'system', chat: 'full' };
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -23,6 +27,7 @@ export function loadLook(store: () => Store = () => localStorage): Look {
     return {
       style: STYLES.includes(saved?.style) ? saved.style : DEFAULT.style,
       mode: MODES.includes(saved?.mode) ? saved.mode : DEFAULT.mode,
+      chat: CHATS.includes(saved?.chat) ? saved.chat : DEFAULT.chat,
     };
   } catch {
     return DEFAULT;
