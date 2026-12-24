@@ -1,5 +1,5 @@
 import { rivalsGuess, TEAMS, type View } from '@przeciek/engine';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { text } from '../text';
 import { useTeamNames, useWording } from '../ui/theme';
 import { Button, Heading, LinkButton, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
@@ -8,21 +8,23 @@ import { guessed, Outcomes } from './Outcomes';
 import s from './Result.module.css';
 
 interface ResultProps {
+  /** Pasek z ikonami, inny w pokoju i na jednym urządzeniu. */
+  bar: ReactNode;
   view: View;
   send: (action: MarkAction | { type: 'next' }) => void;
 }
 
 /** Wynik policzony z typów. Zmiana punktów jest schowana, żeby nikt nie zrobił jej przypadkiem. */
-export function Result({ view, send }: ResultProps) {
+export function Result({ bar, view, send }: ResultProps) {
   const names = useTeamNames();
   const words = useWording();
   const [correcting, setCorrecting] = useState(false);
   const result = view.results.at(-1);
   return (
     <Screen wide>
+      {bar}
       <div className={`${ui.columns} ${ui.roomy}`}>
         <div className={ui.column}>
-          <span className={ui.muted}>{text.round(view.round)}</span>
           <Heading title={text.resultTitle}>{text.resultLead}</Heading>
           {result && (
             <section

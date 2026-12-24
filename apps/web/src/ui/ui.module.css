@@ -242,21 +242,39 @@
   background: color-mix(in srgb, var(--team) 34%, var(--ground));
 }
 
-.covered > p {
+.pin {
   display: flex;
   z-index: 1;
   align-items: center;
   place-self: center;
   gap: 8px;
-  margin: 0;
-  padding: 10px 18px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 1px solid var(--team);
   border-radius: 24px;
   background: var(--ground);
   color: var(--ink);
+  font: inherit;
   font-weight: 600;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .pin:hover {
+    background: var(--team-tint);
+  }
+}
+
+.pin:active {
+  background: var(--team);
+  color: var(--on-team);
 }
 
 .holdButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   min-height: 88px;
   border-color: var(--team);
   background: var(--team-tint);
@@ -750,6 +768,11 @@
     max-width: 1360px;
   }
 
+  /* Miejsce na pasek z ikonami w rogu strony. */
+  .screen:has(> [data-game-bar]) {
+    padding-top: 84px;
+  }
+
   .screen[data-split="true"] > .heading {
     grid-area: 2 / 1;
   }
@@ -880,6 +903,11 @@
 @media (min-width: 1400px) and (min-height: 680px) {
   .roomy {
     zoom: 1.15;
+  }
+
+  /* Trzy numery mieszczą się niżej, więc podpowiadający nie przewija ekranu. */
+  .roomy .secret {
+    min-height: 210px;
   }
 }
 

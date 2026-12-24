@@ -1,10 +1,10 @@
 import { expect, type Page, test } from '@playwright/test';
-import { button, checkScreen, chooseTheme } from './telefony';
+import { askThen, button, checkScreen, chooseTheme } from './telefony';
 
 /** Przytrzymuje przycisk, czyta sekret i puszcza. */
 async function peekSecret(page: Page): Promise<string[]> {
   const hold = page.getByRole('button', { name: 'Przytrzymaj, żeby zobaczyć' });
-  await expect(page.getByText('Zasłonięte')).toBeVisible();
+  await expect(button(page, 'Odsłoń na dłużej')).toBeVisible();
   await expect(page.getByRole('listitem')).toHaveCount(0);
   await hold.hover();
   await page.mouse.down();
@@ -83,6 +83,8 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   await button(page, 'Teraz tura drużyny B').click();
   await playTurn(page, 'drużyny B');
   // Układ zakończonej tury trafia do tabeli.
+  await expect(page.getByRole('cell')).toHaveCount(0);
+  await page.getByText('Poprzednie układy').click();
   await expect(page.getByRole('cell', { name: digits(code).join('-') })).toBeVisible();
   await button(page, 'Następna runda').click();
 
@@ -228,6 +230,10 @@ test('bez punktów aplikacja prowadzi grę, a kończą ją gracze', async ({ pag
   await playTurn(page, 'drużyny B');
   await checkScreen(page);
   await button(page, 'Zakończ grę').click();
+  await checkScreen(page);
+  await button(page.getByRole('dialog'), 'Gramy dalej').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Skojarzenia drużyny B');
+  await askThen(page, 'Zakończ grę', 'Zakończ');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Koniec gry');
   await expect(page.getByRole('listitem')).toHaveCount(8);
 });
@@ -244,6 +250,46 @@ test('sekret zasłania się po utracie fokusu i działa z klawiatury', async ({ 
   await expect(page.getByRole('listitem')).toHaveCount(0);
   await page.keyboard.up('Space');
   await expect(button(page, 'Zasłoń i przekaż dalej')).toBeEnabled();
+});
+
+test('sekret można odsłonić na dłużej jednym kliknięciem', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Gra na jednym urządzeniu').click();
+  await button(page, 'Zaczynamy').click();
+  const secret = page.getByRole('listitem');
+  const pin = button(page, 'Odsłoń na dłużej');
+  const cover = button(page, 'Kliknij, żeby zasłonić');
+
+  // Zostaje bez trzymania i znika po drugim kliknięciu.
+  await pin.click();
+  await expect(cover).toBeFocused();
+  await page.waitForTimeout(500);
+  await expect(secret).toHaveCount(4);
+  await checkScreen(page);
+  await cover.click();
+  await expect(secret).toHaveCount(0);
+
+  // Wyjście z gry zasłania samo.
+  await pin.click();
+  await expect(secret).toHaveCount(4);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expect(secret).toHaveCount(0);
+
+  // Z klawiatury, także przy przytrzymanym Enterze.
+  await pin.focus();
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(secret).toHaveCount(4);
+  await page.keyboard.press('Enter');
+  await expect(secret).toHaveCount(0);
+
+  // Następna drużyna zaczyna od zasłony, choć poprzednia zostawiła hasła na wierzchu.
+  await pin.click();
+  await button(page, 'Zasłoń i przekaż dalej').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Podchodzi drużyna B');
+  await expect(secret).toHaveCount(0);
+  await expect(button(page, 'Zasłoń i przekaż dalej')).toBeDisabled();
 });
 
 test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page }) => {
@@ -325,7 +371,7 @@ test('można wybrać paczki haseł, a po partii ocenić hasła', async ({ page }
   await handOver(page, 'Podchodzi podpowiadający drużyny A');
   await button(page, 'Teraz tura drużyny B').click();
   await playTurn(page, 'drużyny B');
-  await button(page, 'Zakończ grę').click();
+  await askThen(page, 'Zakończ grę', 'Zakończ');
 
   await button(page, 'Oceńcie hasła').click();
   const sheet = page.getByRole('dialog', { name: 'Oceńcie hasła' });

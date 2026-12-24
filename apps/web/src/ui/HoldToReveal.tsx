@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { text } from '../text';
 import { Icon } from './Icon';
 import { ui } from './ui';
@@ -13,15 +13,17 @@ interface HoldToRevealProps {
 }
 
 /**
- * Pokazuje sekret tylko podczas trzymania przycisku. Poza tym sekretu nie ma nawet w drzewie
- * strony. Znika też, gdy strona traci fokus albo gaśnie ekran.
+ * Pokazuje sekret podczas trzymania dużego przycisku albo, po kliknięciu w zasłonę, aż do
+ * następnego kliknięcia. Poza tym sekretu nie ma nawet w drzewie strony. W obu przypadkach znika,
+ * gdy strona traci fokus albo gaśnie ekran.
  */
 export function HoldToReveal({ count, onSeen, children }: HoldToRevealProps) {
-  const [held, setHeld] = useState(false);
+  const [shown, setShown] = useState<'held' | 'pinned' | null>(null);
+  const main = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!held) return;
-    const cover = () => setHeld(false);
+    if (!shown) return;
+    const cover = () => setShown(null);
     window.addEventListener('blur', cover);
     window.addEventListener('pagehide', cover);
     document.addEventListener('visibilitychange', cover);
@@ -30,19 +32,21 @@ export function HoldToReveal({ count, onSeen, children }: HoldToRevealProps) {
       window.removeEventListener('pagehide', cover);
       document.removeEventListener('visibilitychange', cover);
     };
-  }, [held]);
+  }, [shown]);
 
-  const show = () => {
-    setHeld(true);
+  const show = (how: 'held' | 'pinned') => {
+    setShown(how);
     onSeen?.();
   };
-  const cover = () => setHeld(false);
+  const cover = () => setShown(null);
+  // Puszczenie przycisku kończy tylko trzymanie, nie odsłonięcie na dłużej.
+  const release = () => setShown((now) => (now === 'held' ? null : now));
   const isPressKey = (key: string) => key === ' ' || key === 'Enter';
 
   return (
     <div className={ui.hold}>
       <div className={ui.secret} aria-live="polite">
-        {held ? (
+        {shown ? (
           children
         ) : (
           <div className={ui.covered}>
@@ -51,35 +55,48 @@ export function HoldToReveal({ count, onSeen, children }: HoldToRevealProps) {
                 <li key={n} data-n={count === 4 ? n : undefined} />
               ))}
             </ol>
-            <p>
-              <Icon name="hidden" />
-              {text.covered}
-            </p>
+            <button
+              type="button"
+              className={ui.pin}
+              onClick={() => {
+                show('pinned');
+                // Ten przycisk zaraz zniknie, więc klawiatura przechodzi na ten, który zasłania.
+                main.current?.focus();
+              }}
+            >
+              <Icon name="eye" />
+              {text.pin}
+            </button>
           </div>
         )}
       </div>
       <button
+        ref={main}
         type="button"
         className={`${ui.button} ${ui.holdButton}`}
-        aria-pressed={held}
+        aria-pressed={shown !== null}
         onPointerDown={(e) => {
-          if (e.button !== 0) return;
+          if (e.button !== 0 || shown === 'pinned') return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          show();
+          show('held');
         }}
-        onPointerUp={cover}
-        onPointerCancel={cover}
-        onLostPointerCapture={cover}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onLostPointerCapture={release}
+        onClick={() => shown === 'pinned' && cover()}
         onKeyDown={(e) => {
           if (!isPressKey(e.key)) return;
           e.preventDefault();
-          if (!e.repeat) show();
+          if (e.repeat) return;
+          if (shown === 'pinned') cover();
+          else show('held');
         }}
-        onKeyUp={(e) => isPressKey(e.key) && cover()}
-        onBlur={cover}
+        onKeyUp={(e) => isPressKey(e.key) && release()}
+        onBlur={release}
         onContextMenu={(e) => e.preventDefault()}
       >
-        {held ? text.holding : text.hold}
+        {shown === 'pinned' && <Icon name="hidden" />}
+        {shown === 'pinned' ? text.pinned : shown ? text.holding : text.hold}
       </button>
     </div>
   );

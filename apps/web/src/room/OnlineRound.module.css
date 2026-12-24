@@ -141,15 +141,17 @@
   padding: 0 16px;
 }
 
-.leave {
+/* Na telefonie ikony stoją obok ostatniej wiadomości, bo w górnym pasku jest już wynik i dziennik. */
+.tools {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: auto;
+  align-items: center;
+  padding-right: 6px;
 }
 
-.leave > section {
-  flex-basis: 100%;
+.tools > button {
+  flex: 1;
+  min-width: 0;
+  margin-right: 4px;
 }
 
 /* ---------- Skupienie ---------- */
@@ -411,15 +413,19 @@
     min-height: 0;
   }
 
-  .leave {
-    justify-content: flex-start;
-    margin: 0;
+  /* Na komputerze ikony siedzą w prawym rogu paska, który idzie przez całą szerokość. */
+  .tools {
+    z-index: 2;
+    grid-area: top;
+    align-self: center;
+    justify-self: end;
+    padding: 8px 20px 0 0;
   }
 
   /* Skupienie: po lewej pytanie i narada, po prawej cztery pola na całą wysokość. */
   :global([data-style="skupienie"]) .round {
     grid-template:
-      "top tiles" auto
+      "top top" auto
       "title tiles" auto
       "stage tiles" auto
       "talk tiles" 1fr
@@ -429,6 +435,10 @@
   :global([data-style="skupienie"]) .round :is(.top, .title, .talk),
   :global([data-style="skupienie"]) .round [data-part="stage"] {
     padding-inline: 40px;
+  }
+
+  :global([data-style="skupienie"]) .round .top {
+    padding-right: 190px;
   }
 
   :global([data-style="skupienie"]) .round [data-part="stage"] {
@@ -488,11 +498,15 @@
   /* Stół: stół z kartami w ręce pośrodku, obok gracze, a po prawej narada. */
   :global([data-style="stol"]) .round {
     grid-template:
-      "top top talk" auto
+      "top top top" auto
       "title title talk" auto
       "rival stage talk" 1fr
       "own tiles talk" auto
       / 170px minmax(0, 1fr) 340px;
+  }
+
+  :global([data-style="stol"]) .round .top {
+    padding-right: 190px;
   }
 
   :global([data-style="stol"]) .title h1 {

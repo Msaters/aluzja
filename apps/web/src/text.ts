@@ -119,7 +119,8 @@ export const text = {
   startGame: 'Zaczynamy',
   saveSettings: 'Zapisz i graj dalej',
 
-  covered: 'Zasłonięte',
+  pin: 'Odsłoń na dłużej',
+  pinned: 'Kliknij, żeby zasłonić',
   hold: 'Przytrzymaj, żeby zobaczyć',
   holding: 'Puść, żeby zasłonić',
   handOver: 'Zasłoń i przekaż dalej',
@@ -191,8 +192,24 @@ export const text = {
   toStart: 'Wróć na start',
 
   quit: 'Wyjdź',
-  quitAsk: 'Wyjść? Partia zostanie zapisana do czasu rozpoczęcia nowej.',
   stay: 'Gramy dalej',
+  leaveGame: {
+    device: {
+      label: 'Wyjdź',
+      title: 'Wyjść z gry?',
+      note: 'Partia zostanie zapisana do czasu rozpoczęcia nowej.',
+    },
+    room: {
+      label: 'Wyjdź z pokoju',
+      title: 'Wyjść z pokoju?',
+      note: 'Miejsce poczeka, więc możesz wrócić do tej partii.',
+    },
+  },
+  endAsk: {
+    title: 'Zakończyć grę?',
+    note: 'Pokażemy hasła obu drużyn i do tej partii już nie wrócicie.',
+    yes: 'Zakończ',
+  },
 
   room: {
     title: 'Gra na kilku urządzeniach',
