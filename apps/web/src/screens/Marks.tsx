@@ -53,8 +53,8 @@ interface MarksProps {
 export function Marks({ target, outcomes: { own, rival }, withRival, guesses, send }: MarksProps) {
   const words = useWording();
   const names = useTeamNames();
-  const note = (base: string, guess?: string | null) =>
-    guess ? `${base}, ${text.guessed(guess)}` : base;
+  // Przy wpisanym typie opis punktu brzmiałby jak wynik, nawet gdy pole nie jest zaznaczone.
+  const note = (base: string, guess?: string | null) => (guess ? text.guessed(guess) : base);
   return (
     <div className={s.marks}>
       <Mark

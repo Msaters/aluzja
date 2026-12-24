@@ -1,0 +1,31 @@
+.outcomes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outcomes li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius);
+  background: var(--quiet);
+  line-height: 1.25;
+}
+
+.outcomes li[data-scored="true"] {
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 600;
+}
+
+:global([data-style="stol"]) .outcomes li {
+  background: var(--surface);
+}
+
+:global([data-style="stol"]) .outcomes li[data-scored="true"] {
+  background: var(--ink);
+}

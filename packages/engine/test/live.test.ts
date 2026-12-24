@@ -112,6 +112,29 @@ describe('tryb na żywo', () => {
     expect(viewFor(s, 'b')?.score.evening.leaks).toBe(1);
   });
 
+  it('punkt daje tylko typ zgodny z układem na każdym miejscu', () => {
+    const digits = [1, 2, 3, 4];
+    const codes = digits.flatMap((a) =>
+      digits.flatMap((b) => digits.map((c) => [a, b, c] as const)),
+    );
+    const possible = codes.filter((code) => new Set(code).size === 3);
+    expect(possible).toHaveLength(24);
+    const rules = { ...DEFAULT_RULES, rivalsFrom: 1 } as const;
+    const s = play(start({ type: 'setRules', id: 'a', rules }), ctx, claim('morning'));
+    const turns = s.turns as NonNullable<State['turns']>;
+    for (const code of possible)
+      for (const guess of possible) {
+        const drafts = { ownDraft: guess, rivalDraft: guess };
+        const typed = { ...s, turns: { ...turns, morning: { ...turns.morning, code, ...drafts } } };
+        const outcome = String(guess) === String(code) ? 'hit' : 'miss';
+        expect(play(typed, ctx, reveal('morning')).results.at(-1)).toMatchObject({
+          code,
+          own: outcome,
+          rival: outcome,
+        });
+      }
+  });
+
   it('dwa przecieki kończą partię dopiero po turze drugiej redakcji', () => {
     let s = play(start(), ctx, ...turn('morning'), ...turn('evening'));
     s = play(s, ctx, ...turn('morning', leakFrom('morning')), ...turn('evening'));

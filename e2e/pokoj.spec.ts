@@ -155,10 +155,16 @@ test('przy automatycznym liczeniu każda redakcja typuje po kryjomu na swoim tel
   await button(ola.page, 'Odsłoń układ').click();
   for (const { page } of [ola, jan]) {
     await expect(title(page)).toHaveText('Układ odsłonięty');
-    for (const name of [/^Pomyłka drużyny A/, /^Trafienie dla drużyny B/])
-      await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('listitem')).toHaveText([
+      /^Pomyłka drużyny A/,
+      /^Trafienie dla drużyny B/,
+    ]);
     await checkScreen(page);
   }
+  // Poprawka z jednego telefonu od razu zmienia wynik na drugim.
+  await button(ola.page, 'Popraw wynik').click();
+  await button(ola.page, /^Pomyłka drużyny A/).click();
+  await expect(jan.page.getByText('Drużyna A odgadła swój układ')).toBeVisible();
 });
 
 test('telefon po zerwaniu połączenia i odświeżeniu wraca na swoje miejsce', async ({ browser }) => {

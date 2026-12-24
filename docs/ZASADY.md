@@ -113,7 +113,7 @@ Zasady wygranej są te same co w trybie online. Nie ma pisania tropów ani czatu
 ### Liczenie punktów na żywo
 
 - **Ręcznie:** drużyny ustalają wynik w rozmowie, a w aplikacji zaznaczają tylko trafienie albo pomyłkę, od razu na ekranie tury. Tak jest domyślnie.
-- **Automatycznie:** każda drużyna osobno wpisuje swój typ, a potem aplikacja odsłania układ i przyznaje punkty. Typów rywali do tego czasu nie widać.
+- **Automatycznie:** każda drużyna osobno wpisuje swój typ, a potem aplikacja odsłania układ i przyznaje punkty. Punkt daje tylko typ zgodny z układem na każdym miejscu. Typów rywali do odsłonięcia nie widać. Ekran pokazuje sam wynik, a pomyłkę we wpisywaniu da się naprawić po wybraniu „Popraw wynik”.
 - **Bez punktów:** aplikacja tylko losuje i pilnuje kolejki. Punkty liczą gracze i sami kończą partię.
 
 Ustawienia można zmienić także w trakcie partii, a zdobyte punkty zostają.
