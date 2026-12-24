@@ -1,6 +1,7 @@
 import type { View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useEffect, useReducer, useState } from 'react';
+import { play } from '../sound/player';
 import { text } from '../text';
 import { Button } from '../ui/ui';
 import type { Timing } from './Clock';
@@ -26,9 +27,14 @@ export function StallNotice({ view: { stall }, timing: { offset }, send }: Stall
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [waiting]);
-  if (!stall) return null;
-  const now = Date.now() + offset;
-  if (now < (snoozed.stall === stall.at ? snoozed.until : stall.at)) return null;
+  const shown =
+    stall !== null &&
+    Date.now() + offset >= (snoozed.stall === stall.at ? snoozed.until : stall.at);
+  // Gospodarz może akurat patrzeć w inne okno.
+  useEffect(() => {
+    if (shown) play('alert');
+  }, [shown]);
+  if (!shown) return null;
   return (
     <section className={s.notice} role="alert" aria-label={text.room.stall.title}>
       <h2>{text.room.stall.title}</h2>

@@ -4,7 +4,9 @@ import {
   checkScreen,
   closePhones,
   createRoom,
+  heard,
   joinByLink,
+  listen,
   lost,
   type Phone,
   phone,
@@ -475,7 +477,10 @@ test('gdy zniknie jedyna zgadująca osoba, gospodarz przerywa partię, wraca do 
   await skip(30_000);
   await host.waitForTimeout(1_500);
   await expect(notice).toHaveCount(0);
+  await listen(host);
   await skip(20_000);
+  // To najniższy ton sygnału „uwaga”.
+  await expect.poll(() => heard(host)).toContain(392);
   await expect(notice).toContainText(`Bez połączenia: ${partner}.`);
   await checkScreen(host);
   await expect(phones[informer].page.getByText('Gra stoi w miejscu')).toHaveCount(0);

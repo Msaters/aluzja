@@ -1,20 +1,15 @@
-import { expect, type Page, test } from '@playwright/test';
-import { button, checkScreen, closePhones, createRoom, joinByLink, phone, title } from './telefony';
-
-/** Zapisuje na stronie wysokość każdego zagranego tonu, bo test nie słyszy głośnika. */
-async function listen(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const heard: number[] = [];
-    Object.assign(window, { heard });
-    const start = OscillatorNode.prototype.start;
-    OscillatorNode.prototype.start = function (when) {
-      heard.push(Math.round(this.frequency.value));
-      start.call(this, when);
-    };
-  });
-}
-const heard = (page: Page) =>
-  page.evaluate(() => (window as unknown as { heard: number[] }).heard.splice(0));
+import { expect, test } from '@playwright/test';
+import {
+  button,
+  checkScreen,
+  closePhones,
+  createRoom,
+  heard,
+  joinByLink,
+  listen,
+  phone,
+  title,
+} from './telefony';
 
 /** Najwyższa składowa sygnału „Twoja kolej”. Start partii jej nie ma. */
 const TURN = 4699;

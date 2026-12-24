@@ -86,3 +86,20 @@ export async function joinByLink(page: Page, link: string, name: string): Promis
   await page.getByLabel('Twoje imię').fill(name);
   await button(page, 'Dołącz').click();
 }
+
+/** Zapisuje na stronie wysokość każdego zagranego tonu, bo test nie słyszy głośnika. */
+export async function listen(page: Page): Promise<void> {
+  const record = () => {
+    const heard: number[] = [];
+    Object.assign(window, { heard });
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      heard.push(Math.round(this.frequency.value));
+      start.call(this, when);
+    };
+  };
+  await page.addInitScript(record);
+  await page.evaluate(record);
+}
+export const heard = (page: Page) =>
+  page.evaluate(() => (window as unknown as { heard: number[] }).heard.splice(0));
