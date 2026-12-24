@@ -95,8 +95,8 @@ Na starcie można wybrać grę na jednym telefonie, tablecie lub laptopie. Leży
 
 | Krok              | Co widać na urządzeniu                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Losowanie tematów | „Podchodzi Redakcja Poranna”. Tematy widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Wieczorną |
 | Ustawienia        | Przed startem: ile przecieków wygrywa i ile wpadek przegrywa, od 1 do 5, domyślnie po 2                                         |
+| Losowanie tematów | „Podchodzi Redakcja Poranna”. Tematy widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Wieczorną |
 | Początek tury     | „Podchodzi informator Porannej”. Przytrzymuje przycisk, zapamiętuje swój układ, np. 4-2-1, i zasłania ekran                     |
 | Rozmowa           | Ekran wspólny: numer rundy, wynik i przycisk do ponownego podejrzenia własnych tematów                                          |
 | Odsłonięcie       | Układ tej redakcji dla wszystkich, przeciek i wpadka dopisywane jednym dotknięciem. Potem taka sama tura Wieczornej             |
