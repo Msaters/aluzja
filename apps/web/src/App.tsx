@@ -3,7 +3,14 @@ import { useEffect, useState } from 'react';
 import { type Event, nextGuesser, type Session, SHARED_DEVICE_RULES } from './game/session';
 import { useSession } from './game/useSession';
 import { useWakeLock } from './game/useWakeLock';
-import { askToInstall, useInstall, waitsForPrompt } from './install';
+import {
+  askToInstall,
+  currentBrowser,
+  missedApp,
+  OPEN_APP,
+  useInstall,
+  waitsForPrompt,
+} from './install';
 import { Join } from './room/Join';
 import { RoomScreen } from './room/RoomScreen';
 import { invitedTo, loadSeat } from './room/seat';
@@ -13,10 +20,10 @@ import { Guess } from './screens/Guess';
 import { PassDevice } from './screens/PassDevice';
 import { Result } from './screens/Result';
 import { Settings } from './screens/Settings';
-import { Guide, Start } from './screens/Start';
+import { Guide, type InstallLink, Start } from './screens/Start';
 import { Table } from './screens/Table';
 import { HAS_SERVER } from './server';
-import { installing, text } from './text';
+import { installedHow, installing, installWhy, text } from './text';
 import { GameBar, RoundLabel } from './ui/GameBar';
 import { GameTheme } from './ui/theme';
 import { loadTheme } from './ui/themeChoice';
@@ -111,10 +118,10 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
 
 export function App() {
   const { session, send, start } = useSession();
-  const { installed, prompt } = useInstall();
+  const { state: installState, prompt } = useInstall();
   const { room, problem, enter, create, send: sendToRoom, leave, pause } = useRoom();
   const [place, setPlace] = useState<'start' | 'install' | 'settings' | 'game' | 'join'>(() =>
-    invitedTo() ? 'join' : 'start',
+    invitedTo() ? 'join' : missedApp ? 'install' : 'start',
   );
   useWakeLock(place === 'game' || room !== null);
 
@@ -129,6 +136,19 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [screen]);
+
+  const installLink = (): InstallLink => {
+    const showGuide = () => setPlace('install');
+    if (installState === 'none')
+      return {
+        label: text.install,
+        onClick: () => askToInstall().then((asked) => asked || showGuide()),
+      };
+    // Na Androidzie link z tej samej strony zostaje w przeglądarce, więc od razu mówimy o ikonie.
+    return currentBrowser() === 'android'
+      ? { label: text.installed, onClick: showGuide }
+      : { label: text.openApp, href: OPEN_APP };
+  };
 
   const seat = loadSeat();
   const returnToSeat = () => {
@@ -165,9 +185,17 @@ export function App() {
       />
     );
   }
+  if (place === 'install' && installState === 'installed')
+    return (
+      <Guide title={text.installed} entries={[installedHow]} onBack={() => setPlace('start')} />
+    );
   if (place === 'install')
     return (
-      <Guide title={text.install} entries={installing} onBack={() => setPlace('start')}>
+      <Guide
+        title={text.install}
+        entries={[installing[currentBrowser()], installWhy]}
+        onBack={() => setPlace('start')}
+      >
         {prompt ? (
           <Button onClick={() => askToInstall().then((asked) => asked && setPlace('start'))}>
             {text.installNow}
@@ -204,11 +232,9 @@ export function App() {
       onReturn={returnToSeat}
       onRoom={HAS_SERVER ? () => setPlace('join') : null}
       onResume={() => setPlace('game')}
-      onInstall={
+      install={
         // Instalować można tylko stronę z bezpiecznego adresu, czyli nie w próbie po Wi-Fi.
-        HAS_SERVER && window.isSecureContext && !installed
-          ? () => askToInstall().then((asked) => asked || setPlace('install'))
-          : null
+        HAS_SERVER && window.isSecureContext && installState !== 'app' ? installLink() : null
       }
     />
   );
