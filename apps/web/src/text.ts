@@ -43,6 +43,9 @@ export const text = {
   },
   close: 'Zamknij',
   install: 'Zainstaluj na tym urządzeniu',
+  installNow: 'Zainstaluj',
+  installWait:
+    'Przeglądarka pozwala na instalację dopiero po około 30 sekundach na stronie. Gdy będzie gotowa, przycisk pojawi się tutaj. Jeśli masz już ikonę Aluzji, otwórz grę z niej.',
   back: 'Wróć',
 
   look: {
@@ -344,6 +347,10 @@ export const installing: readonly GuideEntry[] = [
   {
     title: 'Windows, Chrome',
     body: 'Otwórz menu z trzema kropkami, a w nim „Przesyłaj, zapisuj i udostępniaj”. Wybierz „Zainstaluj stronę jako aplikację”.',
+  },
+  {
+    title: 'Windows, Brave',
+    body: 'Wybierz ikonę instalacji po prawej stronie paska adresu. Jeśli jej nie widać, otwórz menu z trzema kreskami i znajdź instalację tam, gdzie zapisuje się i udostępnia strony.',
   },
   {
     title: 'Windows, Edge',
