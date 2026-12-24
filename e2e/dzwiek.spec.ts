@@ -13,6 +13,8 @@ import {
 
 /** Najwyższa składowa sygnału „Twoja kolej”. Start partii jej nie ma. */
 const TURN = 4699;
+/** Tony jednego stuknięcia. */
+const TAP = [587, 1175];
 const YOUR_TURN = '● Twoja kolej | Aluzja';
 
 test.afterEach(closePhones);
@@ -97,4 +99,44 @@ test('na jednym urządzeniu zegar uprzedza o końcu czasu', async ({ page }) => 
   const notes = await heard(page);
   expect(notes.filter((hz) => hz === 880).length).toBeGreaterThanOrEqual(5);
   expect(notes.filter((hz) => hz === 440)).toHaveLength(3);
+});
+
+test('przycisk stuka raz i ustępuje ważniejszym dźwiękom', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await listen(page);
+  await page.goto('/');
+  await button(page, 'Gra na jednym urządzeniu').click();
+  await expect.poll(() => heard(page)).toEqual(TAP);
+  await button(page, 'Liczenie punktów: Automatycznie').click();
+  await button(page, 'Rywale zgadują od rundy: 1').click();
+  await button(page, 'Zaczynamy').click();
+  for (let i = 0; i < 3; i++) {
+    await button(page, 'Odsłoń na dłużej').click();
+    await button(page, 'Zasłoń i przekaż dalej').click();
+  }
+  await button(page, 'Wpiszcie typy').click();
+  await button(page, 'Zaczynamy typować').click();
+  // Stuknięcie przychodzi chwilę po kliknięciu.
+  await page.waitForTimeout(100);
+  await heard(page);
+  await button(page, 'Skojarzenie 1: 2').click();
+  await expect(button(page, 'Skojarzenie 1: 2')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(100);
+  expect(await heard(page)).toEqual(TAP);
+  // Kliknięcie obok przycisku i pomocnicze ikony są ciche.
+  await title(page).click();
+  await button(page, 'Ciemne kolory').click();
+  await page.waitForTimeout(100);
+  expect(await heard(page)).toEqual([]);
+  // Zatwierdzenie ma własny dźwięk, więc już nie stuka.
+  await button(page, 'Skojarzenie 2: 3').click();
+  await button(page, 'Skojarzenie 3: 4').click();
+  await expect(page.getByRole('button', { pressed: true })).toHaveCount(3);
+  await page.waitForTimeout(100);
+  await heard(page);
+  await button(page, 'Zatwierdź i zasłoń').click();
+  await page.waitForTimeout(100);
+  const sent = await heard(page);
+  expect(sent).toContain(TURN);
+  expect(sent).not.toContain(587);
 });

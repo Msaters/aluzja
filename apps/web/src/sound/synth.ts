@@ -41,7 +41,8 @@ export const SOUNDS = {
     { at: 0, hz: G4, for: 0.22, loud: 0.4, tone: 'soft' },
     { at: 0.07, hz: D5, for: 0.28, loud: 0.35, tone: 'soft' },
   ],
-  tap: [{ at: 0, hz: D5, for: 0.08, loud: 0.22, tone: 'soft' }],
+  /** Kliknięcie przycisku albo numer wybrany przez kogoś z drużyny. */
+  tap: [{ at: 0, hz: D5, for: 0.08, loud: 0.5, tone: 'soft' }],
   sent: [
     { at: 0, hz: D5, for: 0.2, loud: 0.35 },
     { at: 0.07, hz: A5, for: 0.35, loud: 0.35 },

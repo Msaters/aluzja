@@ -65,7 +65,7 @@ export function Button({ ghost, ...props }: ComponentProps<'button'> & { ghost?:
 }
 
 export function LinkButton(props: ComponentProps<'button'>) {
-  return <button type="button" className={s.link} {...props} />;
+  return <button type="button" data-quiet="" className={s.link} {...props} />;
 }
 
 interface SheetProps {
@@ -105,6 +105,7 @@ export function BarButton({
   return (
     <button
       type="button"
+      data-quiet=""
       className={`${s.smallButton} ${s.barButton}`}
       aria-label={children}
       {...props}
@@ -116,7 +117,7 @@ export function BarButton({
 }
 
 export function SmallButton(props: ComponentProps<'button'>) {
-  return <button type="button" className={s.smallButton} {...props} />;
+  return <button type="button" data-quiet="" className={s.smallButton} {...props} />;
 }
 
 interface ConfirmLinkProps {

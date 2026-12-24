@@ -57,6 +57,7 @@ export function HoldToReveal({ count, onSeen, children }: HoldToRevealProps) {
             </ol>
             <button
               type="button"
+              data-quiet=""
               className={ui.pin}
               onClick={() => {
                 show('pinned');
@@ -73,6 +74,7 @@ export function HoldToReveal({ count, onSeen, children }: HoldToRevealProps) {
       <button
         ref={main}
         type="button"
+        data-quiet=""
         className={`${ui.button} ${ui.holdButton}`}
         aria-pressed={shown !== null}
         onPointerDown={(e) => {

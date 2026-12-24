@@ -68,6 +68,7 @@ export function ModeSwitch() {
   return (
     <button
       type="button"
+      data-quiet=""
       className={s.mode}
       aria-label={text.look.switchTo(text.look.modes[next])}
       onClick={() => changeLook({ mode: next })}

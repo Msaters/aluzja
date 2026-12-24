@@ -10,6 +10,10 @@ const KEY = 'przeciek:dzwiek';
 const DEFAULT: Volume = 'medium';
 /** Dźwięk spóźniony o więcej myliłby, bo gra jest już gdzie indziej. */
 const MAX_DELAY_MS = 500;
+/** Tyle po kliknięciu może wrócić z serwera jego skutek, który stuknąłby drugi raz. */
+const ECHO_MS = 600;
+/** Tyle stuknięcie czeka na ważniejszy dźwięk z tego samego kliknięcia. */
+const CLICK_DELAY_MS = 25;
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -46,11 +50,30 @@ function unlock(): void {
   } catch {}
 }
 
+let clickedAt = Number.NEGATIVE_INFINITY;
+let clicked: ReturnType<typeof setTimeout> | undefined;
+/**
+ * Ciche stuknięcie przy przyciskach, które coś wybierają albo popychają grę dalej. Pomocnicze mają
+ * `data-quiet`, tak jak odsłanianie sekretu. Własny dźwięk przycisku, na przykład wysłanie typu,
+ * przychodzi w tej samej chwili i zastępuje stuknięcie.
+ */
+function click({ target }: MouseEvent): void {
+  const button = target instanceof Element && target.closest('button');
+  if (!button || 'quiet' in button.dataset) return;
+  clearTimeout(clicked);
+  clicked = setTimeout(() => {
+    clickedAt = Number.NEGATIVE_INFINITY;
+    play('tap');
+    clickedAt = performance.now();
+  }, CLICK_DELAY_MS);
+}
+
 /** Wczytuje głośność i czeka na pierwsze dotknięcie. Raz, przed narysowaniem gry. */
 export function startSound(): void {
   volume = loadVolume();
   for (const gesture of ['pointerdown', 'pointerup', 'keydown'])
     window.addEventListener(gesture, unlock, { capture: true, passive: true });
+  window.addEventListener('click', click, { capture: true });
 }
 
 /** Gra dźwięki jeden po drugim. Przed pierwszym dotknięciem strony po prostu milczy. */
@@ -58,6 +81,8 @@ export function play(...sounds: Sound[]): void {
   if (!audio || volume === 'off' || sounds.length === 0) return;
   const { ctx, out } = audio;
   const asked = performance.now();
+  if (sounds[0] === 'tap' && asked - clickedAt < ECHO_MS) return;
+  clearTimeout(clicked);
   const now = () => {
     if (performance.now() - asked > MAX_DELAY_MS) return;
     let start = ctx.currentTime + 0.02;
