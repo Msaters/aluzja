@@ -32,6 +32,18 @@ export async function desktop(kind: string, photos: string): Promise<Device> {
 
 const adb = (...args: string[]) => execFileSync('adb', args, { maxBuffer: 1 << 26 });
 
+/** Środek elementu z takim tekstem na ekranie telefonu. Podaje go sam Android. */
+function onScreen(text: string): [string, string] | undefined {
+  adb('shell', 'uiautomator', 'dump', '/sdcard/ekran.xml');
+  const [, x1, y1, x2, y2] = (
+    adb('shell', 'cat', '/sdcard/ekran.xml')
+      .toString()
+      .match(new RegExp(`text="${text}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`)) ?? []
+  ).map(Number);
+  if (x1 === undefined || y1 === undefined || !x2 || !y2) return;
+  return [String((x1 + x2) >> 1), String((y1 + y2) >> 1)];
+}
+
 /** Chrome na podłączonym telefonie albo emulatorze z Androidem. */
 export async function android(photos: string): Promise<Device> {
   const [phone] = await _android.devices();
@@ -43,6 +55,12 @@ export async function android(photos: string): Promise<Device> {
     .match(/com\.android\.chrome\/[\w.]+/)?.[0];
   return {
     ...fromPage(page, photos, () => phone.close()),
+    open: async (url) => {
+      await page.goto(url);
+      // Chrome bywa po starcie na liście kart. Strona wtedy działa, ale nie widać jej na ekranie.
+      const card = onScreen('New tab') && onScreen('Przeciek');
+      if (card) adb('shell', 'input', 'tap', ...card);
+    },
     // Dotyk i pisanie przez Androida pokazują też klawiaturę ekranową.
     type: async (xpath, value) => {
       const field = page.locator(`xpath=${xpath}`).first();
@@ -54,17 +72,8 @@ export async function android(photos: string): Promise<Device> {
     photo: async (name) =>
       writeFileSync(`${photos}/${name}.png`, adb('exec-out', 'screencap', '-p')),
     hold: async (name, photo) => {
-      // Android sam podaje, gdzie na ekranie jest przycisk ze strony.
-      adb('shell', 'uiautomator', 'dump', '/sdcard/ekran.xml');
-      const [, x1, y1, x2, y2] = (
-        adb('shell', 'cat', '/sdcard/ekran.xml')
-          .toString()
-          .match(
-            new RegExp(`text="${name}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`),
-          ) ?? []
-      ).map(Number);
-      if (!x1 || !y1 || !x2 || !y2) throw new Error(`Android nie widzi przycisku „${name}”`);
-      const [x, y] = [String((x1 + x2) >> 1), String((y1 + y2) >> 1)];
+      const [x, y] = onScreen(name) ?? [];
+      if (!x || !y) throw new Error(`Android nie widzi przycisku „${name}”`);
       const finger = spawn('adb', ['shell', 'input', 'swipe', x, y, x, y, '3000']);
       const released = new Promise((resolve) => finger.on('close', resolve));
       await new Promise((resolve) => setTimeout(resolve, 1_500));

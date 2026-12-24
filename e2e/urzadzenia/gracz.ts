@@ -69,7 +69,7 @@ interface Game {
   minutes: number;
   /** Na ile osób czeka gospodarz, zanim zacznie. */
   players: number;
-  /** Ile minut na nie czeka. */
+  /** Ile minut na nie czeka. Tyle samo dołączający czekają na początek partii. */
   wait: number;
   onRoom?: (link: string) => void;
 }
@@ -81,7 +81,7 @@ export async function play(
 ): Promise<Report> {
   const seen: string[] = [];
   const problems: string[] = [];
-  const end = Date.now() + minutes * 60_000;
+  let end = Date.now() + (minutes + wait) * 60_000;
   const log = (what: string) => {
     seen.push(what);
     console.log(`${new Date().toISOString().slice(11, 19)} ${name}: ${what}`);
@@ -151,6 +151,8 @@ export async function play(
     try {
       const title = await device.text(TITLE);
       if (title !== last) {
+        // Czekanie na pozostałych nie zjada czasu na samą partię.
+        if (last === 'Pokój') end = Date.now() + minutes * 60_000;
         last = title;
         log(title);
         await check(title);

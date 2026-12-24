@@ -1,12 +1,13 @@
 name: Urządzenia
-# Emulatory dołączają do istniejącego pokoju i grają do końca partii. Tylko na żądanie, bo zużywają
+# Emulatory dołączają do istniejącego pokoju i grają do końca partii. Bez kodu w linku iPhone, Mac
+# i dwa Chrome'y zakładają własny pokój na jednej maszynie. Tylko na żądanie, bo zużywają
 # darmową pulę minut: jedna próba na wszystkich to około 1 USD z 12 USD miesięcznie.
 on:
   workflow_dispatch:
     inputs:
       link:
         description: Link do pokoju, na przykład https://przeciek.przeciek.workers.dev/#ABC234
-        required: true
+        default: https://przeciek.przeciek.workers.dev/
       urzadzenia:
         description: Kto ma dołączyć
         type: choice
@@ -20,12 +21,13 @@ permissions:
   contents: read
 env:
   LINK: ${{ inputs.link }}
-  MINUTES: 14
+  MINUTES: 10
+  WAIT: 12
 jobs:
   android:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'android'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 28
     env:
       IMAGE: system-images;android-36;google_apis;x86_64
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -67,9 +69,13 @@ jobs:
   iphone:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'iphone'
     runs-on: macos-26
-    timeout-minutes: 18
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v5
+      - if: "!contains(inputs.link, '#')"
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --only-shell chromium
       - name: Symulator iPhone'a
         run: |
           node --version
@@ -79,7 +85,11 @@ jobs:
           id=$(echo "$phone" | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$id"
           xcrun simctl bootstatus "$id" -b | tail -3
-      - run: node e2e/urzadzenia/graj.ts "$LINK" iphone
+      - run: |
+          case "$LINK" in
+            *'#'*) node e2e/urzadzenia/graj.ts "$LINK" iphone ;;
+            *) node e2e/urzadzenia/graj.ts "$LINK" chrome:Ola iphone mac chrome:Kot ;;
+          esac
       - if: always()
         run: sips -Z 1200 zdjecia/*/*.png > /dev/null
       - if: always() && inputs.zdjecia_w_logu
@@ -93,7 +103,7 @@ jobs:
   mac:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'mac'
     runs-on: macos-26
-    timeout-minutes: 18
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v5
       - run: sudo safaridriver --enable
@@ -111,7 +121,7 @@ jobs:
   windows:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'windows'
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
