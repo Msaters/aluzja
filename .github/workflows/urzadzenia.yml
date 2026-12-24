@@ -13,6 +13,11 @@ on:
         type: choice
         options: [wszystkie, android, iphone, mac, windows]
         default: wszystkie
+      wyglad:
+        description: Styl gry na tych urządzeniach
+        type: choice
+        options: [skupienie, stol]
+        default: skupienie
       zdjecia_w_logu:
         description: Dopisz zdjęcia ekranów do logu (base64)
         type: boolean
@@ -21,6 +26,7 @@ permissions:
   contents: read
 env:
   LINK: ${{ inputs.link }}
+  WYGLAD: ${{ inputs.wyglad }}
   MINUTES: 10
   WAIT: 12
 jobs:
@@ -55,7 +61,10 @@ jobs:
           adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS
           adb shell settings put secure show_ime_with_hard_keyboard 1
           adb shell dumpsys package com.android.chrome | grep versionName | head -1
+      # Bez kodu pokoju sprawdza tylko przytrzymanie przycisku z sekretem.
       - run: node e2e/urzadzenia/graj.ts "$LINK" android
+        env:
+          BEZ_PARTII: ${{ !contains(inputs.link, '#') && '1' || '' }}
       - if: always()
         run: tail -20 emulator.log
       - if: always() && inputs.zdjecia_w_logu
@@ -68,7 +77,8 @@ jobs:
           path: zdjecia
   iphone:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'iphone'
-    runs-on: macos-26
+    # Intel ma dwa razy więcej pamięci w tej samej cenie, a kolejka bywa krótsza.
+    runs-on: macos-26-intel
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v5

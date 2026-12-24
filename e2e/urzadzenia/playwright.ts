@@ -34,9 +34,10 @@ const adb = (...args: string[]) => execFileSync('adb', args, { maxBuffer: 1 << 2
 
 /** Środek elementu z takim tekstem na ekranie telefonu. Podaje go sam Android. */
 function onScreen(text: string): [string, string] | undefined {
-  adb('shell', 'uiautomator', 'dump', '/sdcard/ekran.xml');
+  adb('shell', 'rm', '-f', '/sdcard/ekran.xml');
+  console.log(adb('shell', 'uiautomator', 'dump', '/sdcard/ekran.xml').toString().trim());
   const [, x1, y1, x2, y2] = (
-    adb('shell', 'cat', '/sdcard/ekran.xml')
+    adb('shell', 'cat', '/sdcard/ekran.xml', '||', 'true')
       .toString()
       .match(new RegExp(`text="${text}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`)) ?? []
   ).map(Number);
@@ -72,8 +73,20 @@ export async function android(photos: string): Promise<Device> {
     photo: async (name) =>
       writeFileSync(`${photos}/${name}.png`, adb('exec-out', 'screencap', '-p')),
     hold: async (name, photo) => {
-      const [x, y] = onScreen(name) ?? [];
-      if (!x || !y) throw new Error(`Android nie widzi przycisku „${name}”`);
+      // Zaraz po zmianie strony Android potrafi jeszcze nie znać nowych przycisków.
+      let place = onScreen(name);
+      for (let tries = 5; !place && tries > 0; tries--) {
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
+        place = onScreen(name);
+      }
+      const [x, y] = place ?? [];
+      if (!x || !y) {
+        writeFileSync(`${photos}/0-blad.png`, adb('exec-out', 'screencap', '-p'));
+        const texts = adb('shell', 'cat', '/sdcard/ekran.xml', '||', 'true')
+          .toString()
+          .match(/text="[^"]+"/g);
+        throw new Error(`Android nie widzi przycisku „${name}”, tylko: ${texts?.join(', ')}`);
+      }
       const finger = spawn('adb', ['shell', 'input', 'swipe', x, y, x, y, '3000']);
       const released = new Promise((resolve) => finger.on('close', resolve));
       await new Promise((resolve) => setTimeout(resolve, 1_500));

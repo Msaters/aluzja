@@ -1,6 +1,7 @@
 /**
  * Dołącza podanymi urządzeniami do pokoju i gra nimi do końca partii. Na przykład:
  *   node e2e/urzadzenia/graj.ts https://adres-gry/#KOD edge firefox:Ola
+ * Z BEZ_PARTII=1 sprawdza tylko przytrzymanie przycisku z sekretem.
  * Z adresem bez kodu pierwsze urządzenie zakłada pokój i czeka na PLAYERS osób, najwyżej WAIT minut.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -67,6 +68,11 @@ const reports = await Promise.all(
     try {
       if (report || !device) return report ?? failed(name, 'brak urządzenia');
       if (!complete) return failed(name, 'partia odwołana, bo zabrakło urządzenia');
+      // Przed partią, bo po powrocie z innej aplikacji Android nie podaje już miejsca przycisku.
+      const problems = await holdSecret(device, link).catch((error) => [`${error}`]);
+      if (process.env.BEZ_PARTII) {
+        return { name, browser: '', result: 'tylko przycisk z sekretem', seen: [], problems };
+      }
       const played = await play(device, {
         link: i === 0 ? link : await room,
         name,
@@ -75,7 +81,7 @@ const reports = await Promise.all(
         wait: Number(process.env.WAIT ?? 10),
         onRoom,
       });
-      played.problems.push(...(await holdSecret(device, link)));
+      played.problems.push(...problems);
       return played;
     } catch (error) {
       return failed(name, error);
