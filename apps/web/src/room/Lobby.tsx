@@ -151,7 +151,7 @@ function TeamList({ team, view, onSwitch, onRename, onRemove }: TeamListProps) {
 interface LobbyProps {
   code: string;
   view: View;
-  send: (message: ClientMessage) => void;
+  send: (message: ClientMessage) => boolean;
   onLeave: () => void;
 }
 
