@@ -4,7 +4,7 @@
  * Z adresem bez kodu pierwsze urządzenie zakłada pokój i czeka na PLAYERS osób, najwyżej WAIT minut.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { type Device, play, type Report } from './gracz.ts';
+import { type Device, holdSecret, play, type Report } from './gracz.ts';
 
 const NAMES: Record<string, string> = {
   android: 'Android',
@@ -42,7 +42,7 @@ const reports = await Promise.all(
     let device: Device | undefined;
     try {
       device = await connect(kind, photos);
-      return await play(device, {
+      const report = await play(device, {
         link: i === 0 ? link : await room,
         name,
         minutes,
@@ -50,6 +50,8 @@ const reports = await Promise.all(
         wait: Number(process.env.WAIT ?? 10),
         onRoom,
       });
+      report.problems.push(...(await holdSecret(device, link)));
+      return report;
     } catch (error) {
       return {
         name,

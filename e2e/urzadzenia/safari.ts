@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import type { Device } from './gracz.ts';
 
@@ -89,6 +89,37 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
     },
     ...(where === 'iphone'
       ? {
+          hold: async (name: string, photo: string) => {
+            const button = await first(`//button[normalize-space(.)="${name}"]`);
+            const origin = { [ELEMENT]: button.split('/').at(-1) };
+            // Sterownik odpowiada dopiero po puszczeniu, więc zdjęcie robi się obok.
+            setTimeout(
+              () =>
+                execFile('xcrun', [
+                  'simctl',
+                  'io',
+                  'booted',
+                  'screenshot',
+                  `${photos}/${photo}.png`,
+                ]),
+              1_500,
+            );
+            await call('POST', `${session}/actions`, {
+              actions: [
+                {
+                  type: 'pointer',
+                  id: 'palec',
+                  parameters: { pointerType: 'touch' },
+                  actions: [
+                    { type: 'pointerMove', duration: 0, x: 0, y: 0, origin },
+                    { type: 'pointerDown', button: 0 },
+                    { type: 'pause', duration: 3_000 },
+                    { type: 'pointerUp', button: 0 },
+                  ],
+                },
+              ],
+            });
+          },
           putAway: async (ms: number) => {
             simctl('launch', 'booted', 'com.apple.Preferences');
             await new Promise((resolve) => setTimeout(resolve, ms));

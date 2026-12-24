@@ -12,6 +12,8 @@ export interface Device {
   photo(name: string): Promise<void>;
   /** Odkłada przeglądarkę na podany czas, tak jak po wyjściu do innej aplikacji. */
   putAway?(ms: number): Promise<void>;
+  /** Trzyma palec na przycisku i w tym czasie robi zdjęcie. */
+  hold?(name: string, photo: string): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -30,6 +32,34 @@ export interface Report {
   readonly result: string;
   readonly seen: string[];
   readonly problems: string[];
+}
+
+/** Prawdziwy palec na przycisku z sekretem: czy przeglądarka nie zaznacza tekstu i nie otwiera menu. */
+export async function holdSecret(device: Device, link: string): Promise<string[]> {
+  if (!device.hold) return [];
+  const problems: string[] = [];
+  const steady = async (xpath: string) => {
+    for (let tries = 40; !(await device.count(xpath)); tries--) {
+      if (tries === 0) throw new Error(`brak na ekranie: ${xpath}`);
+      await sleep(250);
+    }
+  };
+  await device.open(link.split('#')[0] as string);
+  await steady(button('Gra na jednym urządzeniu'));
+  await device.click(button('Gra na jednym urządzeniu'));
+  await steady(button('Zaczynamy'));
+  await device.click(button('Zaczynamy'));
+  const next = button('Zasłoń i przekaż dalej');
+  await steady(next);
+  if ((await device.attribute(next, 'disabled')) === null)
+    problems.push('można przekazać urządzenie bez sprawdzenia tematów');
+  await device.hold('Przytrzymaj, żeby zobaczyć', 'przytrzymanie');
+  await sleep(500);
+  if ((await device.attribute(next, 'disabled')) !== null)
+    problems.push('przytrzymanie palca nie pokazało tematów');
+  if (await device.count('//main//li')) problems.push('tematy widać po puszczeniu palca');
+  await device.photo('po-przytrzymaniu');
+  return problems;
 }
 
 interface Game {

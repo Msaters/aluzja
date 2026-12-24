@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { _android, type BrowserContext, chromium, firefox, type Page } from '@playwright/test';
 import type { Device } from './gracz.ts';
@@ -53,6 +53,24 @@ export async function android(photos: string): Promise<Device> {
     click: (xpath) => page.locator(`xpath=${xpath}`).first().tap({ timeout: 5_000 }),
     photo: async (name) =>
       writeFileSync(`${photos}/${name}.png`, adb('exec-out', 'screencap', '-p')),
+    hold: async (name, photo) => {
+      // Android sam podaje, gdzie na ekranie jest przycisk ze strony.
+      adb('shell', 'uiautomator', 'dump', '/sdcard/ekran.xml');
+      const [, x1, y1, x2, y2] = (
+        adb('shell', 'cat', '/sdcard/ekran.xml')
+          .toString()
+          .match(
+            new RegExp(`text="${name}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`),
+          ) ?? []
+      ).map(Number);
+      if (!x1 || !y1 || !x2 || !y2) throw new Error(`Android nie widzi przycisku „${name}”`);
+      const [x, y] = [String((x1 + x2) >> 1), String((y1 + y2) >> 1)];
+      const finger = spawn('adb', ['shell', 'input', 'swipe', x, y, x, y, '3000']);
+      const released = new Promise((resolve) => finger.on('close', resolve));
+      await new Promise((resolve) => setTimeout(resolve, 1_500));
+      writeFileSync(`${photos}/${photo}.png`, adb('exec-out', 'screencap', '-p'));
+      await released;
+    },
     putAway: async (ms) => {
       adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
       await new Promise((resolve) => setTimeout(resolve, ms));
