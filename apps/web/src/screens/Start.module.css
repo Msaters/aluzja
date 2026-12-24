@@ -2,19 +2,79 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-top: min(18dvh, 140px);
+  padding-top: min(9dvh, 80px);
 }
 
 .name {
   margin: 0;
-  font-size: 52px;
-  font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.02em;
+  font-size: clamp(64px, 21vw, 100px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
 }
 
 .lead {
   margin: 0;
-  color: var(--muted);
+  font-size: 21px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* Dwa sposoby gry jako dwa pola albo dwie karty. */
+.doors {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+}
+
+.doors button {
+  display: flex;
+  align-items: flex-end;
+  min-height: 132px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--k1);
+  color: var(--on-k);
+  font: 700 20px / 1.12 var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+
+.doors button:nth-child(2) {
+  background: var(--k2);
+}
+
+:global([data-style="stol"]) .name {
+  font-weight: 700;
+  font-size: clamp(56px, 18vw, 88px);
+}
+
+:global([data-style="stol"]) .doors {
+  padding: 26px 8px 10px;
+}
+
+:global([data-style="stol"]) .doors button {
+  min-height: 150px;
+  border-bottom: 8px solid #8f3f1c;
+  background: var(--card);
+  color: var(--on-card);
+  font-weight: 600;
   font-size: 19px;
+  box-shadow: 0 10px 22px -10px #000a;
+  rotate: -3deg;
+}
+
+:global([data-style="stol"]) .doors button:nth-child(2) {
+  border-color: #2a4a7c;
+  rotate: 3deg;
+}
+
+/* Najdłuższe słowo mieści się na karcie także na wąskim telefonie. */
+@media (max-width: 379px) {
+  :global([data-style="stol"]) .doors button {
+    padding: 14px 10px;
+    font-size: 17px;
+  }
 }

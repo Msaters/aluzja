@@ -1,6 +1,7 @@
-import type { Rules, Score, Team } from '@przeciek/engine';
+import { type Rules, type Score, TEAMS, type Team } from '@przeciek/engine';
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
 import { text } from '../text';
+import { Icon } from './Icon';
 import { useTeamNames } from './teamNames';
 import s from './ui.module.css';
 
@@ -66,6 +67,25 @@ export function Sheet({ title, wide, aside, onClose, children }: SheetProps) {
   );
 }
 
+/** Przycisk paska, który na wąskim ekranie pokazuje samą ikonę. */
+export function BarButton({
+  icon,
+  children,
+  ...props
+}: ComponentProps<'button'> & { icon: 'book'; children: string }) {
+  return (
+    <button
+      type="button"
+      className={`${s.smallButton} ${s.barButton}`}
+      aria-label={children}
+      {...props}
+    >
+      <Icon name={icon} />
+      <span>{children}</span>
+    </button>
+  );
+}
+
 export function SmallButton(props: ComponentProps<'button'>) {
   return <button type="button" className={s.smallButton} {...props} />;
 }
@@ -95,8 +115,71 @@ export function TeamLabel({ team }: { team: Team }) {
   const { name } = useTeamNames()[team];
   return (
     <span className={s.team} data-team={team}>
-      {name}
+      <Crest team={team} />
+      <span>{name}</span>
     </span>
+  );
+}
+
+/** Znak drużyny. Różni się kształtem, a nie tylko kolorem. */
+export function Crest({ team }: { team: Team }) {
+  return (
+    <span className={s.crest} data-team={team} aria-hidden="true">
+      <Icon name={team === 'morning' ? 'sun' : 'moon'} />
+    </span>
+  );
+}
+
+function Pips({ icon, value, limit }: { icon: 'drop' | 'cross'; value: number; limit: number }) {
+  // Przy wysokich limitach znaczki nie zmieściłyby się w pasku telefonu.
+  if (limit > 2)
+    return (
+      <span>
+        <Icon name={icon} />
+        {value}
+      </span>
+    );
+  return (
+    <span>
+      {Array.from({ length: limit }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: znaczki nie zmieniają kolejności
+        <i key={i} data-on={i < value}>
+          <Icon name={icon} />
+        </i>
+      ))}
+    </span>
+  );
+}
+
+interface ScoreView {
+  score: Readonly<Record<Team, Score>>;
+  rules: Rules;
+}
+
+/** Wynik obu drużyn w pasku nad grą. */
+export function ScoreLine({ view: { score, rules } }: { view: ScoreView }) {
+  const names = useTeamNames();
+  return (
+    <div className={s.scoreLine}>
+      {TEAMS.map((team) => {
+        const { leaks, slips } = score[team];
+        return (
+          <span
+            key={team}
+            role="img"
+            aria-label={text.scoreLine(
+              names[team].name,
+              text.ofLimit(leaks, rules.leaks),
+              text.ofLimit(slips, rules.slips),
+            )}
+          >
+            <Crest team={team} />
+            <Pips icon="drop" value={leaks} limit={rules.leaks} />
+            <Pips icon="cross" value={slips} limit={rules.slips} />
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
@@ -159,7 +242,7 @@ export function ScoreCard({
   children,
 }: {
   team: Team;
-  view: { score: Readonly<Record<Team, Score>>; rules: Rules };
+  view: ScoreView;
   children?: ReactNode;
 }) {
   const score = view.score[team];

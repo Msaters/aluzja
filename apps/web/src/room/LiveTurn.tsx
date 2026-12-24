@@ -1,11 +1,12 @@
 import { isComplete, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
-import { Picker } from '../screens/Guess';
+import { Board } from '../screens/Board';
 import { History } from '../screens/Table';
 import { TurnEnd } from '../screens/TurnEnd';
 import { text } from '../text';
 import { HoldToReveal } from '../ui/HoldToReveal';
+import { LookLink } from '../ui/LookSetting';
 import { SecretList } from '../ui/SecretList';
 import { useTeamNames } from '../ui/teamNames';
 import {
@@ -94,16 +95,18 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
         ) : (
           <section className={s.guess} aria-label={text.codeOf(names[target])}>
             <p className={ui.muted}>{own ? text.guessOwn : text.guessRival}</p>
-            <Picker
+            <Board
+              key={`${view.round}-${target}`}
               draft={turn.draft}
               onPick={(slot, value) => send({ type: 'select', target, slot, value })}
-            />
-            <Button
-              disabled={!isComplete(turn.draft)}
-              onClick={() => send({ type: 'confirm', target })}
             >
-              {text.room.confirm}
-            </Button>
+              <Button
+                disabled={!isComplete(turn.draft)}
+                onClick={() => send({ type: 'confirm', target })}
+              >
+                {text.room.confirm}
+              </Button>
+            </Board>
           </section>
         ))}
       {rules.scoring !== 'none' && (
@@ -142,6 +145,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
             {text.room.takeOver}
           </LinkButton>
         )}
+        <LookLink />
         <ConfirmLink label={text.room.leave} ask={text.room.leaveGameAsk} onYes={onLeave} />
       </div>
     </Screen>

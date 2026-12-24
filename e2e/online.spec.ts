@@ -84,6 +84,7 @@ async function sendClues(page: Page, prefix: string): Promise<number[]> {
 async function guess(page: Page, code: readonly number[]): Promise<void> {
   for (const [i, n] of code.entries()) await button(page, `Trop ${i + 1}: ${n}`).click();
   await expect(page.getByRole('button', { pressed: true })).toHaveCount(3);
+  await checkScreen(page);
   await button(page, 'Zatwierdź typ').click();
 }
 
@@ -234,7 +235,17 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   await button(page('Ola'), 'Dalej').click();
 
   // Typ widzi cała redakcja, a rywale nie. Zatwierdzić może też informator rywali.
-  await button(page(m1), `Trop 1: ${evening2[0]}`).click();
+  // Pod numerami rywali widać, co podali wcześniej, a stuknięty numer znów jest wolny.
+  const taken = button(page(m1), `Trop 1: ${evening2[0]}`);
+  const earlier = evening1.indexOf(evening2[0] ?? 0);
+  await expect(taken).toHaveAccessibleDescription(
+    earlier < 0 ? 'Temat nieznany' : `wieczór ${earlier + 1}`,
+  );
+  await taken.click();
+  await expect(taken).toHaveAttribute('aria-pressed', 'true');
+  await taken.click();
+  await expect(taken).toHaveAttribute('aria-pressed', 'false');
+  await taken.click();
   await expect(button(page(m2), `Trop 1: ${evening2[0]}`)).toHaveAttribute('aria-pressed', 'true');
   await expect(page(e1).getByRole('button', { pressed: true })).toHaveCount(0);
   for (const i of [1, 2]) await button(page(m2), `Trop ${i + 1}: ${evening2[i]}`).click();

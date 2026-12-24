@@ -6,17 +6,19 @@ import s from './room.module.css';
 
 const NUMBERS = [1, 2, 3, 4];
 
+/** Tropy, które redakcja podała już do tego numeru. */
+export const earlierClues = (view: View, team: Team, n: number): string =>
+  view.results
+    .filter((r) => r.team === team)
+    .map((r) => r.clues?.[r.code.indexOf(n)])
+    .filter(Boolean)
+    .join(', ');
+
 /** Tropy podane dotąd do każdego numeru. Przy własnej redakcji także jej tematy. */
 export function Archive({ team, view }: { team: Team; view: View }) {
   const names = useTeamNames();
   // Tematy rywali serwer podaje dopiero po grze.
   const topics = team === view.team ? view.ownTopics : view.rivalTopics;
-  const cluesFor = (n: number) =>
-    view.results
-      .filter((r) => r.team === team)
-      .map((r) => r.clues?.[r.code.indexOf(n)])
-      .filter(Boolean)
-      .join(', ');
   return (
     <section
       className={`${ui.card} ${s.archive}`}
@@ -31,12 +33,12 @@ export function Archive({ team, view }: { team: Team; view: View }) {
       </header>
       <ol>
         {NUMBERS.map((n) => (
-          <li key={n}>
+          <li key={n} data-n={n}>
             <span className={s.digit}>{n}</span>
             <span>
               {topics && <strong>{topics[n - 1]}</strong>}
-              {cluesFor(n) ? (
-                <span>{cluesFor(n)}</span>
+              {earlierClues(view, team, n) ? (
+                <span>{earlierClues(view, team, n)}</span>
               ) : topics ? null : (
                 <small>{text.online.noClues}</small>
               )}

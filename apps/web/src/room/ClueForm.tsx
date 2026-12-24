@@ -2,6 +2,7 @@ import { type Code, checkClues, MAX_CLUE_LENGTH, type View } from '@przeciek/eng
 import { type SyntheticEvent, useEffect, useState } from 'react';
 import { text } from '../text';
 import { Button, ui } from '../ui/ui';
+import { earlierClues } from './Archive';
 import { type Timing, useSecondsLeft } from './Clock';
 import s from './room.module.css';
 
@@ -35,11 +36,14 @@ export function ClueForm({ view, code, timing, onSubmit }: ClueFormProps) {
     if (!error) onSubmit(clues);
   };
   return (
-    <form className={ui.form} onSubmit={submit}>
+    <form className={`${ui.form} ${s.writing}`} onSubmit={submit}>
       {code.map((n, i) => (
-        <label key={n} className={s.clue}>
+        <label key={n} className={s.clue} data-n={n}>
           <span className={s.digit}>{n}</span>
-          <strong>{view.ownTopics?.[n - 1]}</strong>
+          <span className={s.topic}>
+            <strong>{view.ownTopics?.[n - 1]}</strong>
+            {earlierClues(view, view.team, n) && <small>{earlierClues(view, view.team, n)}</small>}
+          </span>
           <input
             value={clues[i]}
             maxLength={MAX_CLUE_LENGTH}

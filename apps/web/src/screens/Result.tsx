@@ -1,11 +1,11 @@
 import { type Draft, isComplete, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
-import { text } from '../text';
+import { codeText, text } from '../text';
 import { useTeamNames } from '../ui/teamNames';
 import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import { type MarkAction, Marks, nextLabel } from './Marks';
 import s from './Result.module.css';
 
-const guessed = (draft: Draft) => (isComplete(draft) ? draft.join('-') : null);
+const guessed = (draft: Draft) => (isComplete(draft) ? codeText(draft) : null);
 
 interface ResultProps {
   view: View;

@@ -153,4 +153,6 @@ Ustalone 24 grudnia 2026:
 - Gra jest po polsku.
 - Aplikacja mobilna działa na Androidzie i iPhonie.
 - Na start gra jest darmowa.
-- Wygląd jest minimalistyczny: jasne tło, stonowane kolory redakcji i jeden ciemny przycisk na ekran.
+- Wygląd jest minimalistyczny: spokojne tło, stonowane kolory i jeden mocny przycisk na ekran.
+- Gra ma dwa style: domyślny **Skupienie** (jeden duży trop i cztery kolorowe pola) i **Stół** (karty na suknie i w ręce). Każdy jest jasny i ciemny, domyślnie tak jak system.
+- Styl wybiera się przed grą, w ustawieniach albo w lobby, i można go zmienić w trakcie. Wybór dotyczy tylko własnego ekranu i zostaje na urządzeniu.

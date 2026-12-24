@@ -1,7 +1,7 @@
 import { rivalOf, type Team, type View } from '@przeciek/engine';
 import { useState } from 'react';
 import { text } from '../text';
-import { Button, Choice, Sheet, SmallButton, ui } from '../ui/ui';
+import { BarButton, Button, Choice, Sheet, ui } from '../ui/ui';
 import { Archive } from './Archive';
 import { Clock, type Timing } from './Clock';
 import { type Entry, entriesOf } from './entries';
@@ -64,7 +64,7 @@ export function Notebook({ view, timing, start, big }: NotebookProps) {
   const open = { onClick: () => setShown(start), children: text.notebook.title };
   return (
     <>
-      {big ? <Button ghost {...open} /> : <SmallButton {...open} />}
+      {big ? <Button ghost {...open} /> : <BarButton icon="book" {...open} />}
       {shown && (
         <Sheet
           title={text.notebook.title}

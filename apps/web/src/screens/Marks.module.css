@@ -45,5 +45,5 @@
 .mark[aria-pressed="true"] svg {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--surface);
+  color: var(--ground);
 }

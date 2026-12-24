@@ -2,13 +2,36 @@ import type { View } from '@przeciek/engine';
 import { type ChatMessage, type ClientMessage, MAX_CHAT_LENGTH } from '@przeciek/protocol';
 import { type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { text } from '../text';
+import { Icon } from '../ui/Icon';
 import { ui } from '../ui/ui';
 import s from './room.module.css';
+
+const CHAT = 'czat';
 
 interface ChatProps {
   view: View;
   chat: readonly ChatMessage[];
   send: (message: ClientMessage) => boolean;
+}
+
+const nameOf = (view: View, id: string) =>
+  id === view.you ? text.room.you : (view.players.find((p) => p.id === id)?.name ?? '');
+
+/** Ostatnia wiadomość nad grą. Na telefonie czat jest niżej, więc bez tego łatwo ją przeoczyć. */
+export function ChatPeek({ view, chat }: Pick<ChatProps, 'view' | 'chat'>) {
+  const last = chat.at(-1);
+  const line = last ? `${nameOf(view, last.playerId)}: ${last.text}` : text.online.chatEmpty;
+  return (
+    <button
+      type="button"
+      className={s.peek}
+      aria-label={text.online.toChat(line)}
+      onClick={() => document.getElementById(CHAT)?.scrollIntoView({ block: 'end' })}
+    >
+      <Icon name="chat" />
+      <span>{line}</span>
+    </button>
+  );
 }
 
 /** Narada redakcji. Rywale tych wiadomości nie dostają. */
@@ -25,18 +48,16 @@ export function Chat({ view, chat, send }: ChatProps) {
     e.preventDefault();
     if (draft.trim() && send({ type: 'chat', text: draft })) setDraft('');
   };
-  const nameOf = (id: string) => view.players.find((p) => p.id === id)?.name ?? '';
 
   return (
-    <section className={`${ui.card} ${s.chat}`} aria-label={text.online.chat}>
+    <section id={CHAT} className={`${ui.card} ${s.chat}`} aria-label={text.online.chat}>
       <h2>{text.online.chat}</h2>
       {chat.length > 0 ? (
         // biome-ignore lint/a11y/noNoninteractiveTabindex: przewijaną listę trzeba móc przewinąć klawiaturą
         <div ref={list} role="log" aria-label={text.online.messages} tabIndex={0}>
           {chat.map((m) => (
             <p key={m.id}>
-              <strong>{m.playerId === view.you ? text.room.you : nameOf(m.playerId)}</strong>{' '}
-              {m.text}
+              <strong>{nameOf(view, m.playerId)}</strong> {m.text}
             </p>
           ))}
         </div>
