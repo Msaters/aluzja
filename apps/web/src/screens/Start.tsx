@@ -26,6 +26,9 @@ function Tile({ n, icon, onClick, children }: TileProps) {
   );
 }
 
+/** Zainstalowaną grę otwiera zwykły link, bo tylko jego przejmuje okno gry. */
+export type InstallLink = { label: string } & ({ href: string } | { onClick: () => void });
+
 interface StartProps {
   saved: Session | null;
   /** Kod pokoju, w którym czeka miejsce gracza. */
@@ -35,11 +38,11 @@ interface StartProps {
   /** `null`, gdy strona działa bez serwera. */
   onRoom: (() => void) | null;
   onResume: () => void;
-  /** `null`, gdy gra jest już zainstalowana albo nie da się jej zainstalować. */
-  onInstall: (() => void) | null;
+  /** `null`, gdy gra działa już we własnym oknie albo nie da się jej zainstalować. */
+  install: InstallLink | null;
 }
 
-export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onInstall }: StartProps) {
+export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, install }: StartProps) {
   const [options, setOptions] = useState(false);
   const unfinished = saved && saved.step.kind !== 'finished' ? saved : null;
   return (
@@ -62,11 +65,16 @@ export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onInst
             {seatIn && onRoom && <Button onClick={onReturn}>{text.room.comeBack(seatIn)}</Button>}
           </div>
         )}
-        {onInstall && (
-          <button type="button" className={s.install} onClick={onInstall}>
-            {text.install}
-          </button>
-        )}
+        {install &&
+          ('href' in install ? (
+            <a className={s.install} href={install.href} target="_blank" rel="noopener">
+              {install.label}
+            </a>
+          ) : (
+            <button type="button" className={s.install} onClick={install.onClick}>
+              {install.label}
+            </button>
+          ))}
       </header>
       <div className={s.table}>
         <div className={s.tiles}>

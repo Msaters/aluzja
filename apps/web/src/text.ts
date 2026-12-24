@@ -1,4 +1,5 @@
 import type { ErrorCode, Mode, Pack } from '@przeciek/engine';
+import type { Browser } from './install';
 import type { Volume } from './sound/player';
 import type { ChatSize, Mode as LookMode, Style } from './ui/look';
 
@@ -45,6 +46,8 @@ export const text = {
   close: 'Zamknij',
   install: 'Zainstaluj na tym urządzeniu',
   installNow: 'Zainstaluj',
+  installed: 'Gra jest już zainstalowana',
+  openApp: 'Otwórz w aplikacji',
   installWait:
     'Przeglądarka pozwala na instalację dopiero po około 30 sekundach na stronie. Gdy będzie gotowa, przycisk pojawi się tutaj. Jeśli masz już ikonę Aluzji, otwórz grę z niej.',
   back: 'Wróć',
@@ -392,30 +395,49 @@ export interface GuideEntry {
   readonly body: string;
 }
 
+export const installedHow = (browser: Browser): GuideEntry => ({
+  title: 'Jak ją otworzyć',
+  body:
+    browser === 'android'
+      ? 'Stuknij ikonę Aluzji na ekranie głównym telefonu.'
+      : browser === 'brave'
+        ? 'Kliknij kwadrat ze strzałką po prawej stronie paska adresu. Możesz też wybrać ikonę Aluzji na pulpicie albo w menu Start.'
+        : 'Kliknij ikonę Aluzji na pulpicie albo w menu Start.',
+});
+
+export const installWhy: GuideEntry = {
+  title: 'Co to daje',
+  body: 'Aluzja dostaje własną ikonę i otwiera się w osobnym oknie. Gra na jednym urządzeniu działa wtedy także bez internetu.',
+};
+
 /** Nazwy przycisków pochodzą z polskich stron pomocy Apple, Google i Microsoftu. */
-export const installing: readonly GuideEntry[] = [
-  {
-    title: 'Co to daje',
-    body: 'Aluzja dostaje własną ikonę i otwiera się w osobnym oknie. Gra na jednym urządzeniu działa wtedy także bez internetu.',
-  },
-  {
+export const installing: Record<Browser, GuideEntry> = {
+  ios: {
     title: 'iPhone i iPad',
     body: 'Otwórz grę w Safari. Wybierz „Udostępnij”, potem „Do ekranu głównego”, włącz „Otwórz jako aplikację www” i stuknij „Dodaj”. Link z zaproszeniem otworzy się w Safari, więc w aplikacji wpisz kod pokoju.',
   },
-  {
+  android: {
     title: 'Android',
-    body: 'W Chrome otwórz menu z trzema kropkami, wybierz „Zainstaluj i utwórz skrót”, a potem „Zainstaluj”.',
+    body: 'Otwórz menu przeglądarki i wybierz „Zainstaluj” albo dodanie do ekranu głównego.',
   },
-  {
-    title: 'Windows, Chrome',
+  chrome: {
+    title: 'Chrome',
     body: 'Otwórz menu z trzema kropkami, a w nim „Przesyłaj, zapisuj i udostępniaj”. Wybierz „Zainstaluj stronę jako aplikację”.',
   },
-  {
-    title: 'Windows, Brave',
+  brave: {
+    title: 'Brave',
     body: 'Wybierz ikonę instalacji po prawej stronie paska adresu. Jeśli jej nie widać, otwórz menu z trzema kreskami i znajdź instalację tam, gdzie zapisuje się i udostępnia strony.',
   },
-  {
-    title: 'Windows, Edge',
+  edge: {
+    title: 'Edge',
     body: 'Otwórz menu z trzema kropkami, a w nim „Więcej narzędzi” i „Aplikacje”. Wybierz „Zainstaluj tę witrynę jako aplikację”.',
   },
-];
+  firefox: {
+    title: 'Firefox',
+    body: 'Otwórz ten adres w Chrome, Edge albo Brave i wybierz tam ten sam przycisk. W Firefoksie możesz dalej grać w karcie.',
+  },
+  safari: {
+    title: 'Safari na Macu',
+    body: 'Otwórz menu „Plik” i wybierz „Dodaj do Docka”.',
+  },
+};
