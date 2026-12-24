@@ -117,7 +117,12 @@ export async function play(
   await waitFor('//body[not(.//form//input[@autocomplete="nickname"])]//button');
   const problem = '//*[@role="alert"]';
   if (await device.count(problem)) throw new Error(`${name}: ${await device.text(problem)}`);
-  const room = await device.run<string>('return location.href');
+  // Kod trafia do adresu dopiero, gdy serwer potwierdzi wejście.
+  let room = '';
+  for (const until = Date.now() + 20_000; !room.includes('#'); await sleep(250)) {
+    if (Date.now() > until) throw new Error(`${name}: brak kodu pokoju w adresie`);
+    room = await device.run<string>('return location.href');
+  }
   log(`w pokoju ${room}`);
   if (hosting) {
     await device.click(button('Tryb gry: Przez internet'));
