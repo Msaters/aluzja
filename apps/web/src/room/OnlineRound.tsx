@@ -10,7 +10,7 @@ import {
 import type { ChatMessage, ClientMessage } from '@przeciek/protocol';
 import type { ReactNode } from 'react';
 import { Board, type Slot } from '../screens/Board';
-import { text } from '../text';
+import { codeText, text } from '../text';
 import { Icon, type IconName } from '../ui/Icon';
 import { LookLink } from '../ui/LookSetting';
 import { useLook } from '../ui/look';
@@ -233,7 +233,7 @@ function Revealed({
   const names = useTeamNames();
   const { team } = result;
   const rival = rivalOf(team);
-  const guessed = (draft: Result['ownGuess']) => (isComplete(draft) ? draft.join('-') : null);
+  const guessed = (draft: Result['ownGuess']) => (isComplete(draft) ? codeText(draft) : null);
   const host = view.players.find((p) => p.id === view.hostId);
   return (
     <>

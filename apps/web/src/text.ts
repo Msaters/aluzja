@@ -31,6 +31,9 @@ export const teamNamesOf = ({ morning, evening }: TeamNames): Readonly<Record<Te
     : { name: 'Wieczorna', of: 'Wieczornej', full: 'Redakcja Wieczorna', subject: 'Wieczorna' },
 });
 
+/** Układ, który nie łamie się w połowie na dwa wiersze. */
+export const codeText = (code: readonly (number | null)[]) => code.join('-\u2060');
+
 export const text = {
   title: 'Przeciek',
   lead: 'Podpowiedz swoim tak, żeby rywale nie zrozumieli.',

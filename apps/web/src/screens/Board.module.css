@@ -190,6 +190,10 @@
   translate: 0 -8px;
 }
 
+:global([data-style="stol"][data-mode="dark"]) .clue[data-active="true"] {
+  outline-color: #e08a5c;
+}
+
 :global([data-style="stol"]) .word {
   font-size: clamp(12px, calc(43cqw / var(--n)), 24px);
   line-height: 1.12;
