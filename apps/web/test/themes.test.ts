@@ -37,6 +37,8 @@ function sentences(words: Wording, theme: (typeof THEMES)[number]): string[] {
 
 /** Słowa prasowe mogą padać tylko w motywie Przeciek. */
 const PRESS_WORDS = /redakcj|informator|przeciek|wpad(k|ek)|przechwy/i;
+/** Gra mówi „skojarzenie”, a nie „trop”. „Wytropić” to osobne słowo z motywu. */
+const OLD_CLUE = /\btrop/i;
 
 describe('motywy', () => {
   it('nazwy motywów, drużyn i punktów się nie powtarzają', () => {
@@ -55,6 +57,7 @@ describe('motywy', () => {
     for (const sentence of said) {
       expect(sentence.trim()).not.toBe('');
       expect(sentence).not.toMatch(/undefined|\[object|—/);
+      expect(sentence).not.toMatch(OLD_CLUE);
       if (theme !== 'przeciek') expect(sentence).not.toMatch(PRESS_WORDS);
     }
     expect(words.crests.morning).not.toBe(words.crests.evening);

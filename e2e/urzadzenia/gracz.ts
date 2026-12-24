@@ -23,7 +23,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const button = (name: string) =>
   `//button[@aria-label="${name}" or (not(@aria-label) and normalize-space(.)="${name}")]`;
 const TITLE = '//h1';
-const CLUES = '//input[starts-with(@aria-label, "Trop do numeru")]';
+const CLUES = '//input[starts-with(@aria-label, "Skojarzenie do numeru")]';
 const TOPICS = '//label[starts-with(normalize-space(.), "Hasło ")]//input';
 const LOST = '//*[@role="status" and contains(., "Brak połączenia")]';
 const PICK = [1, 2, 3];
@@ -180,22 +180,22 @@ export async function play(
         await device.photo(`${photos++}-${title.replace(/[^\p{L}\d]+/gu, '-')}`);
       }
       if (/^(Wygrywa|Remis)/.test(title)) {
-        await notebook('Tropy rywali');
+        await notebook('Skojarzenia rywali');
         return { name, browser, result: title, seen, problems };
       }
       if (await device.count(CLUES)) {
         const fields = await device.count(CLUES);
         for (let i = 1; i <= fields; i++) {
           await device.type(`(${CLUES})[${i}]`, `${name.toLowerCase()} ${seen.length} ${i}`);
-          if (i === 1) await device.photo(`${photos++}-pisanie-tropow`);
+          if (i === 1) await device.photo(`${photos++}-pisanie-skojarzen`);
         }
-        await notebook('Nasze tropy');
+        await notebook('Nasze skojarzenia');
         const kept = await device.run<string>(
-          `return [...document.querySelectorAll('input[aria-label^="Trop do numeru"]')].map((i) => i.value).join(' | ')`,
+          `return [...document.querySelectorAll('input[aria-label^="Skojarzenie do numeru"]')].map((i) => i.value).join(' | ')`,
         );
         if (kept.split(' | ').some((clue) => !clue.trim()))
-          problems.push(`dziennik skasował wpisane tropy: ${kept}`);
-        await device.click(button('Wyślij tropy'));
+          problems.push(`dziennik skasował wpisane skojarzenia: ${kept}`);
+        await device.click(button('Wyślij skojarzenia'));
       } else if (await device.count(TOPICS)) {
         const free = await device.count(button('Zatwierdź'));
         if (free) {
@@ -204,7 +204,7 @@ export async function play(
         }
       } else if (await device.count(button('Zatwierdź typ'))) {
         for (const [i, n] of PICK.entries()) {
-          const digit = button(`Trop ${i + 1}: ${n}`);
+          const digit = button(`Skojarzenie ${i + 1}: ${n}`);
           if ((await device.attribute(digit, 'aria-pressed')) !== 'true') {
             await device.click(digit);
             await sleep(300 + Math.random() * 700);
@@ -215,7 +215,7 @@ export async function play(
       } else if (await device.count(button('Dalej'))) {
         await sleep(5_000);
         if (await device.count(button('Dalej'))) await device.click(button('Dalej'));
-      } else if (!away && !device.slow && /pisze tropy|Tropy wysłane/.test(title)) {
+      } else if (!away && !device.slow && /pisze skojarzenia|Skojarzenia wysłane/.test(title)) {
         away = true;
         problems.push(...(await lookAway(device)));
       }

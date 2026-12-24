@@ -30,7 +30,7 @@ const digits = (rows: string[]) => rows.map((r) => r[0] ?? '');
 /** Rozpoczyna turę i zostaje na ekranie wspólnym, gdzie zaznacza się wynik. */
 async function playTurn(page: Page, team: string): Promise<void> {
   await handOver(page, `Podchodzi podpowiadający ${team}`);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Tropy ${team}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Skojarzenia ${team}`);
 }
 
 test('cała partia na jednym telefonie', async ({ page }) => {
@@ -171,7 +171,8 @@ test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się 
     await button(page, 'Zaczynamy typować').click();
     await expect(chosen).toHaveCount(0);
     await expect(button(page, 'Zatwierdź i zasłoń')).toBeDisabled();
-    for (const [i, n] of numbers.entries()) await button(page, `Trop ${i + 1}: ${n}`).click();
+    for (const [i, n] of numbers.entries())
+      await button(page, `Skojarzenie ${i + 1}: ${n}`).click();
     await expect(chosen).toHaveCount(3);
     await checkScreen(page);
   };
@@ -186,7 +187,7 @@ test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się 
   await guess('drużyna A', [...code].reverse());
   await button(page, 'Zatwierdź i zasłoń').click();
 
-  await expect(title).toHaveText('Tropy drużyny A');
+  await expect(title).toHaveText('Skojarzenia drużyny A');
   await expect(chosen).toHaveCount(0);
   await button(page, 'Odsłoń układ').click();
   const result = page.getByRole('region', { name: 'Układ drużyny A' });
@@ -268,7 +269,7 @@ test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page 
   await expect(page.getByLabel('Pierwsza drużyna')).toHaveValue('Nocne Marki');
   await page.getByLabel('Pierwsza drużyna').fill('');
   await button(page, 'Zapisz i graj dalej').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tropy drużyny A');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Skojarzenia drużyny A');
   await page.reload();
   await button(page, 'Wróć do partii').click();
   await expect(page.getByRole('region', { name: 'Bardzo Długie Nazwy!' })).toBeVisible();
@@ -370,7 +371,7 @@ test('numery można wybrać z klawiatury', async ({ page }) => {
   const title = page.getByRole('heading', { level: 1 });
   const confirm = button(page, 'Zatwierdź i zasłoń');
   const typed = (n: number, slot: number) =>
-    expect(page.getByRole('button', { name: `Weź trop ${slot}, numer ${n}` })).toBeVisible();
+    expect(page.getByRole('button', { name: `Weź skojarzenie ${slot}, numer ${n}` })).toBeVisible();
   await page.keyboard.press('3');
   await typed(3, 1);
   // Zajęty numer i Enter przed końcem niczego nie zmieniają.
@@ -390,7 +391,8 @@ test('numery można wybrać z klawiatury', async ({ page }) => {
 
   // Po kliknięciu myszą Enter naciska kliknięte pole, więc niczego nie zatwierdzi przypadkiem.
   await button(page, 'Zaczynamy typować').click();
-  for (const [i, n] of [1, 2, 3].entries()) await button(page, `Trop ${i + 1}: ${n}`).click();
+  for (const [i, n] of [1, 2, 3].entries())
+    await button(page, `Skojarzenie ${i + 1}: ${n}`).click();
   await page.keyboard.press('Enter');
   await expect(title).toHaveText('Układ drużyny A');
   await expect(confirm).toBeDisabled();
@@ -439,7 +441,7 @@ for (const viewport of [
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Typuje drużyna ${team}`);
       await button(page, 'Zaczynamy typować').click();
       for (const [i, digit] of code.entries())
-        await button(page, `Trop ${i + 1}: ${digit}`).click();
+        await button(page, `Skojarzenie ${i + 1}: ${digit}`).click();
       await fits();
       await button(page, 'Zatwierdź i zasłoń').click();
     }

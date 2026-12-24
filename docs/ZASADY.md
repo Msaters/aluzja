@@ -2,7 +2,7 @@
 
 ## Nazwa i słowa
 
-Gra nazywa się **Aluzja**. Dwie drużyny podpowiadają swoim, a rywale słuchają: trop ma być jasny dla swoich i niejasny dla przeciwników.
+Gra nazywa się **Aluzja**. Dwie drużyny podpowiadają swoim, a rywale słuchają: skojarzenie ma być jasne dla swoich i niejasne dla przeciwników.
 
 Gra mówi zwykłymi słowami, bez przebrania i bez fabuły.
 
@@ -11,12 +11,12 @@ Gra mówi zwykłymi słowami, bez przebrania i bez fabuły.
 | Drużyna                    | Drużyna A i Drużyna B    |
 | Tajne słowo                | Hasło                    |
 | Osoba podająca skojarzenia | Podpowiadający           |
-| Skojarzenie                | Trop                     |
+| Podpowiedź do numeru       | Skojarzenie              |
 | Trzycyfrowy kod            | Układ, na przykład 4-2-1 |
 | Odgadnięcie układu rywali  | Trafienie                |
 | Błąd we własnej drużynie   | Pomyłka                  |
 
-Tak jest domyślnie. Dla chętnych jest osiem motywów, schowanych w „Opcjach” na stronie startowej. Wybór zapisuje się na urządzeniu i działa w nowych partiach. Na żywo każde urządzenie ma swój motyw, a przez internet cały pokój widzi motyw gospodarza, żeby wszyscy mówili tak samo. Zmienia nazwy drużyn i ich znaki, nazwy roli, plusa i minusa oraz opisy sytuacji. Hasło, trop, układ i zasady są wszędzie te same. Własna nazwa drużyny ma pierwszeństwo przed nazwą z motywu.
+Tak jest domyślnie. Dla chętnych jest osiem motywów, schowanych w „Opcjach” na stronie startowej. Wybór zapisuje się na urządzeniu i działa w nowych partiach. Na żywo każde urządzenie ma swój motyw, a przez internet cały pokój widzi motyw gospodarza, żeby wszyscy mówili tak samo. Zmienia nazwy drużyn i ich znaki, nazwy roli, plusa i minusa oraz opisy sytuacji. Hasło, skojarzenie, układ i zasady są wszędzie te same. Własna nazwa drużyny ma pierwszeństwo przed nazwą z motywu.
 
 | Motyw            | Drużyny                       | Podpowiada     | Plus      | Minus      |
 | ---------------- | ----------------------------- | -------------- | --------- | ---------- |
@@ -47,18 +47,18 @@ Wygrywa drużyna, która pierwsza zdobędzie 2 trafienia. Drużyna, która zalic
 ### Runda
 
 1. W każdej drużynie kolejna osoba zostaje podpowiadającym i dostaje losowy układ: trzy różne cyfry od 1 do 4.
-2. Obaj podpowiadający jednocześnie piszą po trzy tropy, po jednym do każdej cyfry układu, w tej samej kolejności.
-3. Gra pokazuje wszystkim tropy Drużyny A. Jej członkowie, bez podpowiadającego, ustalają układ. Od drugiej rundy rywale równolegle typują ten sam układ.
+2. Obaj podpowiadający jednocześnie piszą po trzy skojarzenia, po jednym do każdej cyfry układu, w tej samej kolejności.
+3. Gra pokazuje wszystkim skojarzenia Drużyny A. Jej członkowie, bez podpowiadającego, ustalają układ. Od drugiej rundy rywale równolegle typują ten sam układ.
 4. Gra odsłania prawdziwy układ. Błąd własnej drużyny to pomyłka, a odgadnięcie go przez rywali to trafienie.
 5. Kroki 3 i 4 powtarzają się dla Drużyny B.
-6. Tropy trafiają do archiwum pod właściwe numery. Archiwum obu drużyn widzą wszyscy, przez internet także w dzienniku.
+6. Skojarzenia trafiają do archiwum pod właściwe numery. Archiwum obu drużyn widzą wszyscy, przez internet także w dzienniku.
 
-### Tropy
+### Skojarzenia
 
-- Trop odnosi się do znaczenia hasła, a nie do jego pisowni, liczby liter ani brzmienia.
+- Skojarzenie odnosi się do znaczenia hasła, a nie do jego pisowni, liczby liter ani brzmienia.
 - Liczy się każde znaczenie hasła, więc do „zamka” pasuje i księżniczka, i kurtka.
-- Trop nie może być żadnym z własnych haseł, zawierać słowa z hasła, być jego tłumaczeniem ani podpowiedzią cyfry.
-- Tego samego tropu nie wolno użyć dwa razy w jednej grze.
+- Skojarzeniem nie może być żadne z własnych haseł. Nie może ono też zawierać słowa z hasła, być jego tłumaczeniem ani podpowiedzią cyfry.
+- Tego samego skojarzenia nie wolno użyć dwa razy w jednej grze.
 - Gra sama blokuje powtórki i własne hasła. Resztę oceniają gracze.
 
 ### Koniec gry
@@ -69,8 +69,8 @@ Wygrywa drużyna, która pierwsza zdobędzie 2 trafienia. Drużyna, która zalic
 
 ### Czas i rozłączenia
 
-- Domyślnie jest 90 sekund na tropy i 90 sekund na typowanie. Gospodarz może zmienić limit albo go wyłączyć.
-- Brak tropu po czasie to puste pole. Brak typu własnej drużyny to pomyłka, a brak typu rywali nic nie kosztuje.
+- Domyślnie jest 90 sekund na skojarzenia i 90 sekund na typowanie. Gospodarz może zmienić limit albo go wyłączyć.
+- Brak skojarzenia po czasie to puste pole. Brak typu własnej drużyny to pomyłka, a brak typu rywali nic nie kosztuje.
 - Rozłączony gracz wraca na swoje miejsce. Jeśli podpowiadającego nie ma dłużej niż 30 sekund, zastępuje go następna osoba z nowym układem.
 
 Mechanikę porównano z [instrukcją Decrypto](https://www.scorpionmasque.com/sites/scorpionmasque.com/files/decrypto_en_rules_20sep2019.pdf). Limity czasu i obsługa rozłączeń to propozycje tego projektu.
@@ -80,7 +80,7 @@ Mechanikę porównano z [instrukcją Decrypto](https://www.scorpionmasque.com/si
 Każda osoba gra na swoim urządzeniu, a obowiązują zasady opisane wyżej. Punkty zawsze liczy aplikacja.
 
 1. Gospodarz zakłada pokój i w lobby zmienia tryb gry na „Przez internet”. Potrzebne są co najmniej 2 osoby w każdej drużynie.
-2. Podpowiadający pisze tropy przy swoich hasłach. Gotowe trzy tropy wysyłają się same, gdy kończy się czas.
+2. Podpowiadający pisze skojarzenia przy swoich hasłach. Gotowe trzy skojarzenia wysyłają się same, gdy kończy się czas.
 3. Typ drużyny jest wspólny: zaznaczenia widzą wszyscy typujący, a zatwierdzić może każda z tych osób.
 4. Po odsłonięciu układu dalej przechodzi gospodarz albo zegar po 15 sekundach.
 5. Drużyna naradza się na czacie, którego rywale nie widzą. Podpowiadający czyta, ale nie pisze, dopóki jego układ jest tajny.
@@ -90,12 +90,12 @@ Każda osoba gra na swoim urządzeniu, a obowiązują zasady opisane wyżej. Pun
 
 Przycisk „Dziennik” działa w każdej chwili rundy, w dogrywce i po grze. Zapisuje się sam, jak papierowa karta.
 
-- Są w nim dwie strony: nasze tropy i tropy rywali. Każdy trop ma obok nasz typ i prawdziwy numer.
-- Tropy podpowiadającego trafiają do jego dziennika od razu po wysłaniu, a reszta widzi je, gdy zaczyna się odgadywanie.
+- Są w nim dwie strony: nasze skojarzenia i skojarzenia rywali. Każde skojarzenie ma obok nasz typ i prawdziwy numer.
+- Skojarzenia podpowiadającego trafiają do jego dziennika od razu po wysłaniu, a reszta widzi je, gdy zaczyna się odgadywanie.
 - Aplikacja stawia przy rundzie plus za trafienie i minus za pomyłkę. Błędne cyfry w naszym typie są przekreślone.
-- Pod rundami jest archiwum: wszystkie tropy podane dotąd do każdego numeru.
+- Pod rundami jest archiwum: wszystkie skojarzenia podane dotąd do każdego numeru.
 
-W trybie na żywo i na jednym urządzeniu dziennika nie ma, bo tam gracze zapisują tropy na kartkach.
+W trybie na żywo i na jednym urządzeniu dziennika nie ma, bo tam gracze zapisują skojarzenia na kartkach.
 
 ## Tryb na żywo
 
@@ -103,12 +103,12 @@ Tryb na żywo jest dla osób siedzących razem: aplikacja losuje, a gra toczy si
 
 1. Aplikacja losuje po 4 hasła i pokazuje je tylko właściwej drużynie.
 2. Zaczyna Drużyna A. Aplikacja losuje układ dla jej podpowiadającego i pokazuje go tylko jemu, po przytrzymaniu przycisku.
-3. Podpowiadający mówi tropy na głos, a pozostali notują i rozmawiają.
-4. Układ odgadują obie drużyny. Rywale dołączają od drugiej rundy, gdy znają już wcześniejsze tropy.
+3. Podpowiadający mówi skojarzenia na głos, a pozostali notują i rozmawiają.
+4. Układ odgadują obie drużyny. Rywale dołączają od drugiej rundy, gdy znają już wcześniejsze skojarzenia.
 5. Podpowiadający mówi na głos prawdziwy układ, a punkty liczy się w sposób wybrany w ustawieniach.
 6. Dopiero wtedy losuje Drużyna B i kroki 2–5 się powtarzają. Tura obu drużyn to jedna runda.
 
-Zasady wygranej są te same co w trybie online. Nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony.
+Zasady wygranej są te same co w trybie online. Nie ma pisania skojarzeń ani czatu, a limit czasu jest domyślnie wyłączony.
 
 ### Liczenie punktów na żywo
 
@@ -144,7 +144,7 @@ Pełna partia mieści się w siedmiu ekranach, pokazanych na [szkicach](https://
 
 1. **Start:** imię, założenie pokoju albo wpisanie kodu.
 2. **Lobby:** skład drużyn i tryb gry. Przez internet widać kod pokoju i link do wysłania. Na żywo kod jest pod przyciskiem „Dołącz drugi telefon”, a gospodarz może dopisać osoby bez telefonu. Gdy nikt nie dołączył, partia toczy się na tym jednym urządzeniu, a dopisane osoby podpowiadają po kolei.
-3. **Tropy:** podpowiadający widzi układ i pisze trzy tropy.
+3. **Skojarzenia:** podpowiadający widzi układ i pisze trzy skojarzenia.
 4. **Typowanie:** drużyna wybiera cyfry, mając pod ręką swoje hasła i archiwum.
 5. **Odsłonięcie:** prawdziwy układ, oba typy i wynik.
 6. **Przechwytywanie:** typowanie układu rywali, naszkicowane w widoku na komputer.
@@ -187,5 +187,5 @@ Ustalone 24 grudnia 2026:
 - Aplikacja mobilna działa na Androidzie i iPhonie.
 - Na start gra jest darmowa.
 - Wygląd jest minimalistyczny: spokojne tło, stonowane kolory i jeden mocny przycisk na ekran.
-- Gra ma dwa style: domyślny **Skupienie** (jeden duży trop i cztery kolorowe pola) i **Stół** (karty na suknie i w ręce). Każdy jest jasny i ciemny, domyślnie tak jak system.
+- Gra ma dwa style: domyślny **Skupienie** (jedno duże skojarzenie i cztery kolorowe pola) i **Stół** (karty na suknie i w ręce). Każdy jest jasny i ciemny, domyślnie tak jak system.
 - Styl wybiera się przed grą, w ustawieniach albo w lobby, i można go zmienić w trakcie. Wybór dotyczy tylko własnego ekranu i zostaje na urządzeniu.

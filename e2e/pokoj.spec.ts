@@ -142,14 +142,14 @@ test('przy automatycznym liczeniu każda redakcja typuje po kryjomu na swoim tel
   ]);
   await button(ola.page, 'Ja podpowiadam').click();
   const code = digits(await peek(ola.page));
-  for (const [i, n] of code.entries()) await button(jan.page, `Trop ${i + 1}: ${n}`).click();
+  for (const [i, n] of code.entries()) await button(jan.page, `Skojarzenie ${i + 1}: ${n}`).click();
   await expect(jan.page.getByRole('button', { pressed: true })).toHaveCount(3);
   await expect(ola.page.getByRole('button', { pressed: true })).toHaveCount(0);
   await button(jan.page, 'Zatwierdź typ').click();
   await expect(jan.page.getByText('Typ zatwierdzony.')).toBeVisible();
 
   for (const [i, n] of [...code].reverse().entries())
-    await button(ola.page, `Trop ${i + 1}: ${n}`).click();
+    await button(ola.page, `Skojarzenie ${i + 1}: ${n}`).click();
   await expect(button(ola.page, 'Odsłoń bez czekania na typy')).toBeVisible();
   await button(ola.page, 'Zatwierdź typ').click();
   await button(ola.page, 'Odsłoń układ').click();
@@ -381,7 +381,7 @@ test('przez internet cały pokój ma motyw gospodarza, a na żywo każdy ma swó
 
 test('start, zasady i dołączanie są czytelne na każdej szerokości', async ({ page }) => {
   await page.goto('/');
-  // Przetłumaczone hasła i tropy każdy widziałby inaczej.
+  // Przetłumaczone hasła i skojarzenia każdy widziałby inaczej.
   await expect(page.locator('html')).toHaveAttribute('translate', 'no');
   await checkScreen(page);
   await button(page, 'Grasz pierwszy raz? Zasady w skrócie').click();

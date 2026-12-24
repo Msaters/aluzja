@@ -17,7 +17,7 @@ type Name = (typeof NAMES)[number];
 type Phones = Record<Name, Phone>;
 const TEAM = { Ola: 'drużyny A', Jan: 'drużyny B', Ewa: 'drużyny A', Adam: 'drużyny B' } as const;
 
-const clueInputs = (page: Page) => page.getByRole('textbox', { name: /^Trop do numeru/ });
+const clueInputs = (page: Page) => page.getByRole('textbox', { name: /^Skojarzenie do numeru/ });
 const chatLog = (page: Page) => page.getByRole('log', { name: 'Wiadomości' });
 const ownTopics = async (page: Page, team: string) =>
   page
@@ -62,17 +62,17 @@ async function onlineGame(
   return phones;
 }
 
-/** Kto w danej redakcji pisze teraz tropy. */
+/** Kto w danej redakcji pisze teraz skojarzenia. */
 async function informerOf(phones: Phones, names: readonly Name[]): Promise<[Name, Name]> {
   for (const name of names) {
-    await expect(title(phones[name].page)).toHaveText(/Teraz podpowiadasz|pisze tropy/);
+    await expect(title(phones[name].page)).toHaveText(/Teraz podpowiadasz|pisze skojarzenia/);
     if ((await title(phones[name].page).innerText()) === 'Teraz podpowiadasz')
       return [name, names.find((n) => n !== name) as Name];
   }
   throw new Error('Nikt nie podpowiada');
 }
 
-/** Wpisuje i wysyła tropy, a zwraca układ odczytany z pól informatora. */
+/** Wpisuje i wysyła skojarzenia, a zwraca układ odczytany z pól informatora. */
 async function sendClues(page: Page, prefix: string): Promise<number[]> {
   const code: number[] = [];
   for (const [i, input] of (await clueInputs(page).all()).entries()) {
@@ -85,7 +85,7 @@ async function sendClues(page: Page, prefix: string): Promise<number[]> {
 }
 
 async function guess(page: Page, code: readonly number[]): Promise<void> {
-  for (const [i, n] of code.entries()) await button(page, `Trop ${i + 1}: ${n}`).click();
+  for (const [i, n] of code.entries()) await button(page, `Skojarzenie ${i + 1}: ${n}`).click();
   await expect(page.getByRole('button', { pressed: true })).toHaveCount(3);
   await checkScreen(page);
   await button(page, 'Zatwierdź typ').click();
@@ -96,8 +96,8 @@ async function say(page: Page, message: string): Promise<void> {
   await page.keyboard.press('Enter');
 }
 
-/** Otwiera dziennik i zwraca wiersze z tropami: trop, nasz typ i prawdziwy numer. */
-async function notebook(page: Page, side: 'Nasze tropy' | 'Tropy rywali') {
+/** Otwiera dziennik i zwraca wiersze ze skojarzeniami: skojarzenie, nasz typ i prawdziwy numer. */
+async function notebook(page: Page, side: 'Nasze skojarzenia' | 'Skojarzenia rywali') {
   await button(page, 'Dziennik').click();
   const book = page.getByRole('dialog', { name: 'Dziennik' });
   // Na telefonie widać jedną stronę naraz, a na szerokim ekranie obie.
@@ -117,7 +117,7 @@ const all = (phones: Phones) => NAMES.map((n) => phones[n]);
 
 test.afterEach(closePhones);
 
-test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ browser }) => {
+test('cała partia przez internet: skojarzenia, czat, wpadka i przeciek', async ({ browser }) => {
   test.setTimeout(60_000);
   const phones = await onlineGame(browser, ['Trafienia do wygranej: 1']);
   const page = (name: Name) => phones[name].page;
@@ -125,7 +125,7 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   // Runda 1: obaj informatorzy piszą naraz, a reszta czeka i może rozmawiać.
   const [m1, m2] = await informerOf(phones, ['Ola', 'Ewa']);
   const [e1, e2] = await informerOf(phones, ['Jan', 'Adam']);
-  await expect(title(page(m2))).toHaveText(`${m1} pisze tropy`);
+  await expect(title(page(m2))).toHaveText(`${m1} pisze skojarzenia`);
   await expect(clueInputs(page(m2))).toHaveCount(0);
   const topics = await ownTopics(page(m2), TEAM[m2]);
   expect(topics).toHaveLength(4);
@@ -136,34 +136,34 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   await expect(page(m1).getByLabel('Napisz do drużyny')).toHaveCount(0);
   await expect(chatLog(page(e2))).toHaveCount(0);
 
-  // Własny temat nie przejdzie jako trop.
+  // Własny temat nie przejdzie jako skojarzenie.
   await clueInputs(page(m1))
     .first()
     .fill(topics[0] ?? '');
-  await button(page(m1), 'Wyślij tropy').click();
+  await button(page(m1), 'Wyślij skojarzenia').click();
   await expect(page(m1).getByRole('alert')).toHaveText(
-    'Tropem nie może być żadne z Waszych haseł.',
+    'Skojarzeniem nie może być żadne z Waszych haseł.',
   );
   await clueInputs(page(m1)).first().fill('cokolwiek');
-  await button(page(m1), 'Wyślij tropy').click();
-  await expect(page(m1).getByRole('alert')).toHaveText('Wpisz wszystkie trzy tropy.');
+  await button(page(m1), 'Wyślij skojarzenia').click();
+  await expect(page(m1).getByRole('alert')).toHaveText('Wpisz wszystkie trzy skojarzenia.');
   for (const name of NAMES) await checkScreen(page(name));
 
   const morning1 = await sendClues(page(m1), 'poranek');
-  await expect(title(page(m1))).toHaveText('Tropy wysłane');
+  await expect(title(page(m1))).toHaveText('Skojarzenia wysłane');
   await expect(page(m2).getByText('poranek 1')).toHaveCount(0);
-  // Tropy informatora są w dzienniku od razu, a jego redakcja czeka na nie do końca pisania.
-  await expect(cells(await notebook(page(m1), 'Nasze tropy'), 'poranek 1')).toHaveText([
+  // Skojarzenia informatora są w dzienniku od razu, a jego redakcja czeka na nie do końca pisania.
+  await expect(cells(await notebook(page(m1), 'Nasze skojarzenia'), 'poranek 1')).toHaveText([
     'poranek 1',
     '–',
     String(morning1[0]),
   ]);
   await closeNotebook(page(m1));
-  await expect((await notebook(page(m2), 'Nasze tropy')).getByRole('row')).toHaveCount(0);
+  await expect((await notebook(page(m2), 'Nasze skojarzenia')).getByRole('row')).toHaveCount(0);
   await closeNotebook(page(m2));
   const evening1 = await sendClues(page(e1), 'wieczór');
 
-  // W pierwszej rundzie rywale tylko czytają tropy, a informator nie zdradza układu.
+  // W pierwszej rundzie rywale tylko czytają skojarzenia, a informator nie zdradza układu.
   await expect(title(page(m2))).toHaveText('Odgadnijcie swój układ');
   await expect(title(page(m1))).toHaveText('Drużyna odgaduje Twój układ');
   await expect(page(e2).getByText('poranek 1')).toBeVisible();
@@ -183,13 +183,13 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   await expect(title(page('Ola'))).toHaveText(`Układ drużyny B: ${evening1.join('-')}`);
   await button(page('Ola'), 'Dalej').click();
 
-  // Runda 2: podpowiada ktoś inny, a tropy z pierwszej rundy są już w archiwum.
+  // Runda 2: podpowiada ktoś inny, a skojarzenia z pierwszej rundy są już w archiwum.
   for (const { page: p } of all(phones)) await expect(p.getByText('Runda 2')).toBeVisible();
   expect(await informerOf(phones, ['Ola', 'Ewa'])).toEqual([m2, m1]);
   expect(await informerOf(phones, ['Jan', 'Adam'])).toEqual([e2, e1]);
-  // Kto pisze tropy, może w każdej chwili zajrzeć do dziennika i nie traci tego, co wpisał.
+  // Kto pisze skojarzenia, może w każdej chwili zajrzeć do dziennika i nie traci tego, co wpisał.
   await clueInputs(page(e2)).first().fill('zaczęty');
-  const rivals = await notebook(page(e2), 'Tropy rywali');
+  const rivals = await notebook(page(e2), 'Skojarzenia rywali');
   await expect(cells(rivals, 'poranek 1')).toHaveText(['poranek 1', '–', String(morning1[0])]);
   await expect(
     rivals
@@ -201,7 +201,7 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   await page(e2).keyboard.press('Escape');
   await expect(page(e2).getByRole('dialog')).toHaveCount(0);
   await expect(clueInputs(page(e2)).first()).toHaveValue('zaczęty');
-  const ours = await notebook(page(e1), 'Nasze tropy');
+  const ours = await notebook(page(e1), 'Nasze skojarzenia');
   await expect(cells(ours, 'wieczór 2')).toHaveText([
     'wieczór 2',
     String(evening1[1]),
@@ -211,7 +211,7 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   await clueInputs(page(m2)).first().fill('poranek 1');
   await clueInputs(page(m2)).nth(1).fill('drugi');
   await clueInputs(page(m2)).nth(2).fill('trzeci');
-  await button(page(m2), 'Wyślij tropy').click();
+  await button(page(m2), 'Wyślij skojarzenia').click();
   await expect(page(m2).getByRole('alert')).toContainText('tylko raz');
   const morning2 = await sendClues(page(m2), 'świt');
   const evening2 = await sendClues(page(e2), 'noc');
@@ -221,7 +221,7 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   await guess(page(m1), wrong(morning2));
   await expect(page(m1).getByText('Typ zatwierdzony.')).toBeVisible();
   // Przed odsłonięciem dziennik zna tylko nasz typ.
-  const before = await notebook(page(m1), 'Nasze tropy');
+  const before = await notebook(page(m1), 'Nasze skojarzenia');
   await expect(cells(before, 'świt 1')).toHaveText(['świt 1', String(morning2[2]), '?']);
   await guess(page(e1), wrong(morning2));
   await expect(page(e2).getByText(/^Pomyłka drużyny A, typ/)).toBeVisible();
@@ -239,21 +239,30 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
 
   // Typ widzi cała redakcja, a rywale nie. Zatwierdzić może też informator rywali.
   // Pod numerami rywali widać, co podali wcześniej, a stuknięty numer znów jest wolny.
-  const taken = button(page(m1), `Trop 1: ${evening2[0]}`);
+  const taken = button(page(m1), `Skojarzenie 1: ${evening2[0]}`);
   const earlier = evening1.indexOf(evening2[0] ?? 0);
   await expect(taken).toHaveAccessibleDescription(
     earlier < 0 ? 'Hasło nieznane' : `wieczór ${earlier + 1}`,
   );
   await taken.click();
-  await expect(button(page(m2), `Trop 1: ${evening2[0]}`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page(m2), `Skojarzenie 1: ${evening2[0]}`)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await taken.click();
   await expect(taken).toHaveAttribute('aria-pressed', 'false');
-  // Druga osoba czeka na każdy ruch, bo w chwili zdjęcia tropu położyłaby inny.
-  await expect(button(page(m2), `Trop 1: ${evening2[0]}`)).toHaveAttribute('aria-pressed', 'false');
+  // Druga osoba czeka na każdy ruch, bo w chwili zdjęcia skojarzenia położyłaby inne.
+  await expect(button(page(m2), `Skojarzenie 1: ${evening2[0]}`)).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
   await taken.click();
-  await expect(button(page(m2), `Trop 1: ${evening2[0]}`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page(m2), `Skojarzenie 1: ${evening2[0]}`)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(page(e1).getByRole('button', { pressed: true })).toHaveCount(0);
-  for (const i of [1, 2]) await button(page(m2), `Trop ${i + 1}: ${evening2[i]}`).click();
+  for (const i of [1, 2]) await button(page(m2), `Skojarzenie ${i + 1}: ${evening2[i]}`).click();
   await button(page(m2), 'Zatwierdź typ').click();
   await guess(page(e1), evening2);
   await expect(page(e1).getByText('Trafienie dla drużyny A, trafiony typ')).toBeVisible();
@@ -266,13 +275,13 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
     expect(errors).toEqual([]);
   }
   // Po partii w dzienniku rywali są też ich tematy.
-  const after = await notebook(page('Jan'), 'Tropy rywali');
+  const after = await notebook(page('Jan'), 'Skojarzenia rywali');
   for (const topic of topics) await expect(after.getByText(topic, { exact: true })).toBeVisible();
   await expect(after.getByRole('row', { name: 'Runda 2' })).toContainText('− pomyłka rywali');
   await closeNotebook(page('Jan'));
   // Plus dostaje ten, kto przechwycił układ.
   await expect(
-    (await notebook(page('Ola'), 'Tropy rywali')).getByRole('row', { name: 'Runda 2' }),
+    (await notebook(page('Ola'), 'Skojarzenia rywali')).getByRole('row', { name: 'Runda 2' }),
   ).toContainText('+ nasze trafienie');
   await closeNotebook(page('Ola'));
 
@@ -304,7 +313,7 @@ test('motyw gospodarza zmienia słowa i znaki u wszystkich graczy', async ({ bro
     await expect(p.getByText('Same trzaski. Swoi nie zrozumieli nadawcy.')).toBeVisible();
     await checkScreen(p);
   }
-  const book = await notebook(page(m2), 'Nasze tropy');
+  const book = await notebook(page(m2), 'Nasze skojarzenia');
   await expect(book.getByRole('row', { name: 'Runda 1' })).toContainText('− nasze zakłócenie');
   await closeNotebook(page(m2));
   await button(page('Ola'), 'Dalej').click();
@@ -348,7 +357,7 @@ test('dogrywka rozstrzyga remis po odgadnięciu tematów rywali', async ({ brows
   await expect(page('Jan').getByRole('region', { name: 'Archiwum drużyny A' })).toContainText(
     'poranek 1',
   );
-  await expect(cells(await notebook(page('Jan'), 'Tropy rywali'), 'poranek 1')).toHaveText([
+  await expect(cells(await notebook(page('Jan'), 'Skojarzenia rywali'), 'poranek 1')).toHaveText([
     'poranek 1',
     String(morning[0]),
     String(morning[0]),
@@ -367,7 +376,9 @@ test('dogrywka rozstrzyga remis po odgadnięciu tematów rywali', async ({ brows
   for (const { page: p } of all(phones)) await expect(title(p)).toHaveText('Wygrywa drużyna B');
 });
 
-test('zegar odlicza, a gotowe tropy wysyłają się same w ostatniej chwili', async ({ browser }) => {
+test('zegar odlicza, a gotowe skojarzenia wysyłają się same w ostatniej chwili', async ({
+  browser,
+}) => {
   const phones = await onlineGame(browser, [], '1:00');
   const [informer, partner] = await informerOf(phones, ['Ola', 'Ewa']);
   const { page } = phones[informer];
@@ -375,13 +386,14 @@ test('zegar odlicza, a gotowe tropy wysyłają się same w ostatniej chwili', as
   await expect(clock).toHaveText(/^(1:00|0:5\d)$/);
   await expect(phones[partner].page.getByRole('timer')).toBeVisible();
 
-  for (const [i, input] of (await clueInputs(page).all()).entries()) await input.fill(`trop ${i}`);
+  for (const [i, input] of (await clueInputs(page).all()).entries())
+    await input.fill(`skojarzenie ${i}`);
   // Przesuwamy tylko zegar tego telefonu, bo serwer liczy czas po swojemu.
   await page.evaluate(() => {
     const now = Date.now;
     Date.now = () => now() + 59_500;
   });
-  await expect(title(page)).toHaveText('Tropy wysłane');
+  await expect(title(page)).toHaveText('Skojarzenia wysłane');
 
   // Po odsłonięciu zegar od pierwszej klatki liczy nowe 15 sekund.
   const other = phones[partner].page;

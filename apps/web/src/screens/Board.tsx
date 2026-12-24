@@ -84,7 +84,7 @@ export function Board({ draft: saved, clues, slots, onPick, confirmLabel, onConf
   useKeys(board, { ...placement, confirm: () => ready && onConfirm() });
   const id = useId();
   const clueText = (slot: number) =>
-    clues ? (clues[slot] ?? text.online.noClue) : text.clue(slot + 1);
+    clues ? (clues[slot] ?? text.online.noClue) : (text.spoken[slot] ?? '');
   const big = active === null ? draft.join('-') : clueText(active);
   return (
     <div className={s.board} ref={board}>

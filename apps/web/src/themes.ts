@@ -12,7 +12,7 @@ import type { IconName } from './ui/Icon';
 
 /**
  * Motyw to słownik gry: jak nazywają się drużyny, podpowiadająca osoba, plus i minus oraz co
- * opowiadamy o wyniku. Trop, układ, hasło i numer brzmią wszędzie tak samo, żeby zasad uczyć się raz.
+ * opowiadamy o wyniku. Skojarzenie, układ, hasło i numer brzmią wszędzie tak samo, żeby zasad uczyć się raz.
  */
 interface Vocabulary {
   readonly name: string;
@@ -507,25 +507,25 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
 
     codeTitle: (t: TeamName) => `Podchodzi ${informer.one} ${t.of}`,
     tableAlone: (t: TeamName) =>
-      `${capital(informer.one)} ${t.of} mówi na głos trzy tropy, a jego ${group.one} odgaduje układ. Rywale typują od drugiej rundy, gdy znają już wcześniejsze tropy.`,
+      `${capital(informer.one)} ${t.of} mówi na głos trzy skojarzenia, a jego ${group.one} odgaduje układ. Rywale typują od drugiej rundy, gdy znają już wcześniejsze skojarzenia.`,
     tableBoth: (t: TeamName) =>
-      `${capital(informer.one)} ${t.of} mówi na głos trzy tropy. Układ odgadują obie ${group.many}: najpierw rywale, potem swoi.`,
+      `${capital(informer.one)} ${t.of} mówi na głos trzy skojarzenia. Układ odgadują obie ${group.many}: najpierw rywale, potem swoi.`,
     turnEnd: {
       marks: `${whenDone}, ${informer.one} mówi prawdziwy układ. Zaznaczcie, co się stało.`,
       none: `${whenDone}, ${informer.one} mówi prawdziwy układ. Punkty liczycie sami.`,
     },
-    guessOwn: `Dopasujcie numer swojego hasła do każdego tropu. ${capital(informer.one)} nie podpowiada.`,
+    guessOwn: `Dopasujcie numer swojego hasła do każdego skojarzenia. ${capital(informer.one)} nie podpowiada.`,
     slip: (t: TeamName) => `${capital(minus.one)} ${t.of}`,
     slipNote: `Własna ${group.one} nie odgadła`,
     leak: (t: TeamName) => `${capital(plus.one)} dla ${t.of}`,
 
     modeNotes: {
-      live: `Siedzicie razem. Tropy mówicie na głos i zapisujecie na kartkach. Wystarczy jedno urządzenie albo po telefonie na ${group.to}.`,
-      online: `Tropy piszecie w aplikacji, a dziennik zapisuje je razem z typami, układami i punktami. ${capital(group.one)} naradza się na czacie, ale możecie też siedzieć razem.`,
+      live: `Siedzicie razem. Skojarzenia mówicie na głos i zapisujecie na kartkach. Wystarczy jedno urządzenie albo po telefonie na ${group.to}.`,
+      online: `Skojarzenia piszecie w aplikacji, a dziennik zapisuje je razem z typami, układami i punktami. ${capital(group.one)} naradza się na czacie, ale możecie też siedzieć razem.`,
     } satisfies Record<Mode, string>,
     timerNote: {
       live: 'Zegar tylko przypomina, a turę i tak kończycie sami.',
-      online: `Tyle ma ${informer.one} na tropy, a potem ${group.many} na typ. Po czasie gra idzie dalej.`,
+      online: `Tyle ma ${informer.one} na skojarzenia, a potem ${group.many} na typ. Po czasie gra idzie dalej.`,
     } satisfies Record<Mode, string>,
     notReady: (min: number) =>
       min === 1
@@ -555,7 +555,7 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
       theirLeak: `+ ${plus.one} rywali`,
       ourSlip: `− ${minus.our}`,
       theirSlip: `− ${minus.one} rywali`,
-      emptyOurs: `Tropy pojawią się tu, gdy ${informer.many} obu ${group.ofMany} je wyślą.`,
+      emptyOurs: `Skojarzenia pojawią się tu, gdy ${informer.many} obu ${group.ofMany} je wyślą.`,
     },
 
     whileWriting: `Czat już działa. ${capital(informer.one)} go czyta, ale nie może nic napisać.`,
@@ -564,8 +564,8 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
     intercept: (t: TeamName) => `${crack.order} układ ${t.of}`,
     onlyRead: (from: number) =>
       from === 2
-        ? `Zapamiętajcie te tropy. Od drugiej rundy spróbujecie ${crack.to} układ rywali.`
-        : 'Zapamiętajcie te tropy.',
+        ? `Zapamiętajcie te skojarzenia. Od drugiej rundy spróbujecie ${crack.to} układ rywali.`
+        : 'Zapamiętajcie te skojarzenia.',
     ownOutcome: (t: TeamName, hit: boolean, guess: string | null) =>
       hit
         ? `${t.subject} odgadła swój układ`
@@ -599,15 +599,15 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
     rules: [
       {
         title: 'Na żywo',
-        body: `Zaczyna jedna ${group.one}. Jej ${informer.one} mówi tropy na głos i wszyscy je zapisują. Gdy układ jest już znany, to samo robi druga.`,
+        body: `Zaczyna jedna ${group.one}. Jej ${informer.one} mówi skojarzenia na głos i wszyscy je zapisują. Gdy układ jest już znany, to samo robi druga.`,
       },
       {
         title: 'Przez internet',
-        body: `${capital(informer.many)} obu ${group.ofMany} piszą tropy jednocześnie, a potem wszyscy odgadują najpierw układ jednej ${group.of}, a po nim drugiej. ${capital(group.one)} naradza się na czacie, którego rywale nie widzą. Dziennik zapisuje wszystkie tropy, typy i układy, a przy rundzie stawia plus za ${plus.to} i minus za ${minus.to}.`,
+        body: `${capital(informer.many)} obu ${group.ofMany} piszą skojarzenia jednocześnie, a potem wszyscy odgadują najpierw układ jednej ${group.of}, a po nim drugiej. ${capital(group.one)} naradza się na czacie, którego rywale nie widzą. Dziennik zapisuje wszystkie skojarzenia, typy i układy, a przy rundzie stawia plus za ${plus.to} i minus za ${minus.to}.`,
       },
       {
-        title: 'Tropy',
-        body: 'Trop dotyczy znaczenia hasła, nie jego liter ani brzmienia. Liczy się każde znaczenie, więc do „zamka” pasuje i księżniczka, i kurtka. Trop nie może zawierać słowa z hasła. Nie używajcie dwa razy tego samego. Hasła nie zmieniają się do końca gry, więc każdy trop zostaje rywalom w pamięci.',
+        title: 'Skojarzenia',
+        body: 'Skojarzenie dotyczy znaczenia hasła, nie jego liter ani brzmienia. Liczy się każde znaczenie, więc do „zamka” pasuje i księżniczka, i kurtka. Skojarzenie nie może zawierać słowa z hasła. Nie używajcie dwa razy tego samego. Hasła nie zmieniają się do końca gry, więc każde skojarzenie zostaje rywalom w pamięci.',
       },
       {
         title: 'Koniec',

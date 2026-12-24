@@ -54,7 +54,7 @@ export const text = {
     note: 'Każdy wybiera dla swojego ekranu i może go zmienić w każdej chwili.',
     styles: { skupienie: 'Skupienie', stol: 'Stół' } satisfies Record<Style, string>,
     styleNotes: {
-      skupienie: 'Jeden duży trop i cztery kolory',
+      skupienie: 'Jedno duże skojarzenie i cztery kolory',
       stol: 'Karty na stole i w ręce',
     } satisfies Record<Style, string>,
     mode: (name: string) => `Kolory: ${name}`,
@@ -66,12 +66,12 @@ export const text = {
   },
 
   board: {
-    clues: 'Tropy',
+    clues: 'Skojarzenia',
     numbers: 'Numery',
     keys: 'Klawisze: 1–4 wybiera numer, Backspace cofa, Enter zatwierdza.',
     unknown: 'Hasło nieznane',
     clue: (slot: number, clue: string | null, n: number | null) =>
-      `Weź trop ${slot}${clue ? `, ${clue}` : ''}, ${n === null ? 'bez numeru' : `numer ${n}`}`,
+      `Weź skojarzenie ${slot}${clue ? `, ${clue}` : ''}, ${n === null ? 'bez numeru' : `numer ${n}`}`,
   },
 
   ofLimit: (value: number, limit: number) => `${value} z ${limit}`,
@@ -112,7 +112,7 @@ export const text = {
   scoring: 'Liczenie punktów',
   scoringNames: { marks: 'Ręcznie', guesses: 'Automatycznie', none: 'Bez punktów' },
   rivalsFrom: 'Rywale zgadują od rundy',
-  rivalsFromNote: 'W pierwszej nie znają jeszcze tropów, więc mogą tylko strzelać.',
+  rivalsFromNote: 'W pierwszej nie znają jeszcze skojarzeń, więc mogą tylko strzelać.',
   informerSeesNote: 'Przy samych numerach musi pamiętać, jakie hasło kryje się pod każdym z nich.',
   numbersOnly: 'Same numery',
   numbersAndTopics: 'Numery i hasła',
@@ -130,13 +130,14 @@ export const text = {
   turnFor: (t: TeamName) => `Kolej ${t.of}.`,
   speaks: (name: string) => `Podpowiada ${name}.`,
   topicsLead: 'Razem albo po jednej osobie. Zapamiętajcie lub zapiszcie swoje cztery hasła.',
-  codeLead: 'Tylko jedna osoba, w każdej rundzie inna. Podaj po jednym tropie w tej kolejności.',
+  codeLead:
+    'Tylko jedna osoba, w każdej rundzie inna. Podaj po jednym skojarzeniu w tej kolejności.',
   codeLeadNumbers:
-    'Tylko jedna osoba, w każdej rundzie inna. To numery Waszych haseł. Podaj po jednym tropie w tej kolejności.',
+    'Tylko jedna osoba, w każdej rundzie inna. To numery Waszych haseł. Podaj po jednym skojarzeniu w tej kolejności.',
 
   round: (n: number) => `Runda ${n}`,
   minutes: (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`,
-  tableTitle: (t: TeamName) => `Tropy ${t.of}`,
+  tableTitle: (t: TeamName) => `Skojarzenia ${t.of}`,
   tableReady: 'Typy są zatwierdzone. Możecie razem odsłonić układ.',
   peekTopics: 'Hasła',
   peekCode: 'Układ',
@@ -148,9 +149,11 @@ export const text = {
   guessCover: (t: TeamName) =>
     `Weźcie urządzenie tak, żeby rywale nie widzieli ekranu. Odgadujecie układ ${t.of}.`,
   startGuess: 'Zaczynamy typować',
-  guessRival: 'Dopasujcie numer hasła rywali do każdego tropu.',
+  guessRival: 'Dopasujcie numer hasła rywali do każdego skojarzenia.',
   confirmGuess: 'Zatwierdź i zasłoń',
-  clue: (n: number) => `Trop ${n}`,
+  clue: (n: number) => `Skojarzenie ${n}`,
+  /** Skojarzenia podane na głos. Całe „Skojarzenie 1” łamałoby się na małych kartach. */
+  spoken: ['Pierwsze', 'Drugie', 'Trzecie'],
 
   resultTitle: 'Układ odsłonięty',
   resultLead: 'Punkty policzone z typów.',
@@ -248,10 +251,11 @@ export const text = {
     claim: 'Ja podpowiadam',
     informs: 'podpowiada',
     informerIs: (name: string) =>
-      `Podpowiada ${name}. Zapiszcie trzy tropy i ustalcie, których haseł dotyczą.`,
+      `Podpowiada ${name}. Zapiszcie trzy skojarzenia i ustalcie, których haseł dotyczą.`,
     takeOver: 'Podpowiadaj za tę osobę, z nowym układem',
-    rivalsTurn: 'Zapiszcie tropy rywali i spróbujcie odgadnąć ich układ.',
-    rivalsTurnListen: 'Zapiszcie tropy rywali. Od drugiej rundy spróbujecie odgadnąć ich układ.',
+    rivalsTurn: 'Zapiszcie skojarzenia rywali i spróbujcie odgadnąć ich układ.',
+    rivalsTurnListen:
+      'Zapiszcie skojarzenia rywali. Od drugiej rundy spróbujecie odgadnąć ich układ.',
     confirm: 'Zatwierdź typ',
     revealAnyway: 'Odsłoń bez czekania na typy',
 
@@ -275,47 +279,50 @@ export const text = {
 
   notebook: {
     title: 'Dziennik',
-    ours: 'Nasze tropy',
-    theirs: 'Tropy rywali',
-    clue: 'Trop',
+    ours: 'Nasze skojarzenia',
+    theirs: 'Skojarzenia rywali',
+    /** Na przełączniku, żeby obie strony mieściły się w jednym rzędzie na telefonie. */
+    oursShort: 'Nasze',
+    theirsShort: 'Rywali',
+    clue: 'Skojarzenie',
     picked: 'Nasz typ',
     real: 'Prawdziwy',
     none: '–',
     unknown: '?',
-    emptyTheirs: 'Tropy rywali pojawią się tu, gdy zaczniecie odgadywać ich układ.',
+    emptyTheirs: 'Skojarzenia rywali pojawią się tu, gdy zaczniecie odgadywać ich układ.',
   },
 
   online: {
     timeLeft: 'Pozostały czas',
 
     youWrite: 'Teraz podpowiadasz',
-    youWriteLead: 'Napisz po jednym tropie do każdego numeru. Zobaczą je też rywale.',
-    clueFor: (n: number) => `Trop do numeru ${n}`,
-    sendClues: 'Wyślij tropy',
+    youWriteLead: 'Napisz po jednym skojarzeniu do każdego numeru. Zobaczą je też rywale.',
+    clueFor: (n: number) => `Skojarzenie do numeru ${n}`,
+    sendClues: 'Wyślij skojarzenia',
     clueProblems: {
-      clue_missing: 'Wpisz wszystkie trzy tropy.',
-      clue_too_long: 'Trop może mieć najwyżej 40 znaków.',
-      clue_is_topic: 'Tropem nie może być żadne z Waszych haseł.',
-      clue_is_number: 'Tropem nie może być sama liczba.',
-      clue_repeated: 'Każdego tropu można użyć tylko raz w całej partii.',
+      clue_missing: 'Wpisz wszystkie trzy skojarzenia.',
+      clue_too_long: 'Skojarzenie może mieć najwyżej 40 znaków.',
+      clue_is_topic: 'Skojarzeniem nie może być żadne z Waszych haseł.',
+      clue_is_number: 'Skojarzeniem nie może być sama liczba.',
+      clue_repeated: 'Każdego skojarzenia można użyć tylko raz w całej partii.',
     } as Partial<Record<ErrorCode, string>>,
-    writes: (name: string) => `${name} pisze tropy`,
-    cluesSent: 'Tropy wysłane',
+    writes: (name: string) => `${name} pisze skojarzenia`,
+    cluesSent: 'Skojarzenia wysłane',
 
     teamGuessesLead: 'Czytasz czat, ale napiszesz dopiero po odsłonięciu układu.',
     guessOwn: 'Odgadnijcie swój układ',
-    guessOwnLead: 'Stuknij numer, do którego pasuje trop.',
-    interceptLead: 'Stuknij numer, pod którym są podobne tropy.',
-    noClue: 'brak tropu',
+    guessOwnLead: 'Stuknij numer, do którego pasuje skojarzenie.',
+    interceptLead: 'Stuknij numer, pod którym są podobne skojarzenia.',
+    noClue: 'brak skojarzenia',
 
     revealed: (t: TeamName, code: string) => `Układ ${t.of}: ${code}`,
     next: 'Dalej',
     nextBy: (host: string) => `Dalej przejdzie ${host} albo zegar.`,
 
     archive: (t: TeamName) => `Archiwum ${t.of}`,
-    ownArchive: 'Wasze hasła i tropy',
-    rivalArchive: 'Tropy rywali',
-    noClues: 'bez tropów',
+    ownArchive: 'Wasze hasła i skojarzenia',
+    rivalArchive: 'Skojarzenia rywali',
+    noClues: 'bez skojarzeń',
 
     messages: 'Wiadomości',
     toChat: (last: string) => `Przejdź do czatu. ${last}`,
