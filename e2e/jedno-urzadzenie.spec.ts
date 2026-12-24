@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { button, checkScreen, chooseTheme } from './telefony';
+import { askThen, button, checkScreen, chooseTheme } from './telefony';
 
 /** Przytrzymuje przycisk, czyta sekret i puszcza. */
 async function peekSecret(page: Page): Promise<string[]> {
@@ -83,6 +83,8 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   await button(page, 'Teraz tura drużyny B').click();
   await playTurn(page, 'drużyny B');
   // Układ zakończonej tury trafia do tabeli.
+  await expect(page.getByRole('cell')).toHaveCount(0);
+  await page.getByText('Poprzednie układy').click();
   await expect(page.getByRole('cell', { name: digits(code).join('-') })).toBeVisible();
   await button(page, 'Następna runda').click();
 
@@ -228,6 +230,10 @@ test('bez punktów aplikacja prowadzi grę, a kończą ją gracze', async ({ pag
   await playTurn(page, 'drużyny B');
   await checkScreen(page);
   await button(page, 'Zakończ grę').click();
+  await checkScreen(page);
+  await button(page.getByRole('dialog'), 'Gramy dalej').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Skojarzenia drużyny B');
+  await askThen(page, 'Zakończ grę', 'Zakończ');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Koniec gry');
   await expect(page.getByRole('listitem')).toHaveCount(8);
 });
@@ -365,7 +371,7 @@ test('można wybrać paczki haseł, a po partii ocenić hasła', async ({ page }
   await handOver(page, 'Podchodzi podpowiadający drużyny A');
   await button(page, 'Teraz tura drużyny B').click();
   await playTurn(page, 'drużyny B');
-  await button(page, 'Zakończ grę').click();
+  await askThen(page, 'Zakończ grę', 'Zakończ');
 
   await button(page, 'Oceńcie hasła').click();
   const sheet = page.getByRole('dialog', { name: 'Oceńcie hasła' });

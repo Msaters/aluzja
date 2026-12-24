@@ -10,6 +10,11 @@ import {
 
 export const button = (page: Page | Locator, name: string | RegExp) =>
   page.getByRole('button', { name, exact: true });
+/** Ikona w rogu ekranu gry, która najpierw pyta. */
+export async function askThen(page: Page, icon: string, yes: string): Promise<void> {
+  await button(page, icon).click();
+  await button(page.getByRole('dialog'), yes).click();
+}
 export const title = (page: Page) => page.getByRole('heading', { level: 1 });
 export const lost = (page: Page) => page.getByText('Brak połączenia. Próbujemy ponownie.');
 

@@ -4,11 +4,11 @@ import type { ReactNode } from 'react';
 import { Board, type Slot } from '../screens/Board';
 import { Outcomes } from '../screens/Outcomes';
 import { text } from '../text';
+import { GameTools } from '../ui/GameBar';
 import { Icon, type IconName } from '../ui/Icon';
-import { LookLink } from '../ui/LookSetting';
 import { useLook } from '../ui/look';
 import { useTeamNames, useWording } from '../ui/theme';
-import { Button, ConfirmLink, ScoreLine, TeamLabel, ui } from '../ui/ui';
+import { Button, ScoreLine, TeamLabel, ui } from '../ui/ui';
 import { Archive, earlierClues } from './Archive';
 import { Chat, ChatPeek } from './Chat';
 import { Clock, type Timing } from './Clock';
@@ -255,7 +255,10 @@ export function OnlineRound({ view, chat, timing, send, onLeave }: OnlineRoundPr
         <Clock timing={timing} />
         <Notebook view={view} timing={timing} start={target} />
       </div>
-      <ChatPeek view={view} chat={chat} />
+      <div className={s.tools}>
+        <ChatPeek view={view} chat={chat} />
+        <GameTools room onLeave={onLeave} />
+      </div>
       {style === 'stol' && <Seats view={view} side="rival" />}
       {content}
       {!canPlace(view, turn) && (
@@ -266,10 +269,6 @@ export function OnlineRound({ view, chat, timing, send, onLeave }: OnlineRoundPr
       {style === 'stol' && <Seats view={view} side="own" />}
       <div className={s.talk}>
         <Chat view={view} chat={chat} send={send} />
-        <div className={s.leave}>
-          <LookLink />
-          <ConfirmLink label={text.room.leave} ask={text.room.leaveGameAsk} onYes={onLeave} />
-        </div>
       </div>
     </main>
   );

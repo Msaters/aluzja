@@ -4,6 +4,7 @@ import type { Setup } from '../game/session';
 import { Finished, Tiebreak } from '../screens/End';
 import { Result } from '../screens/Result';
 import { text } from '../text';
+import { GameBar, RoundLabel } from '../ui/GameBar';
 import { GameTheme, useTeamNames } from '../ui/theme';
 import { loadTheme } from '../ui/themeChoice';
 import { Button, ConfirmLink, Heading, LinkButton, Screen, ui } from '../ui/ui';
@@ -30,6 +31,11 @@ interface PhaseProps {
 function Phase({ code, view, chat, timing, send, onPlayHere, onLeave }: PhaseProps) {
   const names = useTeamNames();
   const online = view.mode === 'online';
+  const bar = (
+    <GameBar room onLeave={onLeave}>
+      <RoundLabel round={view.round} />
+    </GameBar>
+  );
   switch (view.phase) {
     case 'lobby':
       return (
@@ -37,7 +43,7 @@ function Phase({ code, view, chat, timing, send, onPlayHere, onLeave }: PhasePro
       );
     case 'live':
       return view.turns?.[view.active].revealed ? (
-        <Result view={view} send={send} />
+        <Result bar={bar} view={view} send={send} />
       ) : (
         <LiveTurn view={view} timing={timing} send={send} onLeave={onLeave} />
       );
@@ -60,6 +66,7 @@ function Phase({ code, view, chat, timing, send, onPlayHere, onLeave }: PhasePro
       );
       return view.topicGuess ? (
         <Screen team={view.team}>
+          {bar}
           <Heading title={text.tiebreakTitle(names[view.team])}>
             {text.room.waitForTiebreak}
           </Heading>
@@ -67,6 +74,7 @@ function Phase({ code, view, chat, timing, send, onPlayHere, onLeave }: PhasePro
         </Screen>
       ) : (
         <Tiebreak
+          bar={bar}
           team={view.team}
           onSubmit={(topics) => send({ type: 'guessTopics', topics: [...topics] })}
         >

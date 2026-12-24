@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { text } from '../text';
 import { Icon } from './Icon';
 import s from './LookSetting.module.css';
 import { changeLook, MODES, STYLES, useDark, useLook } from './look';
-import { Choice, LinkButton, Sheet, ui } from './ui';
+import { Choice, ui } from './ui';
 
 /** Styl i jasny albo ciemny ekran. Zmiana działa od razu i tylko na tym urządzeniu. */
 export function LookSetting({ bare }: { bare?: boolean }) {
@@ -57,20 +56,5 @@ export function ModeSwitch() {
       <Icon name={next === 'dark' ? 'moon' : 'sun'} />
       {text.look.modes[next]}
     </button>
-  );
-}
-
-/** Wygląd pod ręką na ekranach, na których nie ma ustawień. */
-export function LookLink() {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <LinkButton onClick={() => setOpen(true)}>{text.look.change}</LinkButton>
-      {open && (
-        <Sheet title={text.look.title} onClose={() => setOpen(false)}>
-          <LookSetting bare />
-        </Sheet>
-      )}
-    </>
   );
 }

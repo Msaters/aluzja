@@ -5,20 +5,11 @@ import { Board } from '../screens/Board';
 import { History } from '../screens/Table';
 import { TurnEnd } from '../screens/TurnEnd';
 import { text } from '../text';
+import { GameBar, RoundLabel } from '../ui/GameBar';
 import { HoldToReveal } from '../ui/HoldToReveal';
-import { LookLink } from '../ui/LookSetting';
 import { SecretList } from '../ui/SecretList';
 import { useTeamNames, useWording } from '../ui/theme';
-import {
-  Button,
-  ConfirmLink,
-  Heading,
-  LinkButton,
-  ScoreCard,
-  Screen,
-  TeamLabel,
-  ui,
-} from '../ui/ui';
+import { Button, Heading, LinkButton, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import { Clock, type Timing } from './Clock';
 import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
@@ -47,6 +38,9 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
   if (open === 'topics')
     return (
       <Screen team={team} split>
+        <GameBar room onLeave={onLeave}>
+          <RoundLabel round={view.round} />
+        </GameBar>
         <Heading title={text.room.topics(names[team])}>{text.room.topicsLead}</Heading>
         <HoldToReveal count={4}>
           <SecretList what="topics" team={team} view={view} />
@@ -99,13 +93,20 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
 
   return (
     <Screen team={team} wide>
+      <GameBar
+        room
+        onSettings={view.hostId === view.you ? () => setOpen('settings') : undefined}
+        onEnd={
+          isInformer && rules.scoring === 'none' ? () => void send({ type: 'finish' }) : undefined
+        }
+        onLeave={onLeave}
+      >
+        <RoundLabel round={view.round} />
+        <Clock timing={timing} />
+      </GameBar>
       <div className={`${ui.columns} ${ui.roomy}`}>
         <div className={ui.column}>
-          <div className={s.top}>
-            <span>{text.round(view.round)}</span>
-            <Clock timing={timing} />
-            <TeamLabel team={team} />
-          </div>
+          <TeamLabel team={team} />
           <Heading title={own ? text.room.ownTurn : text.room.turnOf(names[target])}>
             {lead}
           </Heading>
@@ -142,25 +143,14 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
                 {missing ? text.room.revealAnyway : text.reveal}
               </Button>
             )}
-            <div className={s.start}>
-              <Button ghost onClick={() => setOpen('topics')}>
-                {text.room.ourTopics}
-              </Button>
-              {view.hostId === view.you && (
-                <Button ghost onClick={() => setOpen('settings')}>
-                  {text.settingsTitle}
-                </Button>
-              )}
-            </div>
+            <Button ghost onClick={() => setOpen('topics')}>
+              {text.room.ourTopics}
+            </Button>
             {own && informer && !isInformer && (
               <LinkButton onClick={() => send({ type: 'claimInformer' })}>
                 {text.room.takeOver}
               </LinkButton>
             )}
-            <div className={ui.links}>
-              <LookLink />
-              <ConfirmLink label={text.room.leave} ask={text.room.leaveGameAsk} onYes={onLeave} />
-            </div>
           </div>
         </div>
       </div>

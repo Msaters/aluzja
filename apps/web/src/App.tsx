@@ -17,6 +17,7 @@ import { Guide, Start } from './screens/Start';
 import { Table } from './screens/Table';
 import { HAS_SERVER } from './server';
 import { installing, text } from './text';
+import { GameBar, RoundLabel } from './ui/GameBar';
 import { GameTheme } from './ui/theme';
 import { loadTheme } from './ui/themeChoice';
 import { Button } from './ui/ui';
@@ -32,6 +33,11 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
   const evening = viewFor(state, 'evening');
   if (!morning || !evening) return null;
   const views = { morning, evening };
+  const bar = (
+    <GameBar onLeave={onLeave}>
+      <RoundLabel round={state.round} />
+    </GameBar>
+  );
 
   switch (step.kind) {
     case 'topics':
@@ -45,6 +51,7 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
           peek={step.peek}
           view={views[step.team]}
           send={send}
+          onQuit={onLeave}
         />
       );
     case 'table':
@@ -67,12 +74,21 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
         />
       );
     case 'guess':
-      return <Guess team={step.team} ready={step.ready} view={views[step.team]} send={send} />;
+      return (
+        <Guess
+          team={step.team}
+          ready={step.ready}
+          view={views[step.team]}
+          send={send}
+          onQuit={onLeave}
+        />
+      );
     case 'result':
-      return <Result view={morning} send={send} />;
+      return <Result bar={bar} view={morning} send={send} />;
     case 'tiebreak':
       return (
         <Tiebreak
+          bar={bar}
           key={step.team}
           team={step.team}
           onSubmit={(topics) => send({ type: 'guessTopics', team: step.team, topics })}

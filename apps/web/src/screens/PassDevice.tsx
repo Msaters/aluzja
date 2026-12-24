@@ -2,6 +2,7 @@ import { speakerOf, type Team, type View } from '@przeciek/engine';
 import { useState } from 'react';
 import type { Event } from '../game/session';
 import { text } from '../text';
+import { GameBar, RoundLabel } from '../ui/GameBar';
 import { HoldToReveal } from '../ui/HoldToReveal';
 import { SecretList } from '../ui/SecretList';
 import { useTeamNames, useWording } from '../ui/theme';
@@ -14,10 +15,11 @@ interface PassDeviceProps {
   /** Widok redakcji, która podchodzi. Nie zawiera sekretów rywali. */
   view: View;
   send: (event: Event) => void;
+  onQuit: () => void;
 }
 
 /** Zasłona, przy której podchodzi redakcja po tematy albo informator po układ. */
-export function PassDevice({ what, team, peek, view, send }: PassDeviceProps) {
+export function PassDevice({ what, team, peek, view, send, onQuit }: PassDeviceProps) {
   const words = useWording();
   const names = useTeamNames();
   const [seen, setSeen] = useState(false);
@@ -26,6 +28,9 @@ export function PassDevice({ what, team, peek, view, send }: PassDeviceProps) {
 
   return (
     <Screen team={team} split>
+      <GameBar onLeave={onQuit}>
+        <RoundLabel round={view.round} />
+      </GameBar>
       <Heading
         title={
           what === 'topics'

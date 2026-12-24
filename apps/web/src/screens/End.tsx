@@ -11,15 +11,17 @@ import { RateWords } from './RateWords';
 const FIELDS = [1, 2, 3, 4];
 
 interface TiebreakProps {
+  bar: ReactNode;
   team: Team;
   onSubmit: (topics: readonly string[]) => void;
   children?: ReactNode;
 }
 
-export function Tiebreak({ team, onSubmit, children }: TiebreakProps) {
+export function Tiebreak({ bar, team, onSubmit, children }: TiebreakProps) {
   const names = useTeamNames();
   return (
     <Screen team={team}>
+      {bar}
       <Heading title={text.tiebreakTitle(names[team])}>{text.tiebreakLead}</Heading>
       <form
         className={ui.form}

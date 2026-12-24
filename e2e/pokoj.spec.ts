@@ -1,5 +1,6 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import {
+  askThen,
   button,
   checkScreen,
   chooseTheme,
@@ -104,6 +105,8 @@ test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser 
 
   // Układ zakończonej tury jest już jawny, a tematy można podejrzeć ponownie.
   await expect(title(jan.page)).toHaveText('Wasza tura');
+  await expect(jan.page.getByRole('cell')).toHaveCount(0);
+  await jan.page.getByText('Poprzednie układy').click();
   await expect(
     jan.page.getByRole('cell', { name: digits(code).join('-'), exact: true }),
   ).toBeVisible();
@@ -186,8 +189,7 @@ test('telefon po zerwaniu połączenia i odświeżeniu wraca na swoje miejsce', 
   await expect(button(jan.page, 'Następna runda')).toBeVisible();
 
   // Wyjście w trakcie partii zostawia miejsce, na które można wrócić ze startu.
-  await button(jan.page, 'Wyjdź z pokoju').click();
-  await button(jan.page, 'Wyjdź').click();
+  await askThen(jan.page, 'Wyjdź z pokoju', 'Wyjdź');
   await button(jan.page, /^Wróć do pokoju/).click();
   await expect(button(jan.page, 'Następna runda')).toBeVisible();
 
@@ -274,7 +276,7 @@ test('zmiana ustawień w trakcie partii dociera do wszystkich', async ({ browser
   await button(ola.page, 'Gotowe').click();
   await expect(jan.page.getByText('Trafienia')).toHaveCount(0);
   await button(ola.page, 'Ja podpowiadam').click();
-  await button(ola.page, 'Zakończ grę').click();
+  await askThen(ola.page, 'Zakończ grę', 'Zakończ');
   await expect(title(jan.page)).toHaveText('Koniec gry');
 });
 

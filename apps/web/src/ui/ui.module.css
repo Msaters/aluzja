@@ -768,6 +768,11 @@
     max-width: 1360px;
   }
 
+  /* Miejsce na pasek z ikonami w rogu strony. */
+  .screen:has(> [data-game-bar]) {
+    padding-top: 84px;
+  }
+
   .screen[data-split="true"] > .heading {
     grid-area: 2 / 1;
   }
@@ -898,6 +903,11 @@
 @media (min-width: 1400px) and (min-height: 680px) {
   .roomy {
     zoom: 1.15;
+  }
+
+  /* Trzy numery mieszczą się niżej, więc podpowiadający nie przewija ekranu. */
+  .roomy .secret {
+    min-height: 210px;
   }
 }
 

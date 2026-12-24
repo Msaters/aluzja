@@ -2,44 +2,51 @@ import { type Result, rivalsGuess, speakerOf, TEAMS, type View } from '@przeciek
 import type { Event } from '../game/session';
 import { Clock } from '../room/Clock';
 import { text } from '../text';
-import { ModeSwitch } from '../ui/LookSetting';
+import { GameBar, RoundLabel } from '../ui/GameBar';
+import { Icon } from '../ui/Icon';
 import { useTeamNames, useWording } from '../ui/theme';
-import { Button, ConfirmLink, Heading, ScoreCard, Screen, ui } from '../ui/ui';
+import { Button, Heading, ScoreCard, Screen, ui } from '../ui/ui';
 import s from './Table.module.css';
 import { TurnEnd } from './TurnEnd';
 
 /** Układ może podejrzeć tylko redakcja, której tura trwa. */
 const PEEKS = ['topics', 'code'] as const;
 
+/** Układy z poprzednich tur, zwinięte, żeby nie odciągały uwagi od rozmowy. */
 export function History({ results }: { results: readonly Result[] }) {
   const names = useTeamNames();
   const rounds = [...new Set(results.map((r) => r.round))];
   const code = (round: number, team: string) =>
     results.find((r) => r.round === round && r.team === team)?.code.join('-');
   return (
-    <table className={s.history}>
-      <caption>{text.history}</caption>
-      <thead>
-        <tr>
-          <th scope="col">Runda</th>
-          {TEAMS.map((t) => (
-            <th scope="col" key={t}>
-              {names[t].name}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rounds.map((round) => (
-          <tr key={round}>
-            <th scope="row">{round}</th>
+    <details className={s.history}>
+      <summary>
+        {text.history}
+        <Icon name="down" />
+      </summary>
+      <table aria-label={text.history}>
+        <thead>
+          <tr>
+            <th scope="col">Runda</th>
             {TEAMS.map((t) => (
-              <td key={t}>{code(round, t)}</td>
+              <th scope="col" key={t}>
+                {names[t].name}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rounds.map((round) => (
+            <tr key={round}>
+              <th scope="row">{round}</th>
+              {TEAMS.map((t) => (
+                <td key={t}>{code(round, t)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
   );
 }
 
@@ -59,13 +66,16 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
   const counted = view.rules.scoring === 'guesses';
   return (
     <Screen wide>
+      <GameBar
+        onSettings={() => send({ type: 'openSettings' })}
+        onEnd={view.rules.scoring === 'none' ? () => send({ type: 'finish' }) : undefined}
+        onLeave={onQuit}
+      >
+        <RoundLabel round={view.round} />
+        <Clock timing={{ deadline: view.deadline, offset: 0 }} />
+      </GameBar>
       <div className={`${ui.columns} ${ui.roomy}`}>
         <div className={ui.column}>
-          <div className={ui.top}>
-            <span className={s.round}>{text.round(view.round)}</span>
-            <Clock timing={{ deadline: view.deadline, offset: 0 }} />
-            <ModeSwitch />
-          </div>
           <Heading title={text.tableTitle(names[view.active])}>
             {speaker && `${text.speaks(speaker)} `}
             {counted && !waitsForGuess
@@ -103,10 +113,6 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
             ) : (
               <TurnEnd view={view} send={send} />
             )}
-            <Button ghost onClick={() => send({ type: 'openSettings' })}>
-              {text.settingsTitle}
-            </Button>
-            <ConfirmLink label={text.quit} ask={text.quitAsk} onYes={onQuit} />
           </div>
         </div>
       </div>
