@@ -31,6 +31,10 @@ Działa już tryb na żywo w dwóch wersjach:
 
 Na jednym komputerze wystarczą dwa okna przeglądarki, każde z innym imieniem.
 
+### Adres w internecie
+
+Potrzebne jest darmowe konto [Cloudflare](https://dash.cloudflare.com/sign-up). `npx wrangler login` otwiera przeglądarkę i łączy komputer z kontem, a `npm run deploy` buduje grę i wysyła ją na adres `workers.dev`, który wypisze terminal.
+
 | Polecenie           | Co robi                                                                            |
 | ------------------- | ---------------------------------------------------------------------------------- |
 | `npm test`          | Testy                                                                              |
