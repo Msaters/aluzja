@@ -1,4 +1,5 @@
 # Projekt gry: zasady, motyw i ekrany
+
 ## Nazwa i motyw
 
 Nazwa robocza to **Przeciek**. Dwie konkurencyjne redakcje przygotowują jutrzejsze wydanie. Informator podpowiada swojej redakcji, które tematy idą na pierwszą stronę, a rywale próbują wyłapać przeciek.
