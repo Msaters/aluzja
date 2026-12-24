@@ -104,6 +104,14 @@ export async function play(
   const hosting = !link.includes('#');
   await device.open(link);
   await waitFor('//button');
+  if (process.env.WYGLAD === 'stol') {
+    await device.run(
+      `localStorage.setItem('przeciek:wyglad', '{"style":"stol","mode":"system"}');
+      setTimeout(() => location.reload(), 0);`,
+    );
+    await sleep(2_000);
+    await waitFor('//button');
+  }
   const browser = await device.run<string>('return navigator.userAgent');
   log(`otwarta gra, ${browser}`);
   if (hosting) await device.click(button('Gra na kilku urządzeniach'));

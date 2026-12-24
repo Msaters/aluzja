@@ -72,7 +72,13 @@ export async function android(photos: string): Promise<Device> {
     photo: async (name) =>
       writeFileSync(`${photos}/${name}.png`, adb('exec-out', 'screencap', '-p')),
     hold: async (name, photo) => {
-      const [x, y] = onScreen(name) ?? [];
+      // Zaraz po zmianie strony Android potrafi jeszcze nie znać nowych przycisków.
+      let place = onScreen(name);
+      for (let tries = 5; !place && tries > 0; tries--) {
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
+        place = onScreen(name);
+      }
+      const [x, y] = place ?? [];
       if (!x || !y) throw new Error(`Android nie widzi przycisku „${name}”`);
       const finger = spawn('adb', ['shell', 'input', 'swipe', x, y, x, y, '3000']);
       const released = new Promise((resolve) => finger.on('close', resolve));

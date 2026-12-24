@@ -13,6 +13,11 @@ on:
         type: choice
         options: [wszystkie, android, iphone, mac, windows]
         default: wszystkie
+      wyglad:
+        description: Styl gry na tych urządzeniach
+        type: choice
+        options: [skupienie, stol]
+        default: skupienie
       zdjecia_w_logu:
         description: Dopisz zdjęcia ekranów do logu (base64)
         type: boolean
@@ -21,6 +26,7 @@ permissions:
   contents: read
 env:
   LINK: ${{ inputs.link }}
+  WYGLAD: ${{ inputs.wyglad }}
   MINUTES: 10
   WAIT: 12
 jobs:
