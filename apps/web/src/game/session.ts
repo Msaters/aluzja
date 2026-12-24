@@ -3,6 +3,7 @@ import {
   type Context,
   createState,
   DEFAULT_RULES,
+  NO_TEAM_NAMES,
   type Outcome,
   type Rules,
   reduce,
@@ -10,6 +11,7 @@ import {
   rivalsGuess,
   type State,
   type Team,
+  type TeamNames,
   type Word,
 } from '@przeciek/engine';
 
@@ -34,7 +36,7 @@ export type Event =
   | { type: 'handOver' }
   | { type: 'peek'; what: 'topics' | 'code'; team: Team }
   | { type: 'openSettings' }
-  | { type: 'setRules'; rules: Rules }
+  | { type: 'setRules'; rules: Rules; teamNames: TeamNames }
   | { type: 'openGuesses' }
   | { type: 'startGuess' }
   | { type: 'confirmGuess' }
@@ -78,15 +80,16 @@ export const SHARED_DEVICE_RULES: Rules = {
 
 export interface Setup {
   readonly rules?: Rules;
+  readonly teamNames?: TeamNames;
   readonly usedWords?: readonly string[];
 }
 
 export function newSession(
   ctx: Context,
-  { rules = SHARED_DEVICE_RULES, usedWords = [] }: Setup = {},
+  { rules = SHARED_DEVICE_RULES, teamNames = NO_TEAM_NAMES, usedWords = [] }: Setup = {},
 ): Session {
   const state = apply(
-    { ...createState(), usedWords },
+    { ...createState(), teamNames, usedWords },
     ctx,
     { type: 'join', id: 'morning', name: 'Poranna' },
     { type: 'join', id: 'evening', name: 'Wieczorna' },
@@ -136,7 +139,10 @@ export function advance({ state, step }: Session, event: Event, ctx: Context): S
       return { state, step: { kind: 'settings' } };
     case 'setRules':
       return {
-        state: apply(state, ctx, { type: 'setRules', id: 'morning', rules: event.rules }),
+        state: {
+          ...apply(state, ctx, { type: 'setRules', id: 'morning', rules: event.rules }),
+          teamNames: event.teamNames,
+        },
         step: { kind: 'table' },
       };
     case 'openGuesses':

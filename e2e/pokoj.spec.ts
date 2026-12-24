@@ -235,6 +235,35 @@ test('w lobby można zmienić redakcję, wyjść i przekazać pokój', async ({ 
   await expect(button(jan.page, 'Ustawienia gry')).toBeVisible();
 });
 
+test('drużyna wymyśla własną nazwę i widzą ją obie strony', async ({ browser }) => {
+  const [ola, jan] = [await phone(browser), await phone(browser)];
+  const link = await createRoom(ola.page, 'Ola');
+  await joinByLink(jan.page, link, 'Jan');
+  await button(ola.page, 'Zmień nazwę').click();
+  await ola.page.getByLabel('Nazwa Waszej drużyny').fill('Bardzo Długie Nazwy!');
+  await checkScreen(ola.page);
+  await ola.page.keyboard.press('Enter');
+  for (const { page } of [ola, jan])
+    await expect(page.getByRole('region', { name: 'drużyna Bardzo Długie Nazwy!' })).toBeVisible();
+
+  await button(jan.page, 'Zmień nazwę').click();
+  const name = jan.page.getByLabel('Nazwa Waszej drużyny');
+  await name.fill('bardzo dlugie nazwy!');
+  await name.press('Enter');
+  await expect(jan.page.getByRole('alert')).toHaveText('Drużyny muszą mieć różne nazwy.');
+  await name.fill('Żbiki');
+  await button(jan.page, 'Zapisz').click();
+  await expect(ola.page.getByRole('region', { name: 'drużyna Żbiki' })).toBeVisible();
+  await checkScreen(ola.page);
+
+  await button(ola.page, 'Zaczynamy').click();
+  await expect(title(ola.page)).toHaveText('Tematy drużyny Bardzo Długie Nazwy!');
+  await button(jan.page, 'Przejdź do gry').click();
+  await expect(title(jan.page)).toHaveText('Tura drużyny Bardzo Długie Nazwy!');
+  await expect(jan.page.getByText(/Porann|Wieczorn/)).toHaveCount(0);
+  await checkScreen(jan.page);
+});
+
 test('start, zasady i dołączanie są czytelne na każdej szerokości', async ({ page }) => {
   await page.goto('/');
   await checkScreen(page);

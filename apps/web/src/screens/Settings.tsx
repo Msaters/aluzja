@@ -1,7 +1,19 @@
-import { MAX_LIMIT, MIN_LIMIT, type Rules, type Scoring } from '@przeciek/engine';
+import {
+  MAX_LIMIT,
+  MAX_NAME_LENGTH,
+  MIN_LIMIT,
+  NO_TEAM_NAMES,
+  type Rules,
+  type Scoring,
+  sameTeamNames,
+  TEAMS,
+  type TeamNames,
+  tidy,
+} from '@przeciek/engine';
 import { useState } from 'react';
-import { text } from '../text';
+import { teamNamesOf, text } from '../text';
 import { Button, Choice, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import s from './Settings.module.css';
 
 const LIMITS = Array.from({ length: MAX_LIMIT - MIN_LIMIT + 1 }, (_, i) => MIN_LIMIT + i);
 
@@ -95,19 +107,58 @@ export function RulesForm({ rules, online = false, onChange }: RulesFormProps) {
 
 interface SettingsProps {
   initial: Rules;
+  initialNames: TeamNames;
   confirmLabel: string;
-  onConfirm: (rules: Rules) => void;
+  onConfirm: (rules: Rules, teamNames: TeamNames) => void;
   onBack: () => void;
 }
 
-export function Settings({ initial, confirmLabel, onConfirm, onBack }: SettingsProps) {
+export function Settings({
+  initial,
+  initialNames,
+  confirmLabel,
+  onConfirm,
+  onBack,
+}: SettingsProps) {
   const [rules, setRules] = useState(initial);
+  const [names, setNames] = useState(initialNames);
+  const defaults = teamNamesOf(NO_TEAM_NAMES);
+  const cleaned = {
+    morning: tidy(names.morning ?? '') || null,
+    evening: tidy(names.evening ?? '') || null,
+  };
+  const same = sameTeamNames(cleaned);
   return (
     <Screen>
       <Heading title={text.settingsTitle} />
+      <section className={ui.setting} aria-label={text.teamNames}>
+        <h2>{text.teamNames}</h2>
+        <p className={ui.muted}>{text.teamNamesNote}</p>
+        <div className={s.names}>
+          {TEAMS.map((team) => (
+            <label key={team} className={ui.field}>
+              {text.teamNameField[team]}
+              <input
+                value={names[team] ?? ''}
+                placeholder={defaults[team].name}
+                maxLength={MAX_NAME_LENGTH}
+                autoComplete="off"
+                onChange={(e) => setNames({ ...names, [team]: e.target.value })}
+              />
+            </label>
+          ))}
+        </div>
+        {same && (
+          <p className={ui.problem} role="alert">
+            {text.sameTeamNames}
+          </p>
+        )}
+      </section>
       <RulesForm rules={rules} onChange={setRules} />
       <div className={ui.actions}>
-        <Button onClick={() => onConfirm(rules)}>{confirmLabel}</Button>
+        <Button disabled={same} onClick={() => onConfirm(rules, cleaned)}>
+          {confirmLabel}
+        </Button>
         <LinkButton onClick={onBack}>{text.back}</LinkButton>
       </div>
     </Screen>

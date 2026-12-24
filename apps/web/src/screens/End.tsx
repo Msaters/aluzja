@@ -1,6 +1,7 @@
 import { MAX_CLUE_LENGTH, TEAMS, type Team, type View } from '@przeciek/engine';
 import type { ReactNode } from 'react';
 import { text } from '../text';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import s from './End.module.css';
 
@@ -13,9 +14,10 @@ interface TiebreakProps {
 }
 
 export function Tiebreak({ team, onSubmit, children }: TiebreakProps) {
+  const names = useTeamNames();
   return (
     <Screen team={team}>
-      <Heading title={text.tiebreakTitle(team)}>{text.tiebreakLead}</Heading>
+      <Heading title={text.tiebreakTitle(names[team])}>{text.tiebreakLead}</Heading>
       <form
         className={ui.form}
         onSubmit={(e) => {
@@ -48,11 +50,12 @@ interface FinishedProps {
 }
 
 export function Finished({ view, topics, children }: FinishedProps) {
+  const names = useTeamNames();
   const { winner } = view;
   const decided = winner === 'morning' || winner === 'evening';
   return (
     <Screen team={decided ? winner : undefined}>
-      <Heading title={decided ? text.won(winner) : winner ? text.draw : text.over}>
+      <Heading title={decided ? text.won(names[winner]) : winner ? text.draw : text.over}>
         {text.afterRounds(view.round)}
       </Heading>
       {view.rules.scoring !== 'none' && (

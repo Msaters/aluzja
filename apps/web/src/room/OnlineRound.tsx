@@ -12,6 +12,7 @@ import type { ChatMessage, ClientMessage } from '@przeciek/protocol';
 import type { ReactNode } from 'react';
 import { Picker } from '../screens/Guess';
 import { text } from '../text';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, ConfirmLink, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import { Archive } from './Archive';
 import { Chat } from './Chat';
@@ -72,6 +73,7 @@ function Writing({ view, turn, send, timing }: PhaseProps & { timing: Timing }) 
 }
 
 function Guessing({ view, turn, send }: PhaseProps) {
+  const names = useTeamNames();
   const target = view.active;
   const own = target === view.team;
 
@@ -85,7 +87,7 @@ function Guessing({ view, turn, send }: PhaseProps) {
   if (!own && !rivalsGuess(view))
     return (
       <>
-        <Heading title={text.tableTitle(target)}>
+        <Heading title={text.tableTitle(names[target])}>
           {text.online.onlyRead(view.rules.rivalsFrom)}
         </Heading>
         <ClueList turn={turn} />
@@ -94,7 +96,7 @@ function Guessing({ view, turn, send }: PhaseProps) {
   const confirmed = own ? turn.ownConfirmed : turn.rivalConfirmed;
   return (
     <>
-      <Heading title={own ? text.online.guessOwn : text.online.intercept(target)}>
+      <Heading title={own ? text.online.guessOwn : text.online.intercept(names[target])}>
         {confirmed
           ? text.online.waitForGuess
           : own
@@ -143,21 +145,26 @@ function Revealed({
   result,
   send,
 }: { view: View; result: Result } & Pick<PhaseProps, 'send'>) {
+  const names = useTeamNames();
   const { team } = result;
   const rival = rivalOf(team);
   const guessed = (draft: Result['ownGuess']) => (isComplete(draft) ? draft.join('-') : null);
   const host = view.players.find((p) => p.id === view.hostId);
   return (
     <>
-      <Heading title={text.online.revealed(team, result.code.join('-'))} />
+      <Heading title={text.online.revealed(names[team], result.code.join('-'))} />
       <ClueList turn={result} />
       <ul className={s.outcomes}>
         <OutcomeRow outcome={result.own} bad="miss">
-          {text.online.ownOutcome(team, result.own === 'hit', guessed(result.ownGuess))}
+          {text.online.ownOutcome(names[team], result.own === 'hit', guessed(result.ownGuess))}
         </OutcomeRow>
         {rivalsGuess(view) && (
           <OutcomeRow outcome={result.rival} bad="hit">
-            {text.online.rivalOutcome(rival, result.rival === 'hit', guessed(result.rivalGuess))}
+            {text.online.rivalOutcome(
+              names[rival],
+              result.rival === 'hit',
+              guessed(result.rivalGuess),
+            )}
           </OutcomeRow>
         )}
       </ul>

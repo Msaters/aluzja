@@ -1,4 +1,4 @@
-import { viewFor } from '@przeciek/engine';
+import { NO_TEAM_NAMES, viewFor } from '@przeciek/engine';
 import { useEffect, useState } from 'react';
 import { type Event, nextGuesser, type Session, SHARED_DEVICE_RULES } from './game/session';
 import { useSession } from './game/useSession';
@@ -15,7 +15,8 @@ import { Result } from './screens/Result';
 import { Settings } from './screens/Settings';
 import { Guide, Start } from './screens/Start';
 import { Table } from './screens/Table';
-import { installing, text } from './text';
+import { installing, teamNamesOf, text } from './text';
+import { TeamNamesContext } from './ui/teamNames';
 import { Button } from './ui/ui';
 
 /** Wersja w jednym pliku działa bez serwera, więc nie ma w niej pokoi. */
@@ -60,8 +61,9 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
       return (
         <Settings
           initial={state.rules}
+          initialNames={state.teamNames}
           confirmLabel={text.saveSettings}
-          onConfirm={(rules) => send({ type: 'setRules', rules })}
+          onConfirm={(rules, teamNames) => send({ type: 'setRules', rules, teamNames })}
           onBack={() => send({ type: 'toTable' })}
         />
       );
@@ -149,16 +151,21 @@ export function App() {
     return (
       <Settings
         initial={session?.state.rules ?? SHARED_DEVICE_RULES}
+        initialNames={session?.state.teamNames ?? NO_TEAM_NAMES}
         confirmLabel={text.startGame}
-        onConfirm={(rules) => {
-          start(rules);
+        onConfirm={(rules, teamNames) => {
+          start(rules, teamNames);
           setPlace('game');
         }}
         onBack={() => setPlace('start')}
       />
     );
   if (place === 'game' && session)
-    return <Game session={session} send={send} onLeave={() => setPlace('start')} />;
+    return (
+      <TeamNamesContext value={teamNamesOf(session.state.teamNames)}>
+        <Game session={session} send={send} onLeave={() => setPlace('start')} />
+      </TeamNamesContext>
+    );
   return (
     <Start
       saved={session}

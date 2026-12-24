@@ -1,6 +1,7 @@
 import { type Draft, isComplete, type Team, type View } from '@przeciek/engine';
 import type { Event } from '../game/session';
 import { text } from '../text';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, Choice, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import s from './Guess.module.css';
 
@@ -48,13 +49,14 @@ interface GuessProps {
 
 /** Typy wpisuje jedna redakcja naraz, a rywale zobaczą je dopiero po odsłonięciu układu. */
 export function Guess({ team, ready, view, send }: GuessProps) {
+  const names = useTeamNames();
   const target = view.active;
   const draft = view.turns?.[target].draft ?? [];
 
   if (!ready)
     return (
       <Screen team={team}>
-        <Heading title={text.guessTitle(team)}>{text.guessCover(target)}</Heading>
+        <Heading title={text.guessTitle(names[team])}>{text.guessCover(names[target])}</Heading>
         <div className={ui.actions}>
           <Button onClick={() => send({ type: 'startGuess' })}>{text.startGuess}</Button>
           <LinkButton onClick={() => send({ type: 'toTable' })}>{text.toTable}</LinkButton>
@@ -64,7 +66,7 @@ export function Guess({ team, ready, view, send }: GuessProps) {
 
   return (
     <Screen team={team}>
-      <Heading title={text.codeOf(target)}>
+      <Heading title={text.codeOf(names[target])}>
         {team === target ? text.guessOwn : text.guessRival}
       </Heading>
       <Picker draft={draft} onPick={(slot, value) => send({ type: 'select', slot, value })} />

@@ -1,5 +1,6 @@
 import type { Team, View } from '@przeciek/engine';
 import { text } from '../text';
+import { useTeamNames } from '../ui/teamNames';
 import { TeamLabel, ui } from '../ui/ui';
 import s from './room.module.css';
 
@@ -7,6 +8,7 @@ const NUMBERS = [1, 2, 3, 4];
 
 /** Tropy podane dotąd do każdego numeru. Przy własnej redakcji także jej tematy. */
 export function Archive({ team, view }: { team: Team; view: View }) {
+  const names = useTeamNames();
   // Tematy rywali serwer podaje dopiero po grze.
   const topics = team === view.team ? view.ownTopics : view.rivalTopics;
   const cluesFor = (n: number) =>
@@ -19,7 +21,7 @@ export function Archive({ team, view }: { team: Team; view: View }) {
     <section
       className={`${ui.card} ${s.archive}`}
       data-team={team}
-      aria-label={text.online.archive(team)}
+      aria-label={text.online.archive(names[team])}
     >
       <header>
         <TeamLabel team={team} />

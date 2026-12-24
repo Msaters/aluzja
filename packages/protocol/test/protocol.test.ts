@@ -27,6 +27,7 @@ it('przepuszcza poprawne komunikaty', () => {
     { type: 'select', target: 'morning', slot: 0, value: null },
     { type: 'setRules', rules: { ...DEFAULT_RULES, scoring: 'marks', leaks: 3 } },
     { type: 'mark', target: 'evening', field: 'rival', value: 'hit' },
+    { type: 'setTeamName', name: 'Nocne Marki' },
     { type: 'start' },
   ])
     expect(parse(message)).toEqual(message);

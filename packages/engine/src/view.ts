@@ -11,6 +11,7 @@ import type {
   Rules,
   State,
   Team,
+  TeamNames,
   Winner,
 } from './types';
 
@@ -38,6 +39,7 @@ export interface View {
   readonly players: readonly Player[];
   readonly timerSec: number | null;
   readonly rules: Rules;
+  readonly teamNames: TeamNames;
   readonly deadline: number | null;
   readonly round: number;
   readonly active: Team;
@@ -92,6 +94,7 @@ export function viewFor(state: State, playerId: string): View | null {
     players: state.players,
     timerSec: state.timerSec,
     rules: state.rules,
+    teamNames: state.teamNames,
     deadline: state.deadline,
     round: state.round,
     active: state.active,

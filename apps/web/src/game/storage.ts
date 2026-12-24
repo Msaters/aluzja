@@ -1,3 +1,4 @@
+import { NO_TEAM_NAMES } from '@przeciek/engine';
 import type { Session } from './session';
 
 const KEY = 'przeciek:jedno-urzadzenie';
@@ -13,7 +14,9 @@ export function loadSession(store: () => Store = () => localStorage): Session | 
     if (saved?.version !== VERSION || !saved.session?.state?.turns || !saved.session.step?.kind)
       return null;
     // Po odświeżeniu nie wiadomo, kto trzyma urządzenie, więc typy znów są zasłonięte.
-    const { state, step } = saved.session as Session;
+    const { step, ...rest } = saved.session as Session;
+    // Partie zapisane, zanim drużyny dostały nazwy, grają dalej z domyślnymi.
+    const state = { ...rest.state, teamNames: rest.state.teamNames ?? NO_TEAM_NAMES };
     return { state, step: step.kind === 'guess' ? { ...step, ready: false } : step };
   } catch {
     return null;

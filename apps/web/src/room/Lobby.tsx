@@ -1,9 +1,19 @@
-import { type Mode, minPerTeam, type Player, TEAMS, type Team, type View } from '@przeciek/engine';
+import {
+  MAX_NAME_LENGTH,
+  type Mode,
+  minPerTeam,
+  type Player,
+  sameTeamNames,
+  TEAMS,
+  type Team,
+  type View,
+} from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
 import { HowTo } from '../screens/HowTo';
 import { Setting } from '../screens/Settings';
 import { text } from '../text';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, ConfirmLink, Heading, Screen, TeamLabel, ui } from '../ui/ui';
 import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
@@ -35,15 +45,65 @@ function Invite({ code }: { code: string }) {
   );
 }
 
+/** Nazwę drużyny może zmienić każdy, kto w niej jest. */
+function Rename({ view, onRename }: { view: View; onRename: (name: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const saved = view.teamNames[view.team] ?? '';
+  const taken = sameTeamNames({ ...view.teamNames, [view.team]: name });
+  if (!open)
+    return (
+      <button
+        type="button"
+        className={s.switch}
+        onClick={() => {
+          setName(saved);
+          setOpen(true);
+        }}
+      >
+        {text.renameTeam}
+      </button>
+    );
+  return (
+    <form
+      className={s.rename}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (taken) return;
+        onRename(name);
+        setOpen(false);
+      }}
+    >
+      <label>
+        {text.newTeamName}
+        <input
+          value={name}
+          maxLength={MAX_NAME_LENGTH}
+          autoComplete="off"
+          // biome-ignore lint/a11y/noAutofocus: pole otwiera się po dotknięciu przycisku
+          autoFocus
+          onChange={(e) => setName(e.target.value)}
+        />
+      </label>
+      {taken && <p role="alert">{text.sameTeamNames}</p>}
+      <button type="submit" className={s.switch}>
+        {text.saveTeamName}
+      </button>
+    </form>
+  );
+}
+
 interface TeamListProps {
   team: Team;
   view: View;
   onSwitch: () => void;
+  onRename: (name: string) => void;
   /** Podane tylko gospodarzowi. */
   onRemove: ((playerId: string) => void) | null;
 }
 
-function TeamList({ team, view, onSwitch, onRemove }: TeamListProps) {
+function TeamList({ team, view, onSwitch, onRename, onRemove }: TeamListProps) {
+  const names = useTeamNames();
   const note = (p: Player) =>
     [
       p.id === view.you && text.room.you,
@@ -53,7 +113,7 @@ function TeamList({ team, view, onSwitch, onRemove }: TeamListProps) {
       .filter(Boolean)
       .join(', ');
   return (
-    <section className={s.team} data-team={team} aria-label={text.room.team(team)}>
+    <section className={s.team} data-team={team} aria-label={names[team].full}>
       <TeamLabel team={team} />
       <ul>
         {view.players
@@ -75,7 +135,9 @@ function TeamList({ team, view, onSwitch, onRemove }: TeamListProps) {
             </li>
           ))}
       </ul>
-      {view.team !== team && (
+      {view.team === team ? (
+        <Rename view={view} onRename={onRename} />
+      ) : (
         <button type="button" className={s.switch} onClick={onSwitch}>
           {text.room.switchTeam}
         </button>
@@ -113,6 +175,7 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
             team={team}
             view={view}
             onSwitch={() => send({ type: 'switchTeam', team })}
+            onRename={(name) => send({ type: 'setTeamName', name })}
             onRemove={isHost ? (playerId) => send({ type: 'remove', playerId }) : null}
           />
         ))}

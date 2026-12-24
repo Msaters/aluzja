@@ -25,6 +25,7 @@ Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zalic
 ### Przygotowanie
 
 - Gra od 4 do 8 osób w dwóch redakcjach, po co najmniej 2 osoby w każdej.
+- Drużyny mogą nadać sobie własne nazwy, do 20 znaków. W pokoju robi to w lobby każda osoba z drużyny, a na jednym urządzeniu wpisuje się je w ustawieniach.
 - Każda redakcja dostaje 4 tematy ponumerowane od 1 do 4. Widzi je tylko ona, przez całą grę.
 
 ### Runda

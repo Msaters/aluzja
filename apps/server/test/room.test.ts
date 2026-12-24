@@ -1,8 +1,9 @@
-import { evictDurableObject } from 'cloudflare:test';
+import { evictDurableObject, runInDurableObject } from 'cloudflare:test';
+import type { State } from '@przeciek/engine';
 import { PING, PONG, parseRoomCode } from '@przeciek/protocol';
 import { expect, it } from 'vitest';
 import { BURST } from '../src/message-limit';
-import { MAX_CONNECTIONS } from '../src/room';
+import { KEY, MAX_CONNECTIONS } from '../src/room';
 import {
   all,
   Client,
@@ -177,6 +178,23 @@ it('po restarcie serwera wraca się z tokenem, a nieobecni są oznaczeni', async
   const back = await Client.resume(code, clients[1]?.token ?? '');
   expect(back.v).toMatchObject({ phase: 'clues', round: 1, ownTopics: topics });
   expect(back.v.players.map((p) => p.connected)).toEqual([false, true, false, false]);
+});
+
+it('pokój założony przed wprowadzeniem nazw drużyn działa dalej', async () => {
+  const { code, clients } = await lobby();
+  await runInDurableObject(roomOf(code), (_, ctx) => {
+    const saved = ctx.storage.kv.get<{ state: State }>(KEY);
+    if (!saved) throw new Error('Brak zapisu pokoju');
+    const { teamNames, ...older } = saved.state;
+    expect(teamNames).toBeDefined();
+    ctx.storage.kv.put(KEY, { ...saved, state: older });
+  });
+  await evictDurableObject(roomOf(code), { webSockets: 'close' });
+  await until(() => clients.every((c) => c.closed !== null));
+  const back = await Client.resume(code, clients[0]?.token ?? '');
+  expect(back.v.teamNames).toEqual({ morning: null, evening: null });
+  back.send({ type: 'setTeamName', name: 'Nocne Marki' });
+  await until(() => back.v.teamNames.morning === 'Nocne Marki');
 });
 
 it('zamyka połączenie, które zalewa serwer komunikatami', async () => {

@@ -6,6 +6,7 @@ import {
   DEFAULT_RULES,
   drawCode,
   drawTopics,
+  fold,
   isComplete,
   matches,
   normalize,
@@ -29,11 +30,13 @@ import type {
   Result,
   State,
   Team,
+  TeamNames,
   Turn,
 } from './types';
 
 export const MAX_PLAYERS = 8;
 export const MAX_NAME_LENGTH = 20;
+export const NO_TEAM_NAMES: TeamNames = { morning: null, evening: null };
 export const DEFAULT_TIMER_SEC = 90;
 export const REVEAL_SEC = 15;
 const MIN_TIMER_SEC = 30;
@@ -57,6 +60,7 @@ export function createState(mode: Mode = 'online'): State {
     players: [],
     timerSec: DEFAULT_TIMER_SEC,
     rules: DEFAULT_RULES,
+    teamNames: NO_TEAM_NAMES,
     deadline: null,
     round: 0,
     topics: null,
@@ -70,6 +74,10 @@ export function createState(mode: Mode = 'online'): State {
   };
   return withMode(state, mode);
 }
+
+/** Dwie drużyny o tej samej nazwie pomyliłyby wszystkich. */
+export const sameTeamNames = ({ morning, evening }: TeamNames): boolean =>
+  Boolean(morning && evening) && fold(morning ?? '') === fold(evening ?? '');
 
 const ok = (state: State): Reduced => ({ ok: true, state });
 const fail = (error: ErrorCode): Reduced => ({ ok: false, error });
@@ -428,6 +436,13 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
       );
       return ok({ ...state, players });
     }
+    case 'setTeamName': {
+      if (!lobby && state.phase !== 'live') return fail('wrong_phase');
+      const name = tidy(action.name);
+      if (name.length > MAX_NAME_LENGTH) return fail('name_invalid');
+      const teamNames = { ...state.teamNames, [player.team]: name || null };
+      return sameTeamNames(teamNames) ? fail('name_taken') : ok({ ...state, teamNames });
+    }
     case 'setMode': {
       if (!lobby) return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
@@ -525,6 +540,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
         mode: state.mode,
         timerSec: state.timerSec,
         rules: state.rules,
+        teamNames: state.teamNames,
         hostId: state.hostId,
         players: state.players,
         usedWords: state.usedWords,

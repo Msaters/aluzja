@@ -7,6 +7,7 @@ import { TurnEnd } from '../screens/TurnEnd';
 import { text } from '../text';
 import { HoldToReveal } from '../ui/HoldToReveal';
 import { SecretList } from '../ui/SecretList';
+import { useTeamNames } from '../ui/teamNames';
 import {
   Button,
   ConfirmLink,
@@ -30,6 +31,7 @@ interface LiveTurnProps {
 
 /** Trwająca tura na własnym telefonie gracza albo całej redakcji. */
 export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
+  const names = useTeamNames();
   // Partia zaczyna się od tematów, a potem można do nich wrócić w każdej chwili.
   const [open, setOpen] = useState<'topics' | 'settings' | null>(
     view.results.length === 0 ? 'topics' : null,
@@ -43,7 +45,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
   if (open === 'topics')
     return (
       <Screen team={team}>
-        <Heading title={text.room.topics(team)}>{text.room.topicsLead}</Heading>
+        <Heading title={text.room.topics(names[team])}>{text.room.topicsLead}</Heading>
         <HoldToReveal>
           <SecretList what="topics" team={team} view={view} />
         </HoldToReveal>
@@ -80,7 +82,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
         <Clock timing={timing} />
         <TeamLabel team={team} />
       </div>
-      <Heading title={own ? text.room.ownTurn : text.room.turnOf(target)}>{lead}</Heading>
+      <Heading title={own ? text.room.ownTurn : text.room.turnOf(names[target])}>{lead}</Heading>
       {isInformer && (
         <HoldToReveal>
           <SecretList what="code" team={target} view={view} />
@@ -90,7 +92,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
         (confirmed ? (
           <p className={ui.muted}>{missing ? text.room.waitForRivals : text.tableReady}</p>
         ) : (
-          <section className={s.guess} aria-label={text.codeOf(target)}>
+          <section className={s.guess} aria-label={text.codeOf(names[target])}>
             <p className={ui.muted}>{own ? text.guessOwn : text.guessRival}</p>
             <Picker
               draft={turn.draft}

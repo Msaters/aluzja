@@ -1,6 +1,7 @@
 import type { Rules, Score, Team } from '@przeciek/engine';
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
-import { teamName, text } from '../text';
+import { text } from '../text';
+import { useTeamNames } from './teamNames';
 import s from './ui.module.css';
 
 export { s as ui };
@@ -91,9 +92,10 @@ export function ConfirmLink({ label, ask, onYes }: ConfirmLinkProps) {
 }
 
 export function TeamLabel({ team }: { team: Team }) {
+  const { name } = useTeamNames()[team];
   return (
     <span className={s.team} data-team={team}>
-      {teamName[team]}
+      {name}
     </span>
   );
 }
@@ -161,8 +163,9 @@ export function ScoreCard({
   children?: ReactNode;
 }) {
   const score = view.score[team];
+  const { name } = useTeamNames()[team];
   return (
-    <section className={s.score} data-team={team} aria-label={teamName[team]}>
+    <section className={s.score} data-team={team} aria-label={name}>
       <TeamLabel team={team} />
       {view.rules.scoring !== 'none' && (
         <>

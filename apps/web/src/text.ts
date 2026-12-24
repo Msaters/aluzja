@@ -1,8 +1,34 @@
-import type { ErrorCode, Mode, Rules, Team } from '@przeciek/engine';
+import type { ErrorCode, Mode, Rules, Team, TeamNames } from '@przeciek/engine';
 
 /** Wszystkie teksty gry w jednym miejscu, żeby łatwo je poprawiać i kiedyś przetłumaczyć. */
-export const teamName: Record<Team, string> = { morning: 'Poranna', evening: 'Wieczorna' };
-export const teamGenitive: Record<Team, string> = { morning: 'Porannej', evening: 'Wieczornej' };
+
+/** Nazwa drużyny w formach, których potrzebują zdania. Nazw wymyślonych przez graczy nie odmieniamy. */
+export interface TeamName {
+  /** Sama nazwa: „Poranna”. */
+  readonly name: string;
+  /** Czyj: układ „Porannej” albo układ „drużyny Nocne Marki”. */
+  readonly of: string;
+  /** W środku zdania: wygrywa „Redakcja Poranna” albo „drużyna Nocne Marki”. */
+  readonly full: string;
+  /** Na początku zdania: „Poranna” albo „Drużyna Nocne Marki” odgadła swój układ. */
+  readonly subject: string;
+}
+
+const custom = (name: string): TeamName => ({
+  name,
+  of: `drużyny ${name}`,
+  full: `drużyna ${name}`,
+  subject: `Drużyna ${name}`,
+});
+
+export const teamNamesOf = ({ morning, evening }: TeamNames): Readonly<Record<Team, TeamName>> => ({
+  morning: morning
+    ? custom(morning)
+    : { name: 'Poranna', of: 'Porannej', full: 'Redakcja Poranna', subject: 'Poranna' },
+  evening: evening
+    ? custom(evening)
+    : { name: 'Wieczorna', of: 'Wieczornej', full: 'Redakcja Wieczorna', subject: 'Wieczorna' },
+});
 
 export const text = {
   title: 'Przeciek',
@@ -20,6 +46,13 @@ export const text = {
   back: 'Wróć',
 
   settingsTitle: 'Ustawienia gry',
+  teamNames: 'Nazwy drużyn',
+  teamNamesNote: 'Wymyślcie własne albo zostawcie puste pola.',
+  teamNameField: { morning: 'Pierwsza drużyna', evening: 'Druga drużyna' },
+  renameTeam: 'Zmień nazwę',
+  newTeamName: 'Nazwa Waszej drużyny',
+  saveTeamName: 'Zapisz',
+  sameTeamNames: 'Drużyny muszą mieć różne nazwy.',
   scoring: 'Liczenie punktów',
   scoringNames: { marks: 'Ręcznie', guesses: 'Automatycznie', none: 'Bez punktów' },
   scoringNotes: {
@@ -47,20 +80,20 @@ export const text = {
   handOver: 'Zasłoń i przekaż dalej',
   toTable: 'Wróć do stołu',
 
-  topicsTitle: (t: Team) => `Podchodzi Redakcja ${teamName[t]}`,
+  topicsTitle: (t: TeamName) => `Podchodzi ${t.full}`,
   topicsLead: 'Razem albo po jednej osobie. Zapamiętajcie lub zapiszcie swoje cztery tematy.',
-  codeTitle: (t: Team) => `Podchodzi informator ${teamGenitive[t]}`,
+  codeTitle: (t: TeamName) => `Podchodzi informator ${t.of}`,
   codeLead: 'Tylko jedna osoba, w każdej rundzie inna. Podaj po jednym tropie w tej kolejności.',
   codeLeadNumbers:
     'Tylko jedna osoba, w każdej rundzie inna. To numery Waszych tematów. Podaj po jednym tropie w tej kolejności.',
 
   round: (n: number) => `Runda ${n}`,
   minutes: (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`,
-  tableTitle: (t: Team) => `Tropy ${teamGenitive[t]}`,
-  tableAlone: (t: Team) =>
-    `Informator ${teamGenitive[t]} mówi na głos trzy tropy, a jego redakcja odgaduje układ. Rywale typują od drugiej rundy, gdy znają już wcześniejsze tropy.`,
-  tableBoth: (t: Team) =>
-    `Informator ${teamGenitive[t]} mówi na głos trzy tropy. Układ odgadują obie redakcje: najpierw rywale, potem swoi.`,
+  tableTitle: (t: TeamName) => `Tropy ${t.of}`,
+  tableAlone: (t: TeamName) =>
+    `Informator ${t.of} mówi na głos trzy tropy, a jego redakcja odgaduje układ. Rywale typują od drugiej rundy, gdy znają już wcześniejsze tropy.`,
+  tableBoth: (t: TeamName) =>
+    `Informator ${t.of} mówi na głos trzy tropy. Układ odgadują obie redakcje: najpierw rywale, potem swoi.`,
   turnEnd: {
     marks:
       'Gdy obie redakcje skończą zgadywać, informator mówi prawdziwy układ. Zaznaczcie, co się stało.',
@@ -75,9 +108,9 @@ export const text = {
   openGuesses: 'Wpiszcie typy',
   reveal: 'Odsłoń układ',
 
-  guessTitle: (t: Team) => `Typuje Redakcja ${teamName[t]}`,
-  guessCover: (t: Team) =>
-    `Weźcie urządzenie tak, żeby rywale nie widzieli ekranu. Odgadujecie układ ${teamGenitive[t]}.`,
+  guessTitle: (t: TeamName) => `Typuje ${t.full}`,
+  guessCover: (t: TeamName) =>
+    `Weźcie urządzenie tak, żeby rywale nie widzieli ekranu. Odgadujecie układ ${t.of}.`,
   startGuess: 'Zaczynamy typować',
   guessOwn: 'Dopasujcie numer swojego tematu do każdego tropu. Informator nie podpowiada.',
   guessRival: 'Dopasujcie numer tematu rywali do każdego tropu.',
@@ -86,23 +119,23 @@ export const text = {
 
   resultTitle: 'Układ odsłonięty',
   resultLead: 'Punkty policzone z typów. Jeśli coś się nie zgadza, możecie to poprawić.',
-  codeOf: (t: Team) => `Układ ${teamGenitive[t]}`,
+  codeOf: (t: TeamName) => `Układ ${t.of}`,
   guessed: (code: string) => `typ ${code}`,
-  slip: (t: Team) => `Wpadka ${teamGenitive[t]}`,
+  slip: (t: TeamName) => `Wpadka ${t.of}`,
   slipNote: 'Własna redakcja nie odgadła',
-  leak: (t: Team) => `Przeciek dla ${teamGenitive[t]}`,
+  leak: (t: TeamName) => `Przeciek dla ${t.of}`,
   leakNote: 'Rywale odgadli układ',
-  nextTurn: (t: Team) => `Teraz tura ${teamGenitive[t]}`,
+  nextTurn: (t: TeamName) => `Teraz tura ${t.of}`,
   nextRound: 'Następna runda',
   toTiebreak: 'Remis. Przejdź do dogrywki',
   endGame: 'Zakończ grę',
 
-  tiebreakTitle: (t: Team) => `Dogrywka: Redakcja ${teamName[t]}`,
+  tiebreakTitle: (t: TeamName) => `Dogrywka: ${t.full}`,
   tiebreakLead: 'Wpiszcie cztery tematy rywali. Kolejność i polskie znaki nie mają znaczenia.',
   topic: (n: number) => `Temat ${n}`,
   submit: 'Zatwierdź',
 
-  won: (t: Team) => `Wygrywa Redakcja ${teamName[t]}`,
+  won: (t: TeamName) => `Wygrywa ${t.full}`,
   draw: 'Remis',
   over: 'Koniec gry',
   afterRounds: (n: number) => (n === 1 ? 'Po 1 rundzie' : `Po ${n} rundach`),
@@ -135,7 +168,6 @@ export const text = {
     lobbyLead: 'Pozostali dołączą z zaproszenia albo po wpisaniu tego kodu.',
     invite: 'Wyślij zaproszenie',
     copied: 'Link skopiowany',
-    team: (t: Team) => `Redakcja ${teamName[t]}`,
     you: 'Ty',
     host: 'gospodarz',
     away: 'bez połączenia',
@@ -164,13 +196,13 @@ export const text = {
     leaveLobbyAsk: 'Wyjść? Twoje miejsce się zwolni.',
     leaveGameAsk: 'Wyjść? Miejsce poczeka, więc możesz wrócić do tej partii.',
 
-    topics: (t: Team) => `Tematy ${teamGenitive[t]}`,
+    topics: (t: TeamName) => `Tematy ${t.of}`,
     topicsLead: 'Zapiszcie je tak, żeby rywale nie widzieli ekranu.',
     toGame: 'Przejdź do gry',
     ourTopics: 'Nasze tematy',
 
     ownTurn: 'Wasza tura',
-    turnOf: (t: Team) => `Tura ${teamGenitive[t]}`,
+    turnOf: (t: TeamName) => `Tura ${t.of}`,
     needInformer: 'Kto teraz podpowiada? W każdej rundzie powinien to być ktoś inny.',
     claim: 'Ja podpowiadam',
     informerIs: (name: string) =>
@@ -255,7 +287,7 @@ export const text = {
     guessOwn: 'Odgadnijcie swój układ',
     guessOwnLead:
       'Dopasujcie numer tematu do każdego tropu. Zatwierdzić może każda osoba z redakcji.',
-    intercept: (t: Team) => `Przechwyćcie układ ${teamGenitive[t]}`,
+    intercept: (t: TeamName) => `Przechwyćcie układ ${t.of}`,
     interceptLead:
       'Porównajcie nowe tropy z archiwum rywali i zgadnijcie, do których numerów pasują.',
     onlyRead: (from: number) =>
@@ -265,19 +297,19 @@ export const text = {
     waitForGuess: 'Typ zatwierdzony. Czekamy na drugą redakcję.',
     noClue: 'brak tropu',
 
-    revealed: (t: Team, code: string) => `Układ ${teamGenitive[t]}: ${code}`,
-    ownOutcome: (t: Team, hit: boolean, guess: string | null) =>
+    revealed: (t: TeamName, code: string) => `Układ ${t.of}: ${code}`,
+    ownOutcome: (t: TeamName, hit: boolean, guess: string | null) =>
       hit
-        ? `${teamName[t]} odgadła swój układ`
-        : `Wpadka ${teamGenitive[t]}, ${guess ? `typ ${guess}` : 'brak typu'}`,
-    rivalOutcome: (t: Team, hit: boolean, guess: string | null) =>
+        ? `${t.subject} odgadła swój układ`
+        : `Wpadka ${t.of}, ${guess ? `typ ${guess}` : 'brak typu'}`,
+    rivalOutcome: (t: TeamName, hit: boolean, guess: string | null) =>
       hit
-        ? `Przeciek dla ${teamGenitive[t]}, trafiony typ`
-        : `${teamName[t]} nie przechwyciła układu, ${guess ? `typ ${guess}` : 'brak typu'}`,
+        ? `Przeciek dla ${t.of}, trafiony typ`
+        : `${t.subject} nie przechwyciła układu, ${guess ? `typ ${guess}` : 'brak typu'}`,
     next: 'Dalej',
     nextBy: (host: string) => `Dalej przejdzie ${host} albo zegar.`,
 
-    archive: (t: Team) => `Archiwum ${teamGenitive[t]}`,
+    archive: (t: TeamName) => `Archiwum ${t.of}`,
     ownArchive: 'Wasze tematy i tropy',
     rivalArchive: 'Tropy rywali',
     noClues: 'bez tropów',
@@ -333,11 +365,11 @@ export const shortRules: readonly string[] = [
 export const rules: readonly GuideEntry[] = [
   {
     title: 'Na żywo',
-    body: 'Zaczyna Poranna. Jej informator mówi tropy na głos i wszyscy je zapisują. Gdy układ jest już znany, to samo robi Wieczorna.',
+    body: 'Zaczyna jedna redakcja. Jej informator mówi tropy na głos i wszyscy je zapisują. Gdy układ jest już znany, to samo robi druga.',
   },
   {
     title: 'Przez internet',
-    body: 'Informatorzy obu redakcji piszą tropy jednocześnie, a potem wszyscy odgadują najpierw układ Porannej, a po nim Wieczornej. Redakcja naradza się na czacie, którego rywale nie widzą. Dziennik zapisuje wszystkie tropy, typy i układy, a przy rundzie stawia plus za przeciek i minus za wpadkę.',
+    body: 'Informatorzy obu redakcji piszą tropy jednocześnie, a potem wszyscy odgadują najpierw układ jednej redakcji, a po nim drugiej. Redakcja naradza się na czacie, którego rywale nie widzą. Dziennik zapisuje wszystkie tropy, typy i układy, a przy rundzie stawia plus za przeciek i minus za wpadkę.',
   },
   {
     title: 'Tropy',

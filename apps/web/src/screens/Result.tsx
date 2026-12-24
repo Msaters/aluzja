@@ -1,5 +1,6 @@
 import { type Draft, isComplete, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
 import { text } from '../text';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import { type MarkAction, Marks, nextLabel } from './Marks';
 import s from './Result.module.css';
@@ -13,6 +14,7 @@ interface ResultProps {
 
 /** Wynik policzony z typów. Pomyłkę we wpisywaniu można tu poprawić. */
 export function Result({ view, send }: ResultProps) {
+  const names = useTeamNames();
   const result = view.results.at(-1);
   return (
     <Screen>
@@ -22,7 +24,7 @@ export function Result({ view, send }: ResultProps) {
         <section
           className={`${ui.card} ${s.team}`}
           data-team={result.team}
-          aria-label={text.codeOf(result.team)}
+          aria-label={text.codeOf(names[result.team])}
         >
           <div className={s.top}>
             <TeamLabel team={result.team} />

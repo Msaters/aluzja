@@ -17,6 +17,7 @@ const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion('type', [
   just('leave'),
   z.object({ type: z.literal('remove'), playerId: text }),
   z.object({ type: z.literal('switchTeam'), team }),
+  z.object({ type: z.literal('setTeamName'), name: text }),
   z.object({ type: z.literal('setMode'), mode: z.enum(['online', 'live']) }),
   z.object({ type: z.literal('setTimer'), seconds: z.number().nullable() }),
   z.object({

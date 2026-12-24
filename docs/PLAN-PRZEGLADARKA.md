@@ -181,6 +181,7 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 - [x] Tropy, typowanie, przechwytywanie i odsłonięcie
 - [x] Narada redakcji (czat), dogrywka i koniec gry
 - [x] „Zasady w skrócie” na stronie startowej, przy dołączaniu i w lobby
+- [x] Własne nazwy drużyn we wszystkich trybach
 - [x] Dziennik jak na papierowej karcie: tropy obu redakcji, nasz typ, prawdziwy numer oraz plusy i minusy
 - [x] Teksty w jednym pliku, żeby później łatwo dodać angielski
 

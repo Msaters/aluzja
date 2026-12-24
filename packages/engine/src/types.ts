@@ -78,6 +78,9 @@ export interface Rules {
   readonly numbersOnly: boolean;
 }
 
+/** Nazwy wymyślone przez graczy. `null` oznacza nazwę domyślną. */
+export type TeamNames = Readonly<Record<Team, string | null>>;
+
 export type Winner = Team | 'draw';
 
 export interface State {
@@ -88,6 +91,7 @@ export interface State {
   /** Limit czasu na ruch w sekundach; `null` wyłącza zegar. */
   readonly timerSec: number | null;
   readonly rules: Rules;
+  readonly teamNames: TeamNames;
   /** Chwila (ms), po której serwer wyśle akcję `timeout`. */
   readonly deadline: number | null;
   readonly round: number;
@@ -108,6 +112,8 @@ export type Action =
   | { type: 'leave'; id: string }
   | { type: 'setConnected'; id: string; connected: boolean }
   | { type: 'switchTeam'; id: string; team: Team }
+  /** Zmienia nazwę własnej drużyny. Pusta przywraca domyślną. */
+  | { type: 'setTeamName'; id: string; name: string }
   | { type: 'setMode'; id: string; mode: Mode }
   | { type: 'setTimer'; id: string; seconds: number | null }
   | { type: 'setRules'; id: string; rules: Rules }

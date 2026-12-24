@@ -69,7 +69,9 @@ export class Room extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
-    this.saved = ctx.storage.kv.get<Saved>(KEY) ?? null;
+    const saved = ctx.storage.kv.get<Saved>(KEY);
+    // Pokoje założone przed zmianą gry dostają domyślne wartości nowych pól.
+    this.saved = saved ? { ...saved, state: { ...createState(), ...saved.state } } : null;
     this.chat = ctx.storage.kv.get<Chat>(CHAT_KEY) ?? NO_CHAT;
     this.fixConnections();
   }

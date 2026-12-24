@@ -4,6 +4,7 @@ import type { Event } from '../game/session';
 import { text } from '../text';
 import { HoldToReveal } from '../ui/HoldToReveal';
 import { SecretList } from '../ui/SecretList';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, Heading, Screen } from '../ui/ui';
 
 interface PassDeviceProps {
@@ -17,12 +18,15 @@ interface PassDeviceProps {
 
 /** Zasłona, przy której podchodzi redakcja po tematy albo informator po układ. */
 export function PassDevice({ what, team, peek, view, send }: PassDeviceProps) {
+  const names = useTeamNames();
   const [seen, setSeen] = useState(false);
   const codeLead = view.rules.numbersOnly ? text.codeLeadNumbers : text.codeLead;
 
   return (
     <Screen team={team}>
-      <Heading title={what === 'topics' ? text.topicsTitle(team) : text.codeTitle(team)}>
+      <Heading
+        title={what === 'topics' ? text.topicsTitle(names[team]) : text.codeTitle(names[team])}
+      >
         {what === 'topics' ? text.topicsLead : codeLead}
       </Heading>
       <HoldToReveal onSeen={() => setSeen(true)}>

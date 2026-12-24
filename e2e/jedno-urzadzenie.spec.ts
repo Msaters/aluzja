@@ -227,3 +227,32 @@ test('sekret zasłania się po utracie fokusu i działa z klawiatury', async ({ 
   await page.keyboard.up('Space');
   await expect(button(page, 'Zasłoń i przekaż dalej')).toBeEnabled();
 });
+
+test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Gra na jednym urządzeniu').click();
+  await page.getByLabel('Pierwsza drużyna').fill('Nocne Marki');
+  await page.getByLabel('Druga drużyna').fill('nocne marki');
+  await expect(page.getByRole('alert')).toHaveText('Drużyny muszą mieć różne nazwy.');
+  await expect(button(page, 'Zaczynamy')).toBeDisabled();
+  await page.getByLabel('Druga drużyna').fill('Bardzo Długie Nazwy!');
+  await checkScreen(page);
+  await button(page, 'Zaczynamy').click();
+
+  await handOver(page, 'Podchodzi drużyna Nocne Marki');
+  await handOver(page, 'Podchodzi drużyna Bardzo Długie Nazwy!');
+  await playTurn(page, 'drużyny Nocne Marki');
+  await expect(page.getByRole('region', { name: 'Bardzo Długie Nazwy!' })).toBeVisible();
+  await expect(page.getByText(/Porann|Wieczorn/)).toHaveCount(0);
+  await checkScreen(page);
+
+  // Nazwę można poprawić w trakcie partii, a puste pole przywraca domyślną.
+  await button(page, 'Ustawienia gry').click();
+  await expect(page.getByLabel('Pierwsza drużyna')).toHaveValue('Nocne Marki');
+  await page.getByLabel('Pierwsza drużyna').fill('');
+  await button(page, 'Zapisz i graj dalej').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tropy Porannej');
+  await page.reload();
+  await button(page, 'Wróć do partii').click();
+  await expect(page.getByRole('region', { name: 'Bardzo Długie Nazwy!' })).toBeVisible();
+});

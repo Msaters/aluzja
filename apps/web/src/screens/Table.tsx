@@ -1,6 +1,7 @@
 import { type Result, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
 import type { Event } from '../game/session';
-import { teamName, text } from '../text';
+import { text } from '../text';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, ConfirmLink, Heading, ScoreCard, Screen, ui } from '../ui/ui';
 import s from './Table.module.css';
 import { TurnEnd } from './TurnEnd';
@@ -9,6 +10,7 @@ import { TurnEnd } from './TurnEnd';
 const PEEKS = ['topics', 'code'] as const;
 
 export function History({ results }: { results: readonly Result[] }) {
+  const names = useTeamNames();
   const rounds = [...new Set(results.map((r) => r.round))];
   const code = (round: number, team: string) =>
     results.find((r) => r.round === round && r.team === team)?.code.join('-');
@@ -20,7 +22,7 @@ export function History({ results }: { results: readonly Result[] }) {
           <th scope="col">Runda</th>
           {TEAMS.map((t) => (
             <th scope="col" key={t}>
-              {teamName[t]}
+              {names[t].name}
             </th>
           ))}
         </tr>
@@ -49,16 +51,17 @@ interface TableProps {
 
 /** Ekran wspólny na czas rozmowy. Nie pokazuje żadnych sekretów. */
 export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
+  const names = useTeamNames();
   const counted = view.rules.scoring === 'guesses';
   return (
     <Screen>
       <span>{text.round(view.round)}</span>
-      <Heading title={text.tableTitle(view.active)}>
+      <Heading title={text.tableTitle(names[view.active])}>
         {counted && !waitsForGuess
           ? text.tableReady
           : rivalsGuess(view)
-            ? text.tableBoth(view.active)
-            : text.tableAlone(view.active)}
+            ? text.tableBoth(names[view.active])
+            : text.tableAlone(names[view.active])}
       </Heading>
       <div className={ui.pair}>
         {TEAMS.map((team) => (

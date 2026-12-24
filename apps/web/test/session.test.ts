@@ -122,9 +122,10 @@ it('ustawienia można zmienić w trakcie partii i wrócić do tej samej tury', (
   const open = go(before, { type: 'openSettings' });
   expect(go(open, { type: 'toTable' })).toEqual(before);
   const rules = { ...before.state.rules, scoring: 'guesses' } as const;
-  const after = go(open, { type: 'setRules', rules });
+  const teamNames = { morning: 'Nocne Marki', evening: null };
+  const after = go(open, { type: 'setRules', rules, teamNames });
   expect(after.step.kind).toBe('table');
-  expect(after.state).toEqual({ ...before.state, rules });
+  expect(after.state).toEqual({ ...before.state, rules, teamNames });
   expect(nextGuesser(after.state)).toBe('evening');
 });
 
@@ -200,6 +201,10 @@ it('partia przetrwa zapis, a uszkodzony lub zablokowany zapis nie psuje gry', ()
   const s = toTable(newSession(ctx));
   saveSession(s, store);
   expect(loadSession(store)).toEqual(s);
+  // Partia zapisana przed wprowadzeniem nazw drużyn gra dalej z domyślnymi.
+  const { teamNames, ...older } = s.state;
+  saveSession({ ...s, state: older as typeof s.state }, store);
+  expect(loadSession(store)?.state.teamNames).toEqual(teamNames);
   // Typ wpisywany w chwili odświeżenia wraca zasłonięty.
   const typing = go(
     toTable(withScoring('guesses')),
