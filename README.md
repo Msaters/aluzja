@@ -35,7 +35,7 @@ Na jednym komputerze wystarczą dwa okna przeglądarki, każde z innym imieniem.
 
 ### Instalacja jak aplikacja
 
-Na stronie startowej jest „Zainstaluj na tym urządzeniu”. Aluzja dostaje wtedy ikonę i własne okno, a gra na jednym urządzeniu działa bez internetu. Zajmuje się tym `apps/web/src/sw.js`, który istnieje tylko w zbudowanej grze: `npm run build`, a potem `npm run preview -w @przeciek/web`.
+Na stronie startowej jest „Zainstaluj na tym urządzeniu”. Aluzja dostaje wtedy ikonę i własne okno, a gra na jednym urządzeniu działa bez internetu. Chrome i Edge na komputerze od wersji 158 otwierają okienko instalacji od razu po kliknięciu. Android i starsze wersje pozwalają na to dopiero po około 30 sekundach na stronie, więc do tego czasu przycisk pokazuje instrukcję. iPhone zawsze wymaga menu „Udostępnij”. Zajmuje się tym `apps/web/src/sw.js`, który istnieje tylko w zbudowanej grze: `npm run build`, a potem `npm run preview -w @przeciek/web`.
 
 ### Próba na emulatorach
 

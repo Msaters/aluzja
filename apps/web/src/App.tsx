@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { type Event, nextGuesser, type Session, SHARED_DEVICE_RULES } from './game/session';
 import { useSession } from './game/useSession';
 import { useWakeLock } from './game/useWakeLock';
-import { useInstall } from './install';
+import { askToInstall, useInstall, waitsForPrompt } from './install';
 import { Join } from './room/Join';
 import { RoomScreen } from './room/RoomScreen';
 import { invitedTo, loadSeat } from './room/seat';
@@ -144,7 +144,17 @@ export function App() {
     );
   }
   if (place === 'install')
-    return <Guide title={text.install} entries={installing} onBack={() => setPlace('start')} />;
+    return (
+      <Guide title={text.install} entries={installing} onBack={() => setPlace('start')}>
+        {prompt ? (
+          <Button onClick={() => askToInstall().then((asked) => asked && setPlace('start'))}>
+            {text.installNow}
+          </Button>
+        ) : (
+          waitsForPrompt() && <p>{text.installWait}</p>
+        )}
+      </Guide>
+    );
   if (place === 'settings')
     return (
       <Settings
@@ -175,7 +185,7 @@ export function App() {
       onInstall={
         // Instalować można tylko stronę z bezpiecznego adresu, czyli nie w próbie po Wi-Fi.
         HAS_SERVER && window.isSecureContext && !installed
-          ? () => (prompt ? prompt.prompt() : setPlace('install'))
+          ? () => askToInstall().then((asked) => asked || setPlace('install'))
           : null
       }
     />

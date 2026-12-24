@@ -31,6 +31,9 @@ export const text = {
   details: 'Szczegóły',
   close: 'Zamknij',
   install: 'Zainstaluj na tym urządzeniu',
+  installNow: 'Zainstaluj',
+  installWait:
+    'Przeglądarka pozwala na instalację dopiero po około 30 sekundach na stronie. Gdy będzie gotowa, przycisk pojawi się tutaj. Jeśli masz już ikonę Aluzji, otwórz grę z niej.',
   back: 'Wróć',
 
   look: {

@@ -100,12 +100,14 @@ interface GuideProps {
   title: string;
   entries: readonly GuideEntry[];
   onBack: () => void;
+  children?: ReactNode;
 }
 
-export function Guide({ title, entries, onBack }: GuideProps) {
+export function Guide({ title, entries, onBack, children }: GuideProps) {
   return (
     <Screen>
       <Heading title={title} />
+      {children}
       <Entries entries={entries} />
       <div className={ui.actions}>
         <Button onClick={onBack}>{text.back}</Button>
