@@ -92,3 +92,19 @@ test('kreska pisania miga tylko w polach tekstowych', async ({ page }) => {
   );
   await expect(page.getByLabel('Twoje imię')).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
 });
+
+test('długie okno przewija się do końca, a „Zamknij” zostaje na górze', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 390, height: 420 });
+  await page.goto('/');
+  await button(page, /Zasady w skrócie/).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.hover();
+  await page.mouse.wheel(0, 5_000);
+  await expect
+    .poll(() => sheet.evaluate((e) => e.scrollHeight - e.clientHeight - e.scrollTop))
+    .toBeLessThan(2);
+  expect(await sheet.evaluate((e) => e.scrollTop)).toBeGreaterThan(50);
+  await expect(button(sheet, 'Zamknij')).toBeInViewport({ ratio: 1 });
+  await button(sheet, 'Zamknij').click();
+  await expect(sheet).toHaveCount(0);
+});

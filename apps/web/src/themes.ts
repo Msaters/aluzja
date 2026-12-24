@@ -519,7 +519,7 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
     leak: (t: TeamName) => `${capital(plus.one)} dla ${t.of}`,
 
     modeNotes: {
-      live: `Siedzicie razem. Tropy mówicie na głos i zapisujecie na kartkach. Wystarczy jeden telefon na ${group.to}.`,
+      live: `Siedzicie razem. Tropy mówicie na głos i zapisujecie na kartkach. Wystarczy jedno urządzenie albo po telefonie na ${group.to}.`,
       online: `Tropy piszecie w aplikacji, a dziennik zapisuje je razem z typami, układami i punktami. ${capital(group.one)} naradza się na czacie, ale możecie też siedzieć razem.`,
     } satisfies Record<Mode, string>,
     timerNote: {
@@ -528,7 +528,7 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
     } satisfies Record<Mode, string>,
     notReady: (min: number) =>
       min === 1
-        ? `W każdej ${group.in} musi być przynajmniej jedna osoba.`
+        ? `W każdej ${group.in} musi być przynajmniej jeden telefon.`
         : `W każdej ${group.in} muszą być przynajmniej ${min} osoby.`,
     informerMarks: `${whenDone}, wynik zaznaczy ${informer.one} na swoim telefonie.`,
     informerEnds: `${whenDone}, turę zakończy ${informer.one} na swoim telefonie.`,

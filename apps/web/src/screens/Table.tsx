@@ -1,5 +1,6 @@
-import { type Result, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
+import { type Result, rivalsGuess, speakerOf, TEAMS, type View } from '@przeciek/engine';
 import type { Event } from '../game/session';
+import { Clock } from '../room/Clock';
 import { text } from '../text';
 import { ModeSwitch } from '../ui/LookSetting';
 import { useTeamNames, useWording } from '../ui/theme';
@@ -54,6 +55,7 @@ interface TableProps {
 export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
   const words = useWording();
   const names = useTeamNames();
+  const speaker = speakerOf(view.players, view.active, view.round);
   const counted = view.rules.scoring === 'guesses';
   return (
     <Screen wide>
@@ -61,9 +63,11 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
         <div className={ui.column}>
           <div className={ui.top}>
             <span className={s.round}>{text.round(view.round)}</span>
+            <Clock timing={{ deadline: view.deadline, offset: 0 }} />
             <ModeSwitch />
           </div>
           <Heading title={text.tableTitle(names[view.active])}>
+            {speaker && `${text.speaks(speaker)} `}
             {counted && !waitsForGuess
               ? text.tableReady
               : rivalsGuess(view)
@@ -91,7 +95,6 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
           {view.results.length > 0 && <History results={view.results} />}
         </div>
         <div className={ui.column}>
-          {' '}
           <div className={ui.actions}>
             {counted ? (
               <Button onClick={() => send({ type: waitsForGuess ? 'openGuesses' : 'reveal' })}>

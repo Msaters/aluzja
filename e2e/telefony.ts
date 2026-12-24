@@ -72,7 +72,7 @@ export async function chooseTheme(page: Page, theme: string): Promise<void> {
   await page.goto('/');
   await button(page, 'Wygląd i motyw Opcje').click();
   const options = page.getByRole('dialog', { name: 'Opcje' });
-  await options.getByLabel('Motyw').selectOption({ label: theme });
+  await options.getByRole('combobox', { name: 'Motyw' }).selectOption({ label: theme });
   await checkScreen(page);
   await button(options, 'Zamknij').click();
 }

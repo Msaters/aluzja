@@ -1,4 +1,4 @@
-import type { Team, View } from '@przeciek/engine';
+import { speakerOf, type Team, type View } from '@przeciek/engine';
 import { useState } from 'react';
 import type { Event } from '../game/session';
 import { text } from '../text';
@@ -21,14 +21,25 @@ export function PassDevice({ what, team, peek, view, send }: PassDeviceProps) {
   const words = useWording();
   const names = useTeamNames();
   const [seen, setSeen] = useState(false);
+  const speaker = speakerOf(view.players, team, view.round);
   const codeLead = view.rules.numbersOnly ? text.codeLeadNumbers : text.codeLead;
 
   return (
     <Screen team={team} split>
       <Heading
-        title={what === 'topics' ? text.topicsTitle(names[team]) : words.codeTitle(names[team])}
+        title={
+          what === 'topics'
+            ? text.topicsTitle(names[team])
+            : speaker
+              ? text.comesUp(speaker)
+              : words.codeTitle(names[team])
+        }
       >
-        {what === 'topics' ? text.topicsLead : codeLead}
+        {what === 'topics'
+          ? text.topicsLead
+          : speaker
+            ? `${text.turnFor(names[team])} ${codeLead}`
+            : codeLead}
       </Heading>
       <HoldToReveal count={what === 'topics' ? 4 : 3} onSeen={() => setSeen(true)}>
         <SecretList what={what} team={team} view={view} />

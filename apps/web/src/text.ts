@@ -91,7 +91,7 @@ export const text = {
   optionsNote: 'Wygląd i motyw',
   theme: 'Motyw',
   themeNote:
-    'Zmienia nazwy drużyn i opisy w nowych partiach na tym urządzeniu oraz w pokojach, które prowadzisz.',
+    'Zmienia nazwy drużyn i opisy na tym urządzeniu. Przez internet cały pokój widzi motyw gospodarza.',
   themePlus: (name: string) => `plus: ${name}`,
   themeMinus: (name: string) => `minus: ${name}`,
   scoring: 'Liczenie punktów',
@@ -111,6 +111,9 @@ export const text = {
   toTable: 'Wróć do stołu',
 
   topicsTitle: (t: TeamName) => `Podchodzi ${t.full}`,
+  comesUp: (name: string) => `Podchodzi ${name}`,
+  turnFor: (t: TeamName) => `Kolej ${t.of}.`,
+  speaks: (name: string) => `Podpowiada ${name}.`,
   topicsLead: 'Razem albo po jednej osobie. Zapamiętajcie lub zapiszcie swoje cztery hasła.',
   codeLead: 'Tylko jedna osoba, w każdej rundzie inna. Podaj po jednym tropie w tej kolejności.',
   codeLeadNumbers:
@@ -189,6 +192,15 @@ export const text = {
 
     lobby: 'Pokój',
     lobbyLead: 'Pozostali dołączą z zaproszenia albo po wpisaniu tego kodu.',
+    lobbyAlone: 'Gracie na tym urządzeniu i podajecie je sobie.',
+    lobbyLive: 'Każda drużyna gra na swoim telefonie.',
+    addPhone: 'Dołącz drugi telefon',
+    startHere: 'Gramy na tym urządzeniu',
+    guestPlaceholder: 'Imię',
+    guestName: (t: TeamName) => `Dopisz osobę: ${t.full}`,
+    addGuest: (t: TeamName) => `+ Dodaj: ${t.full}`,
+    removeGuest: (name: string) => `Usuń: ${name}`,
+    nameTaken: 'Takie imię już jest.',
     invite: 'Wyślij zaproszenie',
     copied: 'Link skopiowany',
     you: 'Ty',
@@ -214,6 +226,7 @@ export const text = {
     ownTurn: 'Wasza tura',
     turnOf: (t: TeamName) => `Tura ${t.of}`,
     needInformer: 'Kto teraz podpowiada? W każdej rundzie powinien to być ktoś inny.',
+    nowSpeaks: (name: string) => `Teraz podpowiada ${name}.`,
     claim: 'Ja podpowiadam',
     informs: 'podpowiada',
     informerIs: (name: string) =>

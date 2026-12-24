@@ -87,5 +87,12 @@ export function useRoom() {
     setRoom(null);
   }, [room]);
 
-  return { room, problem, enter, create, send, leave };
+  /** Odchodzi od pokoju, ale zostawia w nim miejsce, na które można wrócić ze startu. */
+  const pause = useCallback(() => {
+    connection.current?.close();
+    showInAddress(null);
+    setRoom(null);
+  }, []);
+
+  return { room, problem, enter, create, send, leave, pause };
 }

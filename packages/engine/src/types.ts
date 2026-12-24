@@ -26,6 +26,8 @@ export interface Player {
   readonly name: string;
   readonly team: Team;
   readonly connected: boolean;
+  /** Wpisany przez gospodarza: gra przy cudzym telefonie, więc nie ma swojego widoku. */
+  readonly guest?: true;
 }
 
 /** `null` oznacza brak rozstrzygnięcia: nikt nie typował albo nie dopisano wyniku. */
@@ -147,6 +149,8 @@ export type Action =
   | { type: 'start'; id: string }
   | { type: 'submitClues'; id: string; clues: readonly string[] }
   | { type: 'remove'; id: string; playerId: string }
+  /** Na żywo gospodarz może wpisać osoby, które nie mają własnego telefonu. */
+  | { type: 'addGuest'; id: string; team: Team; name: string }
   | { type: 'replaceInformer'; team: Team }
   | { type: 'replaceHost' }
   | { type: 'claimInformer'; id: string }

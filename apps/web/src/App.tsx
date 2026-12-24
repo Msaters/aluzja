@@ -96,7 +96,7 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
 export function App() {
   const { session, send, start } = useSession();
   const { installed, prompt } = useInstall();
-  const { room, problem, enter, create, send: sendToRoom, leave } = useRoom();
+  const { room, problem, enter, create, send: sendToRoom, leave, pause } = useRoom();
   const [place, setPlace] = useState<'start' | 'install' | 'settings' | 'game' | 'join'>(() =>
     invitedTo() ? 'join' : 'start',
   );
@@ -124,6 +124,11 @@ export function App() {
       <RoomScreen
         room={room}
         send={sendToRoom}
+        onPlayHere={(setup) => {
+          pause();
+          start(setup);
+          setPlace('game');
+        }}
         onLeave={() => {
           leave();
           setPlace('start');
@@ -153,7 +158,7 @@ export function App() {
         initialNames={session?.state.teamNames ?? NO_TEAM_NAMES}
         confirmLabel={text.startGame}
         onConfirm={(rules, teamNames) => {
-          start(rules, teamNames);
+          start({ rules, teamNames });
           setPlace('game');
         }}
         onBack={() => setPlace('start')}

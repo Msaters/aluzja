@@ -1,6 +1,12 @@
-import type { Rules, TeamNames } from '@przeciek/engine';
 import { useCallback, useEffect, useState } from 'react';
-import { advance, browserContext, type Event, newSession, type Session } from './session';
+import {
+  advance,
+  browserContext,
+  type Event,
+  newSession,
+  type Session,
+  type Setup,
+} from './session';
 import { loadSession, saveSession } from './storage';
 import { words } from './words';
 
@@ -19,11 +25,10 @@ export function useSession() {
     [session],
   );
   const start = useCallback(
-    (rules: Rules, teamNames: TeamNames) =>
+    (setup: Setup) =>
       setSession(
         newSession(browserContext(words), {
-          rules,
-          teamNames,
+          ...setup,
           usedWords: session?.state.usedWords ?? [],
         }),
       ),

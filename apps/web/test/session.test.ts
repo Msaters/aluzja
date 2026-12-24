@@ -224,3 +224,17 @@ it('partia przetrwa zapis, a uszkodzony lub zablokowany zapis nie psuje gry', ()
   expect(loadSession(blocked)).toBeNull();
   expect(() => saveSession(s, blocked)).not.toThrow();
 });
+
+it('partia z poczekalni zna imiona i pilnuje czasu od początku każdej tury', () => {
+  const at = (now: number) => ({ ...ctx, now });
+  const names = { morning: ['Ola', 'Ewa'], evening: ['Jan'] };
+  let s = newSession(at(0), { timerSec: 60, names });
+  expect(s.state.players.map((p) => `${p.team} ${p.name}`)).toEqual([
+    'morning Ola',
+    'evening Jan',
+    'morning Ewa',
+  ]);
+  s = advance(advance(s, pass, at(20_000)), pass, at(50_000));
+  expect(s.step.kind).toBe('code');
+  expect(s.state.deadline).toBe(110_000);
+});

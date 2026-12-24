@@ -1,4 +1,4 @@
-import { rivalsGuess, TEAMS, type View } from '@przeciek/engine';
+import { rivalsGuess, speakerOf, TEAMS, type View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
 import { Board } from '../screens/Board';
@@ -57,6 +57,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
 
   const own = team === target;
   const informer = view.players.find((p) => p.id === turn.informerId);
+  const speaker = speakerOf(view.players, target, view.round);
   const isInformer = informer?.id === view.you;
   const both = rivalsGuess(view);
 
@@ -67,12 +68,14 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
 
   const lead = own
     ? !informer
-      ? text.room.needInformer
+      ? speaker
+        ? text.room.nowSpeaks(speaker)
+        : text.room.needInformer
       : isInformer
         ? rules.numbersOnly
           ? text.codeLeadNumbers
           : text.codeLead
-        : text.room.informerIs(informer.name)
+        : text.room.informerIs(speaker ?? informer.name)
     : both
       ? text.room.rivalsTurn
       : text.room.rivalsTurnListen;
