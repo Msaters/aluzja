@@ -51,13 +51,15 @@ function Ask({ title, note, yes, onYes, onNo }: AskProps) {
 export interface GameToolsProps {
   /** W pokoju wychodzi się z miejsca przy stole, a na jednym urządzeniu z partii. */
   room?: boolean;
+  /** Czy partia toczy się przez internet, z czatem w aplikacji. */
+  online?: boolean;
   onSettings?: (() => void) | undefined;
   onEnd?: (() => void) | undefined;
   onLeave: () => void;
 }
 
 /** Rzadziej używane przyciski jako małe ikony, takie same na każdym ekranie gry. */
-export function GameTools({ room, onSettings, onEnd, onLeave }: GameToolsProps) {
+export function GameTools({ room, online, onSettings, onEnd, onLeave }: GameToolsProps) {
   const [open, setOpen] = useState<'look' | 'end' | 'leave' | null>(null);
   const next = useDark() ? 'light' : 'dark';
   const close = () => setOpen(null);
@@ -77,7 +79,7 @@ export function GameTools({ room, onSettings, onEnd, onLeave }: GameToolsProps) 
       <Tool icon="exit" label={leave.label} onClick={() => setOpen('leave')} />
       {open === 'look' && (
         <Sheet title={text.look.title} onClose={close}>
-          <LookSetting bare />
+          <LookSetting bare chat={online === true} />
         </Sheet>
       )}
       {open === 'end' && onEnd && <Ask {...endAsk} onYes={onEnd} onNo={close} />}

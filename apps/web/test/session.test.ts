@@ -201,11 +201,11 @@ it('partia przetrwa zapis, a uszkodzony lub zablokowany zapis nie psuje gry', ()
   const s = toTable(newSession(ctx));
   saveSession(s, store);
   expect(loadSession(store)).toEqual(s);
-  // Partia zapisana przed wprowadzeniem nazw drużyn, paczek haseł i motywów gra dalej z domyślnymi.
+  // Partia zapisana przed wprowadzeniem nazw drużyn i paczek haseł gra dalej z domyślnymi.
   const { teamNames, rules, ...older } = s.state;
-  const { packs, theme, ...olderRules } = rules;
+  const { packs, ...olderRules } = rules;
   saveSession({ ...s, state: { ...older, rules: olderRules } as typeof s.state }, store);
-  expect(loadSession(store)?.state).toMatchObject({ teamNames, rules: { ...rules, packs, theme } });
+  expect(loadSession(store)?.state).toMatchObject({ teamNames, rules: { ...rules, packs } });
   // Typ wpisywany w chwili odświeżenia wraca zasłonięty.
   const typing = go(
     toTable(withScoring('guesses')),

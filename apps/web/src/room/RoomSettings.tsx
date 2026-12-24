@@ -1,4 +1,4 @@
-import type { Rules, Theme, View } from '@przeciek/engine';
+import type { Rules, View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
 import { PackSetting } from '../screens/PackSetting';
@@ -10,16 +10,14 @@ import { TimerSetting } from './TimerSetting';
 interface RoomSettingsProps {
   view: View;
   send: (message: ClientMessage) => boolean;
-  /** Motyw z opcji gospodarza. W lobby może jeszcze nie być go w widoku. */
-  theme?: Theme;
   onDone: () => void;
 }
 
 /** Ustawienia zmienia gospodarz, a pozostali od razu widzą skutek. */
-export function RoomSettings({ view, send, theme = view.rules.theme, onDone }: RoomSettingsProps) {
+export function RoomSettings({ view, send, onDone }: RoomSettingsProps) {
   // Zasady idą na serwer w całości, więc kolejna zmiana wychodzi od poprzedniej, a nie od widoku,
   // który jeszcze nie wrócił.
-  const [rules, setRules] = useState({ ...view.rules, theme });
+  const [rules, setRules] = useState(view.rules);
   const change = (next: Rules) => {
     if (send({ type: 'setRules', rules: next })) setRules(next);
   };

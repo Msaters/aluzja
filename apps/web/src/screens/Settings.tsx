@@ -12,10 +12,10 @@ import {
 } from '@przeciek/engine';
 import { useState } from 'react';
 import { text } from '../text';
-import { teamNamesOf } from '../themes';
 import { LookSetting, ModeSwitch } from '../ui/LookSetting';
-import { GameTheme, useWording } from '../ui/theme';
+import { TeamNamesContext } from '../ui/teamNames';
 import { ActionBar, Button, Choice, Group, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { teamNamesOf, words } from '../wording';
 import { PackSetting } from './PackSetting';
 import s from './Settings.module.css';
 
@@ -64,7 +64,6 @@ interface RulesFormProps {
 
 /** Zasady wybierane przed startem, bez paczek haseł. Obowiązują całą partię i rewanże. */
 export function RulesForm({ rules, online = false, onChange }: RulesFormProps) {
-  const words = useWording();
   const change = (patch: Partial<Rules>) => onChange({ ...rules, ...patch });
   return (
     <Group>
@@ -127,14 +126,14 @@ export function Settings({
 }: SettingsProps) {
   const [rules, setRules] = useState(initial);
   const [names, setNames] = useState(initialNames);
-  const defaults = teamNamesOf(NO_TEAM_NAMES, rules.theme);
+  const defaults = teamNamesOf(NO_TEAM_NAMES);
   const cleaned = {
     morning: tidy(names.morning ?? '') || null,
     evening: tidy(names.evening ?? '') || null,
   };
   const same = sameTeamNames(cleaned);
   return (
-    <GameTheme theme={rules.theme} teamNames={cleaned}>
+    <TeamNamesContext value={teamNamesOf(cleaned)}>
       <Screen wide>
         <div className={ui.bar}>
           <LinkButton onClick={onBack}>{text.back}</LinkButton>
@@ -188,6 +187,6 @@ export function Settings({
           </Button>
         </ActionBar>
       </Screen>
-    </GameTheme>
+    </TeamNamesContext>
   );
 }

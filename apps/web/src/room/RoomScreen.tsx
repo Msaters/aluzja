@@ -5,9 +5,9 @@ import { Finished, Tiebreak } from '../screens/End';
 import { Result } from '../screens/Result';
 import { text } from '../text';
 import { GameBar, RoundLabel } from '../ui/GameBar';
-import { GameTheme, useTeamNames } from '../ui/theme';
-import { loadTheme } from '../ui/themeChoice';
+import { TeamNamesContext, useTeamNames } from '../ui/teamNames';
 import { Button, ConfirmLink, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { teamNamesOf } from '../wording';
 import { Archive } from './Archive';
 import { Chat } from './Chat';
 import { Clock, type Timing } from './Clock';
@@ -32,7 +32,7 @@ function Phase({ code, view, chat, timing, send, onPlayHere, onLeave }: PhasePro
   const names = useTeamNames();
   const online = view.mode === 'online';
   const bar = (
-    <GameBar room onLeave={onLeave}>
+    <GameBar room online={online} onLeave={onLeave}>
       <RoundLabel round={view.round} />
     </GameBar>
   );
@@ -127,10 +127,8 @@ export function RoomScreen({ room, send, onPlayHere, onLeave }: RoomScreenProps)
         <LinkButton onClick={onLeave}>{text.back}</LinkButton>
       </Screen>
     );
-  // Na żywo każdy patrzy na swój ekran, więc widzi swój motyw. Przez internet wszyscy mają motyw gospodarza.
-  const theme = view.mode === 'live' ? loadTheme() : view.rules.theme;
   return (
-    <GameTheme theme={theme} teamNames={view.teamNames}>
+    <TeamNamesContext value={teamNamesOf(view.teamNames)}>
       {status === 'lost' && (
         <p className={s.lost} role="status">
           {text.room.lost}
@@ -145,6 +143,6 @@ export function RoomScreen({ room, send, onPlayHere, onLeave }: RoomScreenProps)
         onPlayHere={onPlayHere}
         onLeave={onLeave}
       />
-    </GameTheme>
+    </TeamNamesContext>
   );
 }

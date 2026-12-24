@@ -7,7 +7,6 @@ import { Button, Heading, Screen, Sheet, ui } from '../ui/ui';
 import { Entries } from './Entries';
 import { HowTo } from './HowTo';
 import s from './Start.module.css';
-import { ThemeSetting } from './ThemeSetting';
 
 interface TileProps {
   n: number;
@@ -98,10 +97,7 @@ export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, instal
           </Tile>
           {options && (
             <Sheet title={text.options} onClose={() => setOptions(false)}>
-              <div className={s.options}>
-                <LookSetting />
-                <ThemeSetting />
-              </div>
+              <LookSetting chat={onRoom !== null} />
             </Sheet>
           )}
         </div>

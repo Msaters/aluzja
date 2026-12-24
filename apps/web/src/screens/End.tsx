@@ -3,8 +3,9 @@ import type { ReactNode } from 'react';
 import { HAS_SERVER } from '../server';
 import { text } from '../text';
 import { Icon } from '../ui/Icon';
-import { useTeamNames, useWording } from '../ui/theme';
+import { useTeamNames } from '../ui/teamNames';
 import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
+import { words } from '../wording';
 import s from './End.module.css';
 import { RateWords } from './RateWords';
 
@@ -55,7 +56,6 @@ interface FinishedProps {
 }
 
 export function Finished({ view, topics, children }: FinishedProps) {
-  const words = useWording();
   const names = useTeamNames();
   const { winner } = view;
   const decided = winner === 'morning' || winner === 'evening';

@@ -15,7 +15,7 @@ export function loadSession(store: () => Store = () => localStorage): Session | 
       return null;
     // Po odświeżeniu nie wiadomo, kto trzyma urządzenie, więc typy znów są zasłonięte.
     const { step, ...rest } = saved.session as Session;
-    // Partie zapisane, zanim doszły nazwy drużyn, paczki haseł i motywy, grają dalej z domyślnymi.
+    // Partie zapisane, zanim doszły nazwy drużyn i paczki haseł, grają dalej z domyślnymi.
     const state = {
       ...rest.state,
       teamNames: rest.state.teamNames ?? NO_TEAM_NAMES,

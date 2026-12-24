@@ -46,7 +46,7 @@ test('kolory jak w systemie zmieniają się razem z nim', async ({ page }) => {
   await expect.poll(() => look(page)).toBe('skupienie light');
 
   // Wybrany na stałe jasny ekran nie słucha systemu.
-  await button(page, 'Wygląd i motyw Opcje').click();
+  await button(page, 'Wygląd gry Opcje').click();
   await button(page, 'Kolory: Jasne').click();
   await checkScreen(page);
   await button(page, 'Zamknij').click();

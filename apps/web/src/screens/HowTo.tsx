@@ -1,8 +1,8 @@
 import { type ReactNode, useState } from 'react';
 import { text } from '../text';
 import { Icon } from '../ui/Icon';
-import { useWording } from '../ui/theme';
 import { LinkButton, Sheet } from '../ui/ui';
+import { HIT, words } from '../wording';
 import { Entries } from './Entries';
 import s from './HowTo.module.css';
 
@@ -25,7 +25,6 @@ function Guess({ code, label, done }: { code: readonly number[]; label: string; 
 
 /** Zasady na jednym przykładzie, pokazane tymi samymi kartami, których używa gra. */
 function Example() {
-  const words = useWording();
   const steps = [
     {
       body: words.howTo.topics,
@@ -91,8 +90,8 @@ function Example() {
       picture: (
         <div className={s.end}>
           <p>
-            <Icon name={words.plusIcon} />
-            <Icon name={words.plusIcon} />
+            <Icon name={HIT} />
+            <Icon name={HIT} />
             {words.howTo.win}
           </p>
           <p>
@@ -122,7 +121,6 @@ function Example() {
 
 /** Zasady w oknie. Otwiera je link albo przycisk podany w `trigger`. */
 export function HowTo({ trigger }: { trigger?: (open: () => void) => ReactNode }) {
-  const words = useWording();
   const [open, setOpen] = useState(false);
   return (
     <>

@@ -333,11 +333,19 @@
   font-weight: 600;
 }
 
-.chat {
+.chat,
+.talk {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.chat {
   padding: 14px 16px;
+}
+
+.chat > .talk {
+  flex: 1;
 }
 
 .chat h2 {
@@ -346,7 +354,7 @@
   font-weight: 600;
 }
 
-.chat [role="log"] {
+.talk [role="log"] {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -355,16 +363,16 @@
   overflow-wrap: anywhere;
 }
 
-.chat [role="log"] p {
+.talk [role="log"] p {
   margin: 0;
 }
 
-.chat form {
+.talk form {
   display: flex;
   gap: 8px;
 }
 
-.chat input {
+.talk input {
   flex: 1;
   min-width: 0;
   height: 48px;
@@ -376,7 +384,7 @@
   font: 500 16px var(--font);
 }
 
-.chat button {
+.talk button {
   min-height: 48px;
   padding: 0 16px;
   border: 1px solid var(--ink);
@@ -409,8 +417,28 @@
   white-space: nowrap;
 }
 
+.peek > svg {
+  flex: none;
+}
+
+/* Kropka: przyszła wiadomość, której nikt tu jeszcze nie otworzył. */
+.peek[data-new="true"] {
+  border-color: var(--team, var(--ink));
+  font-weight: 600;
+}
+
+.peek[data-new="true"]::after {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--team, var(--ink));
+}
+
 @media (min-width: 1000px) {
-  .peek {
+  .peek[data-small="false"] {
     display: none;
   }
 

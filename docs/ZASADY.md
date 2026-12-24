@@ -16,22 +16,6 @@ Gra mówi zwykłymi słowami, bez przebrania i bez fabuły.
 | Odgadnięcie układu rywali  | Trafienie                |
 | Błąd we własnej drużynie   | Pomyłka                  |
 
-Tak jest domyślnie. Dla chętnych jest osiem motywów, schowanych w „Opcjach” na stronie startowej. Wybór zapisuje się na urządzeniu i działa w nowych partiach. Na żywo każde urządzenie ma swój motyw, a przez internet cały pokój widzi motyw gospodarza, żeby wszyscy mówili tak samo. Zmienia nazwy drużyn i ich znaki, nazwy roli, plusa i minusa oraz opisy sytuacji. Hasło, skojarzenie, układ i zasady są wszędzie te same. Własna nazwa drużyny ma pierwszeństwo przed nazwą z motywu.
-
-| Motyw            | Drużyny                       | Podpowiada     | Plus      | Minus      |
-| ---------------- | ----------------------------- | -------------- | --------- | ---------- |
-| Bez motywu       | Drużyna A i Drużyna B         | Podpowiadający | Trafienie | Pomyłka    |
-| Przeciek         | Redakcje: Poranna i Wieczorna | Informator     | Przeciek  | Wpadka     |
-| Trzy po trzy     | Ekipy: Trele i Morele         | Gawędziarz     | Olśnienie | Gafa       |
-| Cynk             | Pracownie: Miedź i Kobalt     | Laborant       | Cynk      | Niewypał   |
-| Podsłuch         | Stacje: Szepty i Echa         | Nadawca        | Podsłuch  | Zakłócenie |
-| Zmowa            | Szajki: Lisy i Kruki          | Herszt         | Donos     | Wsypa      |
-| Na cztery wiatry | Załogi: Halny i Bryza         | Sternik        | Podmuch   | Mielizna   |
-| Gołębnik         | Gromady: Sroki i Gołębie      | Posłaniec      | List      | Zguba      |
-| Drugie dno       | Siatki: Walizki i Parasole    | Przemytnik     | Rewizja   | Konfiskata |
-
-Wszystkie słowa motywów są w pliku `apps/web/src/themes.ts`.
-
 Stan nazwy na 24 grudnia 2026: w polskim App Store nie ma aplikacji „Aluzja”, a wyszukiwarka nie pokazała gry o tej nazwie. Domena `aluzja.app` była wolna, a `aluzja.pl` i `aluzja.com` są zajęte. Przed publikacją w sklepach trzeba jeszcze sprawdzić Google Play i rejestry znaków towarowych.
 
 ## Zasady gry
@@ -181,7 +165,7 @@ Strona internetowa działa też jako aplikacja: można ją zainstalować na Andr
 
 Ustalone 24 grudnia 2026:
 
-- Gra nazywa się Aluzja i domyślnie mówi zwykłymi słowami. Motywy zostają jako dodatek.
+- Gra nazywa się Aluzja i mówi zwykłymi słowami. Osiem motywów zostało usuniętych.
 - Adres gry to `gra.aluzja.workers.dev`.
 - Gra jest po polsku.
 - Aplikacja mobilna działa na Androidzie i iPhonie.

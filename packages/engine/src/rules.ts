@@ -7,7 +7,6 @@ import {
   type Rules,
   type Score,
   type Team,
-  THEMES,
   type Winner,
   type Word,
 } from './types';
@@ -21,7 +20,6 @@ export const DEFAULT_RULES: Rules = {
   rivalsFrom: 2,
   numbersOnly: false,
   packs: ['klasyczna'],
-  theme: 'zwykly',
 };
 export const MIN_LIMIT = 1;
 export const MAX_LIMIT = 5;
@@ -183,7 +181,6 @@ export const areRulesValid = ({
   rivalsFrom,
   numbersOnly,
   packs,
-  theme,
 }: Rules): boolean =>
   ['guesses', 'marks', 'none'].includes(scoring) &&
   [leaks, slips].every((n) => Number.isInteger(n) && n >= MIN_LIMIT && n <= MAX_LIMIT) &&
@@ -191,8 +188,7 @@ export const areRulesValid = ({
   typeof numbersOnly === 'boolean' &&
   packs.length > 0 &&
   new Set(packs).size === packs.length &&
-  packs.every((pack) => PACKS.includes(pack)) &&
-  THEMES.includes(theme);
+  packs.every((pack) => PACKS.includes(pack));
 
 /** Czy w tej rundzie układ odgadują też rywale. */
 export const rivalsGuess = ({ round, rules }: { round: number; rules: Rules }): boolean =>

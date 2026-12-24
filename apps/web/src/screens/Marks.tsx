@@ -7,9 +7,9 @@ import {
   verdict,
 } from '@przeciek/engine';
 import { text } from '../text';
-import { teamNamesOf } from '../themes';
-import { useTeamNames, useWording } from '../ui/theme';
+import { useTeamNames } from '../ui/teamNames';
 import { Tick } from '../ui/ui';
+import { teamNamesOf, words } from '../wording';
 import s from './Marks.module.css';
 
 /** Poprawka wyniku jednego układu. */
@@ -51,7 +51,6 @@ interface MarksProps {
 
 /** Wpadka i przeciek do zaznaczenia jednym dotknięciem. */
 export function Marks({ target, outcomes: { own, rival }, withRival, guesses, send }: MarksProps) {
-  const words = useWording();
   const names = useTeamNames();
   // Przy wpisanym typie opis punktu brzmiałby jak wynik, nawet gdy pole nie jest zaznaczone.
   const note = (base: string, guess?: string | null) => (guess ? text.guessed(guess) : base);
@@ -81,7 +80,7 @@ export function Marks({ target, outcomes: { own, rival }, withRival, guesses, se
 
 /** Dokąd prowadzi zakończenie tury, z uwzględnieniem zaznaczonych już punktów. */
 export function nextLabel({ active, score, round, rules, teamNames }: View): string {
-  if (active === 'morning') return text.nextTurn(teamNamesOf(teamNames, rules.theme).evening);
+  if (active === 'morning') return text.nextTurn(teamNamesOf(teamNames).evening);
   const outcome = verdict(score, round, rules);
   if (outcome === 'continue') return text.nextRound;
   return outcome === 'tiebreak' ? text.toTiebreak : text.endGame;

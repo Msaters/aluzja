@@ -1,6 +1,6 @@
 import type { ErrorCode, Mode, Pack } from '@przeciek/engine';
 import type { Browser } from './install';
-import type { Mode as LookMode, Style } from './ui/look';
+import type { ChatSize, Mode as LookMode, Style } from './ui/look';
 
 /** Wszystkie teksty gry w jednym miejscu, żeby łatwo je poprawiać i kiedyś przetłumaczyć. */
 
@@ -62,6 +62,11 @@ export const text = {
     } satisfies Record<Style, string>,
     mode: (name: string) => `Kolory: ${name}`,
     switchTo: (name: string) => `${name} kolory`,
+    chat: 'Czat w grze przez internet',
+    chatNote:
+      'Mały pokazuje tylko ostatnią wiadomość. Wystarczy, gdy rozmawiacie na przykład na Discordzie.',
+    chatSize: (name: string) => `Czat: ${name}`,
+    chats: { full: 'Pełny', small: 'Mały' } satisfies Record<ChatSize, string>,
     modes: { system: 'Jak w systemie', light: 'Jasne', dark: 'Ciemne' } satisfies Record<
       LookMode,
       string
@@ -106,12 +111,7 @@ export const text = {
     trudne: 'Same pojęcia, na przykład ironia, przypadek, wstyd',
   } satisfies Record<Pack, string>,
   options: 'Opcje',
-  optionsNote: 'Wygląd i motyw',
-  theme: 'Motyw',
-  themeNote:
-    'Zmienia nazwy drużyn i opisy na tym urządzeniu. Przez internet cały pokój widzi motyw gospodarza.',
-  themePlus: (name: string) => `plus: ${name}`,
-  themeMinus: (name: string) => `minus: ${name}`,
+  optionsNote: 'Wygląd gry',
   scoring: 'Liczenie punktów',
   scoringNames: { marks: 'Ręcznie', guesses: 'Automatycznie', none: 'Bez punktów' },
   rivalsFrom: 'Rywale zgadują od rundy',
@@ -346,6 +346,7 @@ export const text = {
 
     messages: 'Wiadomości',
     toChat: (last: string) => `Przejdź do czatu. ${last}`,
+    openChat: (line: string) => `Otwórz czat. ${line}`,
     chatEmpty: 'Rywale nie widzą tego, co tu napiszecie.',
     chatMuted: 'Napiszesz, gdy Twój układ zostanie odsłonięty.',
     send: 'Wyślij',

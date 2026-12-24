@@ -2,7 +2,6 @@ import { type Browser, expect, type Locator, type Page, test } from '@playwright
 import {
   button,
   checkScreen,
-  chooseTheme,
   closePhones,
   createRoom,
   joinByLink,
@@ -30,12 +29,10 @@ async function onlineGame(
   browser: Browser,
   settings: string[] = [],
   time = '1:30',
-  theme?: string,
 ): Promise<Phones> {
   const list = await Promise.all(NAMES.map(() => phone(browser)));
   const phones = Object.fromEntries(NAMES.map((n, i) => [n, list[i]])) as Phones;
   const host = phones.Ola.page;
-  if (theme) await chooseTheme(host, theme);
   const link = await createRoom(host, 'Ola');
   await button(host, 'Tryb gry: Przez internet').click();
   await expect(host.getByText('muszą być przynajmniej 2 osoby')).toBeVisible();
@@ -292,40 +289,32 @@ test('cała partia przez internet: skojarzenia, czat, wpadka i przeciek', async 
   expect((await ownTopics(page('Ola'), 'drużyny A')).some((t) => topics.includes(t))).toBe(false);
 });
 
-test('motyw gospodarza zmienia słowa i znaki u wszystkich graczy', async ({ browser }) => {
+test('jedna pomyłka kończy partię, a wynik opisują zwykłe zdania', async ({ browser }) => {
   test.setTimeout(60_000);
-  const phones = await onlineGame(browser, ['Zakłócenia do przegranej: 1'], '1:30', 'Podsłuch');
+  const phones = await onlineGame(browser, ['Pomyłki do przegranej: 1']);
   const page = (name: Name) => phones[name].page;
   const [m1, m2] = await informerOf(phones, ['Ola', 'Ewa']);
   const [e1, e2] = await informerOf(phones, ['Jan', 'Adam']);
-  await expect(page(m2).getByLabel('Napisz do stacji')).toBeVisible();
-  await expect(
-    page(m2).getByRole('img', { name: 'Szepty: podsłuchy 0 z 2, zakłócenia 0 z 1' }),
-  ).toBeVisible();
   const morning = await sendClues(page(m1), 'cicho');
-  await expect(page(m1).getByText('Czekamy, aż nadawca rywali wyśle swoje.')).toBeVisible();
   const evening = await sendClues(page(e1), 'głośno');
-  await expect(title(page(m1))).toHaveText('Stacja odgaduje Twój układ');
-
+  await expect(title(page(m1))).toHaveText('Drużyna odgaduje Twój układ');
   await guess(page(m2), wrong(morning));
   for (const { page: p } of all(phones)) {
-    await expect(p.getByText(/^Zakłócenie Szeptów, typ/)).toBeVisible();
-    await expect(p.getByText('Same trzaski. Swoi nie zrozumieli nadawcy.')).toBeVisible();
+    await expect(p.getByText(/^Pomyłka drużyny A, typ/)).toBeVisible();
+    await expect(p.getByText('Swoi nie zrozumieli podpowiadającego.')).toBeVisible();
     await checkScreen(p);
   }
   const book = await notebook(page(m2), 'Nasze skojarzenia');
-  await expect(book.getByRole('row', { name: 'Runda 1' })).toContainText('− nasze zakłócenie');
+  await expect(book.getByRole('row', { name: 'Runda 1' })).toContainText('− nasza pomyłka');
   await closeNotebook(page(m2));
   await button(page('Ola'), 'Dalej').click();
   await guess(page(e2), evening);
-  await expect(page(e2).getByText('Stacja Echa odgadła swój układ')).toBeVisible();
   // W pierwszej rundzie rywale nie zgadują, więc ekran nie ocenia ich typu.
   await expect(page(e2).getByText('Swoi odgadli układ, a rywale nie typowali.')).toBeVisible();
   await button(page('Ola'), 'Dalej').click();
   for (const { page: p, errors } of all(phones)) {
-    await expect(title(p)).toHaveText('Wygrywa stacja Echa');
-    await expect(p.getByText('Ich fale niosły najdalej.')).toBeVisible();
-    await expect(p.getByText(/redakcj|informator|wpadk|przeciek/i)).toHaveCount(0);
+    await expect(title(p)).toHaveText('Wygrywa drużyna B');
+    await expect(p.getByText('Podpowiadali jasno dla swoich')).toBeVisible();
     await checkScreen(p);
     expect(errors).toEqual([]);
   }
@@ -457,4 +446,32 @@ test('gospodarz zwalnia miejsce osoby, która zniknęła z lobby', async ({ brow
   await expect(jan.page.getByRole('alert')).toBeVisible({ timeout: 10_000 });
   await joinByLink(jan.page, link, 'Jan');
   await expect(ola.page.getByText('Jan', { exact: true })).toBeVisible();
+});
+
+test('mały czat pokazuje ostatnią wiadomość i otwiera rozmowę w oknie', async ({ browser }) => {
+  const phones = await onlineGame(browser);
+  const [informer, partner] = await informerOf(phones, ['Ola', 'Ewa']);
+  const [rival] = await informerOf(phones, ['Jan', 'Adam']);
+  const { page, errors } = phones[partner];
+  await button(page, 'Zmień wygląd').click();
+  await button(page, 'Czat: Mały').click();
+  await checkScreen(page);
+  await button(page.getByRole('dialog'), 'Zamknij').click();
+  // Wybór dotyczy tylko tego urządzenia i zostaje po odświeżeniu.
+  await expect(page.getByRole('region', { name: 'Czat drużyny' })).toHaveCount(0);
+  await expect(phones[informer].page.getByRole('region', { name: 'Czat drużyny' })).toBeVisible();
+  await button(page, /^Otwórz czat/).click();
+  await say(page, 'Jestem na Discordzie');
+  await expect(chatLog(phones[informer].page)).toContainText('Jestem na Discordzie');
+  await checkScreen(page);
+  await button(page.getByRole('dialog'), 'Zamknij').click();
+  await expect(button(page, 'Otwórz czat. Ty: Jestem na Discordzie')).toBeVisible();
+  await checkScreen(page);
+
+  // Po skojarzeniach podpowiadający nadal nie pisze, ale rozmowa zostaje na miejscu.
+  await sendClues(phones[informer].page, 'jasno');
+  await sendClues(phones[rival].page, 'ciemno');
+  await expect(button(page, /^Otwórz czat/)).toBeVisible();
+  await checkScreen(page);
+  expect(errors).toEqual([]);
 });

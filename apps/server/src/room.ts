@@ -269,7 +269,10 @@ export class Room extends DurableObject<Env> {
     for (const ws of this.ctx.getWebSockets()) {
       const id = playerOf(ws);
       const view = id && viewFor(this.saved.state, id);
-      if (view) send(ws, { type: 'view', view, now });
+      if (!view) continue;
+      // Strona otwarta przed usunięciem motywów bez tego pola przestałaby się rysować.
+      const rules = { ...view.rules, theme: 'zwykly' };
+      send(ws, { type: 'view', view: { ...view, rules }, now });
     }
   }
 

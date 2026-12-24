@@ -739,11 +739,12 @@
 @media (min-width: 900px) {
   .sheet {
     width: min(560px, 100% - 64px);
-    height: auto;
+    height: fit-content;
     max-height: calc(100dvh / var(--zoom, 1) - 64px);
     margin: auto;
     --top: 24px;
     padding: 0 32px 32px;
+    border: 1px solid var(--line);
     border-radius: 20px;
   }
 
@@ -753,6 +754,8 @@
 
   .sheet[data-wide="true"] {
     width: min(960px, 100% - 64px);
+    /* Dziennik nie skacze przy zmianie zakładki. */
+    height: auto;
   }
 }
 
