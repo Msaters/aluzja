@@ -39,8 +39,8 @@ export async function closePhones(): Promise<void> {
   await Promise.all(open.splice(0).map((context) => context.close()));
 }
 
-/** Osobny kontekst przeglądarki to osobne urządzenie. */
-export async function phone(browser: Browser): Promise<Phone> {
+/** Osobny kontekst przeglądarki to osobne urządzenie. `delay` opóźnia odpowiedzi serwera. */
+export async function phone(browser: Browser, delay = 0): Promise<Phone> {
   const context = await browser.newContext();
   open.push(context);
   const page = await context.newPage();
@@ -51,7 +51,8 @@ export async function phone(browser: Browser): Promise<Phone> {
   await page.routeWebSocket(/\/connect$/, (ws) => {
     if (down) return void ws.close({ code: 1013 });
     current = ws;
-    ws.connectToServer();
+    const server = ws.connectToServer();
+    if (delay) server.onMessage((message) => setTimeout(() => ws.send(message), delay));
   });
   return {
     page,

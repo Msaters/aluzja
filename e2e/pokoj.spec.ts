@@ -191,6 +191,20 @@ test('telefon po zerwaniu połączenia i odświeżeniu wraca na swoje miejsce', 
   await expect(title(tab)).toHaveText('Wasza tura');
 });
 
+test('szybkie zmiany ustawień nie giną, gdy serwer odpowiada wolno', async ({ browser }) => {
+  const { page } = await phone(browser, 500);
+  await createRoom(page, 'Ola');
+  await button(page, 'Ustawienia gry').click();
+  await button(page, 'Wpadki do przegranej: 1').click();
+  await button(page, /^Polska/).click();
+  await button(page, /^Dwa słowa/).click();
+  await button(page, /^Klasyczna/).click();
+  await button(page, 'Gotowe').click();
+  await expect(page.getByText(/wpadki do przegranej: 1/)).toContainText(
+    'Hasła: Polska, Dwa słowa.',
+  );
+});
+
 test('zmiana ustawień w trakcie partii dociera do wszystkich', async ({ browser }) => {
   const { ola, jan } = await startedGame(browser);
   await expect(button(jan.page, 'Ustawienia gry')).toHaveCount(0);
