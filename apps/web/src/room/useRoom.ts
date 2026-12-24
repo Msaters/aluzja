@@ -12,6 +12,8 @@ export interface Room {
   /** O ile zegar serwera wyprzedza zegar tego urządzenia, w milisekundach. */
   readonly clockOffset: number;
 }
+/** Zanim serwer przyśle rozmowę. Po tym widać, że pierwsza lista to nie nowe wiadomości. */
+export const CHAT_NOT_LOADED: readonly ChatMessage[] = [];
 export type Problem = EndReason | 'offline';
 
 /** Po tych powodach nie ma już miejsca, na które dałoby się wrócić. */
@@ -25,7 +27,7 @@ export function useRoom() {
   const enter = useCallback((code: string, hello: Hello) => {
     connection.current?.close();
     setProblem(null);
-    setRoom({ code, status: 'connecting', view: null, chat: [], clockOffset: 0 });
+    setRoom({ code, status: 'connecting', view: null, chat: CHAT_NOT_LOADED, clockOffset: 0 });
     const url = new URL(`/api/rooms/${code}/connect`, location.href.replace(/^http/, 'ws'));
     const update = (patch: Partial<Room>) => setRoom((r) => r && { ...r, ...patch });
     connection.current = new RoomConnection(url.href, hello, {

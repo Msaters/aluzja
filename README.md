@@ -37,6 +37,10 @@ Na jednym komputerze wystarczą dwa okna przeglądarki, każde z innym imieniem.
 
 Na stronie startowej jest „Zainstaluj na tym urządzeniu”. Aluzja dostaje wtedy ikonę i własne okno, a gra na jednym urządzeniu działa bez internetu. Chrome i Edge na komputerze od wersji 158 otwierają okienko instalacji od razu po kliknięciu. Android i starsze wersje pozwalają na to dopiero po około 30 sekundach na stronie, więc do tego czasu przycisk pokazuje instrukcję. iPhone zawsze wymaga menu „Udostępnij”. Zajmuje się tym `apps/web/src/sw.js`, który istnieje tylko w zbudowanej grze: `npm run build`, a potem `npm run preview -w @przeciek/web`.
 
+### Dźwięki
+
+Gra nie ma plików z dźwiękami. Nuty są w `apps/web/src/sound/synth.ts` i przeglądarka gra je sama, także bez internetu. O tym, co kiedy słychać, decyduje `cues.ts`. Bierze pod uwagę tylko to, co i tak widać na ekranie, żeby dźwięk nie zdradził rywalom, czy typ jest dobry. W pokoju na żywo wspólne dźwięki gra tylko urządzenie gospodarza, żeby telefony na stole się nie dublowały.
+
 ### Próba na emulatorach
 
 W zakładce Actions na GitHubie jest zadanie „Urządzenia”. Podajesz link do pokoju, a dołączają do niego i grają do końca: Chrome na emulatorze Androida, Safari na symulatorze iPhone'a i na Macu oraz Edge i Firefox na Windowsie. Zdjęcia ekranów i raport są potem w wynikach zadania.

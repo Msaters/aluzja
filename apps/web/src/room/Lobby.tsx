@@ -19,6 +19,7 @@ import { HowTo } from '../screens/HowTo';
 import { Setting } from '../screens/Settings';
 import { text } from '../text';
 import { LookSetting, ModeSwitch } from '../ui/LookSetting';
+import { SoundSetting } from '../ui/SoundSetting';
 import { useTeamNames } from '../ui/teamNames';
 import {
   ActionBar,
@@ -297,6 +298,9 @@ export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
           )}
           <Group>
             <LookSetting chat={!live} />
+          </Group>
+          <Group>
+            <SoundSetting />
           </Group>
         </div>
       </div>
