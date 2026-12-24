@@ -43,6 +43,7 @@ export const text = {
       stol: 'Karty na stole i w ręce',
     } satisfies Record<Style, string>,
     mode: (name: string) => `Kolory: ${name}`,
+    switchTo: (name: string) => `${name} kolory`,
     modes: { system: 'Jak w systemie', light: 'Jasne', dark: 'Ciemne' } satisfies Record<
       LookMode,
       string

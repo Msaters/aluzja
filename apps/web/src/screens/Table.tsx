@@ -1,6 +1,7 @@
 import { type Result, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
 import type { Event } from '../game/session';
 import { text } from '../text';
+import { ModeSwitch } from '../ui/LookSetting';
 import { useTeamNames, useWording } from '../ui/theme';
 import { Button, ConfirmLink, Heading, ScoreCard, Screen, ui } from '../ui/ui';
 import s from './Table.module.css';
@@ -58,7 +59,10 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
     <Screen wide>
       <div className={ui.columns}>
         <div className={ui.column}>
-          <span className={s.round}>{text.round(view.round)}</span>
+          <div className={ui.top}>
+            <span className={s.round}>{text.round(view.round)}</span>
+            <ModeSwitch />
+          </div>
           <Heading title={text.tableTitle(names[view.active])}>
             {counted && !waitsForGuess
               ? text.tableReady

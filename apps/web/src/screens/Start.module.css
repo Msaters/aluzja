@@ -6,10 +6,17 @@
 }
 
 .intro {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: max(9dvh, env(safe-area-inset-top)) 24px 28px;
+}
+
+.mode {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 20px;
 }
 
 .name {

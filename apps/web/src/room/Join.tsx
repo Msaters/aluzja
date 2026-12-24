@@ -3,6 +3,7 @@ import { parseRoomCode } from '@przeciek/protocol';
 import { type SyntheticEvent, useState } from 'react';
 import { HowTo } from '../screens/HowTo';
 import { text } from '../text';
+import { ModeSwitch } from '../ui/LookSetting';
 import { Button, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { loadName, saveName } from './seat';
 
@@ -43,6 +44,7 @@ export function Join({
     <Screen>
       <div className={ui.bar}>
         <LinkButton onClick={onBack}>{text.back}</LinkButton>
+        <ModeSwitch />
       </div>
       <Heading title={text.room.title}>{invited ? text.room.invited : text.room.lead}</Heading>
       {onReturn && (

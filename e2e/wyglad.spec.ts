@@ -66,3 +66,19 @@ test('w pokoju każdy ma swój wygląd', async ({ browser }) => {
   expect(await look(ola.page)).toBe('skupienie light');
   expect([...ola.errors, ...jan.errors]).toEqual([]);
 });
+
+test('jeden przycisk na starcie i w pokoju przełącza kolory', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Ciemne kolory').click();
+  expect(await look(page)).toBe('skupienie dark');
+  await checkScreen(page);
+  await createRoom(page, 'Ola');
+  await button(page, 'Jasne kolory').click();
+  expect(await look(page)).toBe('skupienie light');
+  await expect(button(page, 'Kolory: Jasne')).toHaveAttribute('aria-pressed', 'true');
+  await checkScreen(page);
+  // Gdy decyduje system, przycisk też wie, który ekran jest teraz.
+  await button(page, 'Kolory: Jak w systemie').click();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(button(page, 'Jasne kolory')).toBeVisible();
+});

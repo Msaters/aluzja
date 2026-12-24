@@ -31,6 +31,9 @@ export function loadLook(store: () => Store = () => localStorage): Look {
 
 let look = DEFAULT;
 const listeners = new Set<() => void>();
+const notify = () => {
+  for (const listener of listeners) listener();
+};
 const prefersDark = () => matchMedia('(prefers-color-scheme: dark)');
 
 function apply(): void {
@@ -47,7 +50,10 @@ function apply(): void {
 export function startLook(): void {
   look = loadLook();
   apply();
-  prefersDark().addEventListener('change', apply);
+  prefersDark().addEventListener('change', () => {
+    apply();
+    notify();
+  });
 }
 
 export function changeLook(patch: Partial<Look>, store: () => Store = () => localStorage): void {
@@ -56,14 +62,16 @@ export function changeLook(patch: Partial<Look>, store: () => Store = () => loca
   try {
     store().setItem(KEY, JSON.stringify(look));
   } catch {}
-  for (const listener of listeners) listener();
+  notify();
 }
 
-export const useLook = (): Look =>
-  useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => look,
-  );
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+export const useLook = (): Look => useSyncExternalStore(subscribe, () => look);
+
+/** Czy ekran jest teraz ciemny, także wtedy, gdy decyduje o tym system. */
+export const useDark = (): boolean =>
+  useSyncExternalStore(subscribe, () => document.documentElement.dataset.mode === 'dark');

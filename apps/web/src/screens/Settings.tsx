@@ -13,7 +13,7 @@ import {
 import { useState } from 'react';
 import { text } from '../text';
 import { teamNamesOf } from '../themes';
-import { LookSetting } from '../ui/LookSetting';
+import { LookSetting, ModeSwitch } from '../ui/LookSetting';
 import { GameTheme, useWording } from '../ui/theme';
 import { ActionBar, Button, Choice, Group, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { PackSetting } from './PackSetting';
@@ -144,6 +144,7 @@ export function Settings({
       <Screen wide>
         <div className={ui.bar}>
           <LinkButton onClick={onBack}>{text.back}</LinkButton>
+          <ModeSwitch />
         </div>
         <Heading title={text.settingsTitle} />
         <div className={ui.columns}>
