@@ -73,6 +73,16 @@ const ready = (page: Page) =>
     window.dispatchEvent(event);
   });
 
+/** Prawdziwe zdarzenie mogłoby nas wyprzedzić, a gra ma czekać na to udawane. */
+const ignoreRealPrompt = (page: Page) =>
+  page.evaluate(() =>
+    window.addEventListener(
+      'beforeinstallprompt',
+      (e) => e.isTrusted && e.stopImmediatePropagation(),
+      true,
+    ),
+  );
+
 test('jedno kliknięcie od razu otwiera okienko instalacji', async ({ page }) => {
   await withInstall(page, 'zgoda');
   await page.goto('/');
@@ -151,14 +161,33 @@ test('zainstalowaną grę przycisk otwiera, a nie instaluje drugi raz', async ({
   await context.close();
 });
 
-test('na Androidzie zainstalowana gra wskazuje ikonę na ekranie głównym', async ({ page }) => {
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, 'getInstalledRelatedApps', { value: async () => [{}] }),
-  );
+for (const [name, where] of [
+  ['Android', /na ekranie głównym/],
+  ['Brave', /po prawej stronie paska adresu/],
+] as const)
+  test(`${name}: zainstalowana gra mówi, gdzie jest jej ikona`, async ({ browser, baseURL }) => {
+    const device = devices[name === 'Android' ? 'Pixel 7' : 'Desktop Chrome'];
+    const context = await browser.newContext({ ...device, baseURL });
+    const page = await context.newPage();
+    await page.addInitScript((brave) => {
+      Object.defineProperty(navigator, 'getInstalledRelatedApps', { value: async () => [{}] });
+      if (brave) Object.defineProperty(navigator, 'brave', { value: {} });
+    }, name === 'Brave');
+    await page.goto('/');
+    await button(page, INSTALLED).click();
+    await expect(title(page)).toHaveText(INSTALLED);
+    await expect(page.getByText(where)).toBeVisible();
+    await context.close();
+  });
+
+test('kliknięcie tuż przed zgłoszeniem przeglądarki i tak otwiera okienko', async ({ page }) => {
+  await withInstall(page, 'brak');
   await page.goto('/');
-  await button(page, INSTALLED).click();
-  await expect(title(page)).toHaveText(INSTALLED);
-  await expect(page.getByText(/na ekranie głównym/)).toBeVisible();
+  await ignoreRealPrompt(page);
+  await button(page, INSTALL).click();
+  await ready(page);
+  await expect(page.locator('body')).toHaveAttribute('data-prompted', '');
+  await expect(title(page)).toHaveText('Aluzja');
 });
 
 test('w starszej przeglądarce przycisk pojawia się, gdy pozwoli ona na instalację', async ({
@@ -166,14 +195,7 @@ test('w starszej przeglądarce przycisk pojawia się, gdy pozwoli ona na instala
 }) => {
   await withInstall(page, 'brak');
   await page.goto('/');
-  // Prawdziwe zdarzenie mogłoby nas wyprzedzić, a gra ma czekać na to udawane.
-  await page.evaluate(() =>
-    window.addEventListener(
-      'beforeinstallprompt',
-      (e) => e.isTrusted && e.stopImmediatePropagation(),
-      true,
-    ),
-  );
+  await ignoreRealPrompt(page);
   await button(page, INSTALL).click();
   await expect(title(page)).toHaveText(INSTALL);
   await expect(page.getByText(/przycisk pojawi się tutaj/)).toBeVisible();

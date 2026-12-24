@@ -7,7 +7,7 @@ export interface InstallPrompt extends Event {
 
 declare global {
   interface Navigator {
-    /** Chrome i Edge na komputerze od wersji 158. Okienko pojawia się od razu po kliknięciu. */
+    /** Chrome i Edge na komputerze od wersji 158. Brave to wyłącza i zostaje mu zdarzenie. */
     install?: () => Promise<unknown>;
     /** Chrome i Edge od wersji 140 oraz Android. Zwraca grę podaną w `manifest.webmanifest`. */
     getInstalledRelatedApps?: () => Promise<readonly unknown[]>;
@@ -19,6 +19,9 @@ export interface Install {
   readonly state: 'app' | 'installed' | 'none';
   readonly prompt: InstallPrompt | null;
 }
+
+/** Przeglądarka zgłasza gotowość chwilę po wczytaniu strony, a ktoś może kliknąć wcześniej. */
+const PROMPT_WAIT_MS = 2000;
 
 /** Człowiek nie zamknie okienka tak szybko, więc to przeglądarka go nie pokazała. */
 const REFUSED_MS = 300;
@@ -66,8 +69,21 @@ export const useInstall = (): Install => useSyncExternalStore(subscribe, () => i
 
 let asking = false;
 
+function promptSoon(): Promise<InstallPrompt | null> {
+  if (install.prompt || !waitsForPrompt()) return Promise.resolve(install.prompt);
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      listeners.delete(done);
+      resolve(install.prompt);
+    };
+    const timer = setTimeout(done, PROMPT_WAIT_MS);
+    listeners.add(done);
+  });
+}
+
 async function ask(): Promise<boolean> {
-  const { prompt } = install;
+  const prompt = await promptSoon();
   if (prompt) {
     // Zdarzenie działa tylko raz. Po odmowie przeglądarka zgłasza gotowość na nowo.
     update({ ...install, prompt: null });
@@ -116,6 +132,9 @@ export function currentBrowser(): Browser {
   if (has('Edg/')) return 'edge';
   return has('Chrome') ? 'chrome' : 'safari';
 }
+
+/** Na Androidzie i w Brave link do zainstalowanej gry zostaje w karcie, więc mówimy o ikonie. */
+export const opensApp = () => !['android', 'brave'].includes(currentBrowser());
 
 /** Gdy instalacja nie jest możliwa, gra działa dalej jako zwykła strona. */
 export function prepareOffline(): void {
