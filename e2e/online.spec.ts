@@ -259,12 +259,17 @@ test('gracz po zerwaniu połączenia wraca do rundy razem z czatem', async ({ br
   await expect(chatLog(phones[informer].page)).toContainText('Zaraz wracam');
   await absent.offline();
   await expect(lost(absent.page)).toBeVisible();
+  // Bez połączenia wpisany tekst zostaje w polu.
+  await say(absent.page, 'Już prawie');
+  await expect(absent.page.getByLabel('Napisz do redakcji')).toHaveValue('Już prawie');
 
   const [m] = await informerOf(phones, ['Ola', 'Ewa']);
   await sendClues(phones[m].page, 'poranek');
   await sendClues(phones[informer].page, 'wieczór');
   absent.online();
   await expect(absent.page.getByText('poranek 1')).toBeVisible({ timeout: 10_000 });
+  await absent.page.getByLabel('Napisz do redakcji').press('Enter');
+  await expect(chatLog(phones[informer].page)).toContainText('Już prawie');
   await absent.page.reload();
   await expect(absent.page.getByText('poranek 1')).toBeVisible();
   await expect(chatLog(absent.page)).toContainText('Ty Zaraz wracam');

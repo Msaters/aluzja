@@ -111,10 +111,10 @@ Partia zapisuje się w przeglądarce, więc przypadkowe odświeżenie strony jej
 
 ### Komunikaty
 
-| Kierunek       | Komunikaty                                                                                                                                                                                                                                                             |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gracz → serwer | `join`, `resume` (powrót z tokenem), `switchTeam`, `setMode`, `setTimer`, `setRules`, `start`, `submitClues`, `select`, `confirm`, `chat`, `next`, `guessTopics`, `rematch`, `toLobby`, `leave`, a w trybie na żywo także `claimInformer`, `reveal`, `mark` i `finish` |
-| Serwer → gracz | `joined` (token gracza), `view` (cały widok gracza i zegar serwera), `chat`, `error`                                                                                                                                                                                   |
+| Kierunek       | Komunikaty                                                                                                                                                                                                                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gracz → serwer | `join`, `resume` (powrót z tokenem), `switchTeam`, `setMode`, `setTimer`, `setRules`, `start`, `submitClues`, `select`, `confirm`, `chat`, `next`, `guessTopics`, `rematch`, `toLobby`, `leave`, a w trybie na żywo także `claimInformer`, `reveal`, `mark` i `finish`, a dla gospodarza w lobby `remove` |
+| Serwer → gracz | `joined` (token gracza), `view` (cały widok gracza i zegar serwera), `chat`, `error`                                                                                                                                                                                                                      |
 
 Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jest mały, a powrót po zerwaniu połączenia działa wtedy tak samo jak zwykła aktualizacja.
 
@@ -177,27 +177,29 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 
 ### Etap 5. Ekrany trybu online
 
-- [ ] Wybór trybu przy zakładaniu pokoju
-- [ ] Tropy, typowanie, przechwytywanie i odsłonięcie
-- [ ] Narada redakcji (czat), dogrywka i koniec gry
-- [ ] Krótkie „Jak grać?”
-- [ ] Teksty w jednym pliku, żeby później łatwo dodać angielski
+- [x] Wybór trybu i limitu czasu w lobby
+- [x] Tropy, typowanie, przechwytywanie i odsłonięcie
+- [x] Narada redakcji (czat), dogrywka i koniec gry
+- [x] Krótkie „Jak grać?”
+- [x] Teksty w jednym pliku, żeby później łatwo dodać angielski
 
 **Gotowe, gdy** całą partię da się rozegrać ręcznie na telefonie i komputerze.
 
 ### Etap 6. Odporność
 
 - [x] Ponowne łączenie z widocznym stanem połączenia
-- [ ] Zastępstwo za informatora nieobecnego ponad 30 sekund
-- [ ] Przekazanie roli gospodarza, gdy wyjdzie
+- [x] Zastępstwo za informatora nieobecnego ponad 30 sekund
+- [x] Przekazanie roli gospodarza, gdy wyjdzie z pokoju albo nie ma go 2 minuty
+- [x] Zwalnianie w lobby miejsca osoby, która zniknęła
 
 **Gotowe, gdy** partia przetrwa odświeżenie strony, wygaszenie telefonu i wyjście gospodarza.
 
 ### Etap 7. Testy całości
 
-- [ ] Playwright: pełna partia na jednym urządzeniu oraz w obu trybach sieciowych, w 4 przeglądarkach naraz, w Chromium, Firefoksie i WebKicie
-- [ ] Obsługa klawiaturą, kontrast, czytniki ekranu
-- [ ] Szerokości od 360 px do dużego monitora
+- [x] Playwright: pełna partia na jednym urządzeniu oraz w obu trybach sieciowych, w 4 przeglądarkach naraz, w Chromium, Firefoksie i WebKicie
+- [x] Automatyczna kontrola kontrastu i dostępności na każdym ekranie, wysyłanie z klawiatury
+- [x] Szerokości od 360 px do dużego monitora, na szerokim ekranie dwie kolumny
+- [ ] Próba z prawdziwym czytnikiem ekranu
 
 **Gotowe, gdy** testy przechodzą na GitHubie i nie ma znanych błędów blokujących grę.
 
@@ -205,7 +207,7 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 
 - [x] Wdrożenie na darmowy adres `workers.dev`, z samoczynnym wgrywaniem zmian z gałęzi `main`
 - [ ] Partia próbna ze znajomymi na różnych urządzeniach
-- [ ] Pomiar zużycia limitów na partię
+- [ ] Pomiar zużycia limitów na partię w panelu Cloudflare; ostrożny szacunek z [limitów darmowego planu](https://developers.cloudflare.com/durable-objects/platform/pricing/) to ponad 30 partii po 45 minut dziennie
 - [ ] Poprawki trudnych haseł i limitów czasu
 
 **Gotowe, gdy** co najmniej jedna prawdziwa partia 4–8 osób skończy się bez pomocy z naszej strony.

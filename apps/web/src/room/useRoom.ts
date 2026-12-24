@@ -73,7 +73,10 @@ export function useRoom() {
     };
   }, [enter]);
 
-  const send = useCallback((message: ClientMessage) => connection.current?.send(message), []);
+  const send = useCallback(
+    (message: ClientMessage) => connection.current?.send(message) ?? false,
+    [],
+  );
   /** Nie czeka na serwer, żeby dało się wyjść także bez połączenia. */
   const leave = useCallback(() => {
     connection.current?.send({ type: 'leave' });

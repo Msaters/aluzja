@@ -6,6 +6,7 @@ Gra ma dwa tryby: **online** oraz **na żywo**, w którym aplikacja głównie lo
 
 - [Zasady gry](docs/ZASADY.md)
 - [Plan budowy](docs/PLAN-PRZEGLADARKA.md)
+- [Pytania do rozstrzygnięcia](docs/PYTANIA.md)
 
 ## Uruchomienie
 
@@ -18,10 +19,11 @@ npm run dev
 
 Strona i serwer działają pod jednym adresem, który wypisze terminal (zwykle `http://localhost:5173`).
 
-Działa już tryb na żywo w dwóch wersjach:
+Można grać na trzy sposoby:
 
 - **Na jednym urządzeniu:** gracze podchodzą po kolei po tematy i układy, a partia zapisuje się w przeglądarce.
-- **Na kilku telefonach:** jedna osoba zakłada pokój, a pozostali dołączają kodem albo linkiem.
+- **Na żywo na kilku telefonach:** jedna osoba zakłada pokój, a pozostali dołączają kodem albo linkiem.
+- **Przez internet:** ten sam pokój, ale tropy i narady są w aplikacji. Tryb wybiera gospodarz w lobby.
 
 ### Próba na kilku telefonach
 
@@ -42,7 +44,7 @@ Gra działa pod adresem [przeciek.msaters123-0e5.workers.dev](https://przeciek.m
 | Deploy command | `npm run deploy -w @przeciek/web` |
 | Root directory | puste                             |
 
-Testy w przeglądarce umieją też sprawdzić wgraną grę: `GAME_URL=https://… npm run test:e2e`.
+Testy w przeglądarce umieją też sprawdzić wgraną grę: `GAME_URL=https://… npm run test:e2e`. Adres `/api/health` podaje commit, z którego zbudowano działającą wersję.
 
 Bez łączenia repo można wgrać grę z własnego komputera: `npx wrangler login`, a potem `npm run deploy`.
 
@@ -51,7 +53,7 @@ Bez łączenia repo można wgrać grę z własnego komputera: `npx wrangler logi
 | Polecenie           | Co robi                                                                            |
 | ------------------- | ---------------------------------------------------------------------------------- |
 | `npm test`          | Testy                                                                              |
-| `npm run test:e2e`  | Cała partia przeklikana w przeglądarce; najpierw `npx playwright install chromium` |
+| `npm run test:e2e`  | Całe partie przeklikane w przeglądarce; najpierw `npx playwright install chromium` |
 | `npm run typecheck` | Sprawdzenie typów                                                                  |
 | `npm run lint`      | Sprawdzenie stylu; `npm run format` poprawia                                       |
 | `npm run build`     | Budowa strony i serwera                                                            |

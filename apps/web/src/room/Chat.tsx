@@ -8,7 +8,7 @@ import s from './room.module.css';
 interface ChatProps {
   view: View;
   chat: readonly ChatMessage[];
-  send: (message: ClientMessage) => void;
+  send: (message: ClientMessage) => boolean;
 }
 
 /** Narada redakcji. Rywale tych wiadomości nie dostają. */
@@ -23,9 +23,7 @@ export function Chat({ view, chat, send }: ChatProps) {
 
   const submit = (e: SyntheticEvent) => {
     e.preventDefault();
-    if (!draft.trim()) return;
-    send({ type: 'chat', text: draft });
-    setDraft('');
+    if (draft.trim() && send({ type: 'chat', text: draft })) setDraft('');
   };
   const nameOf = (id: string) => view.players.find((p) => p.id === id)?.name ?? '';
 

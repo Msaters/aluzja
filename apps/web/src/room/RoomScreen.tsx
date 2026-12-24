@@ -18,7 +18,7 @@ interface PhaseProps {
   view: View;
   chat: readonly ChatMessage[];
   timing: Timing;
-  send: (message: ClientMessage) => void;
+  send: (message: ClientMessage) => boolean;
   onLeave: () => void;
 }
 
@@ -88,7 +88,7 @@ function Phase({ code, view, chat, timing, send, onLeave }: PhaseProps) {
 
 interface RoomScreenProps {
   room: Room;
-  send: (message: ClientMessage) => void;
+  send: (message: ClientMessage) => boolean;
   onLeave: () => void;
 }
 

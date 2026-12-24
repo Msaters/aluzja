@@ -57,6 +57,17 @@ Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zalic
 
 Mechanikę porównano z [instrukcją Decrypto](https://www.scorpionmasque.com/sites/scorpionmasque.com/files/decrypto_en_rules_20sep2019.pdf). Limity czasu i obsługa rozłączeń to propozycje tego projektu.
 
+## Tryb przez internet
+
+Każda osoba gra na swoim urządzeniu, a obowiązują zasady opisane wyżej. Punkty zawsze liczy aplikacja.
+
+1. Gospodarz zakłada pokój i w lobby zmienia tryb gry na „Przez internet”. Potrzebne są co najmniej 2 osoby w każdej redakcji.
+2. Informator pisze tropy przy swoich tematach. Gotowe trzy tropy wysyłają się same, gdy kończy się czas.
+3. Typ redakcji jest wspólny: zaznaczenia widzą wszyscy typujący, a zatwierdzić może każda z tych osób.
+4. Po odsłonięciu układu dalej przechodzi gospodarz albo zegar po 15 sekundach.
+5. Redakcja naradza się na czacie, którego rywale nie widzą. Informator czyta, ale nie pisze, dopóki jego układ jest tajny.
+6. Gdy gospodarza nie ma dłużej niż 2 minuty, jego rolę przejmuje inna obecna osoba.
+
 ## Tryb na żywo
 
 Tryb na żywo jest dla osób siedzących razem: aplikacja losuje, a gra toczy się na głos i na kartkach. Wystarczy jeden telefon na redakcję, ale każdy może dołączyć własnym.
@@ -89,7 +100,7 @@ Cała grupa może grać na jednym telefonie, tablecie lub laptopie, do którego 
 5. Przy automatycznym liczeniu urządzenie bierze najpierw redakcja rywali, a po niej własna. Każda wpisuje i zatwierdza typ, zanim odda urządzenie.
 6. Po rozliczeniu układu tura przechodzi na drugą redakcję.
 
-### Kilka telefonów
+### Kilka urządzeń
 
 1. Jedna osoba zakłada pokój i wysyła zaproszenie. Pozostali wpisują tylko imię, a potem można zmienić redakcję.
 2. Ustawienia zmienia i partię zaczyna gospodarz, czyli osoba, która założyła pokój.

@@ -173,7 +173,7 @@ interface OnlineRoundProps {
   view: View;
   chat: readonly ChatMessage[];
   timing: Timing;
-  send: (message: ClientMessage) => void;
+  send: (message: ClientMessage) => boolean;
   onLeave: () => void;
 }
 

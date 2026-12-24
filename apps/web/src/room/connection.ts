@@ -57,8 +57,11 @@ export class RoomConnection {
   }
 
   /** Bez połączenia komunikat przepada: po powrocie sytuacja w grze może być już inna. */
-  send(message: ClientMessage): void {
-    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(message));
+  /** Mówi, czy było połączenie, żeby bez niego nie skasować wpisanego tekstu. */
+  send(message: ClientMessage): boolean {
+    if (this.ws?.readyState !== WebSocket.OPEN) return false;
+    this.ws.send(JSON.stringify(message));
+    return true;
   }
 
   close(): void {
