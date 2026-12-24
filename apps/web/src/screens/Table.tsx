@@ -41,18 +41,25 @@ function History({ results }: { results: readonly Result[] }) {
 
 interface TableProps {
   view: View;
+  /** Czy przed odsłonięciem układu ktoś musi jeszcze wpisać typ. */
+  waitsForGuess: boolean;
   send: (event: Event) => void;
   onQuit: () => void;
 }
 
 /** Ekran wspólny na czas rozmowy. Nie pokazuje żadnych sekretów. */
-export function Table({ view, send, onQuit }: TableProps) {
+export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
   const [quitting, setQuitting] = useState(false);
+  const ready = view.rules.scoring === 'guesses' && !waitsForGuess;
   return (
     <Screen>
       <span>{text.round(view.round)}</span>
       <Heading title={text.tableTitle(view.active)}>
-        {rivalsGuess(view) ? text.tableBoth(view.active) : text.tableAlone(view.active)}
+        {ready
+          ? text.tableReady
+          : rivalsGuess(view)
+            ? text.tableBoth(view.active)
+            : text.tableAlone(view.active)}
       </Heading>
       <div className={ui.pair}>
         {TEAMS.map((team) => (
@@ -84,9 +91,8 @@ export function Table({ view, send, onQuit }: TableProps) {
           </section>
         ) : (
           <>
-            <Button onClick={() => send({ type: 'reveal' })}>{text.reveal}</Button>
-            <Button ghost onClick={() => send({ type: 'openGuesses' })}>
-              {text.openGuesses}
+            <Button onClick={() => send({ type: waitsForGuess ? 'openGuesses' : 'reveal' })}>
+              {waitsForGuess ? text.openGuesses : text.reveal}
             </Button>
             <LinkButton onClick={() => setQuitting(true)}>{text.quit}</LinkButton>
           </>

@@ -16,7 +16,7 @@ npm ci
 npm run dev
 ```
 
-Działa już gra na jednym urządzeniu: gracze podchodzą po kolei po tematy i układy, a partia zapisuje się w przeglądarce.
+Działa już gra na jednym urządzeniu: gracze podchodzą po kolei po tematy i układy, a partia zapisuje się w przeglądarce. Serwer pokoi też jest gotowy, ale nie ma jeszcze swoich ekranów.
 
 Strona i serwer działają pod jednym adresem, który wypisze terminal (zwykle `http://localhost:5173`).
 
@@ -32,9 +32,10 @@ Do zmiany zależności używaj npm 11 (`npx npm@11 install`). npm 10 przerywa ic
 
 ## Układ kodu
 
-| Folder            | Zawartość                                                                                                 |
-| ----------------- | --------------------------------------------------------------------------------------------------------- |
-| `packages/engine` | Zasady gry jako czyste funkcje: `reduce` zmienia stan, `viewFor` buduje widok gracza bez cudzych sekretów |
-| `apps/web`        | Strona (React)                                                                                            |
-| `apps/server`     | Serwer (Cloudflare Worker, jeden Durable Object na pokój)                                                 |
-| `data/hasla.csv`  | 288 haseł w 12 kategoriach                                                                                |
+| Folder              | Zawartość                                                                                                 |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `packages/engine`   | Zasady gry jako czyste funkcje: `reduce` zmienia stan, `viewFor` buduje widok gracza bez cudzych sekretów |
+| `packages/protocol` | Komunikaty między graczem a serwerem, ich sprawdzanie i kody pokoi                                        |
+| `apps/web`          | Strona (React)                                                                                            |
+| `apps/server`       | Serwer (Cloudflare Worker, jeden Durable Object na pokój)                                                 |
+| `data/hasla.csv`    | 288 haseł w 12 kategoriach                                                                                |

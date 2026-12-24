@@ -1,7 +1,23 @@
 import { readFileSync } from 'node:fs';
-import { type Code, parseWords, rivalOf, type Team, viewFor } from '@przeciek/engine';
+import {
+  type Code,
+  parseWords,
+  type Rules,
+  rivalOf,
+  type Scoring,
+  type Team,
+  viewFor,
+} from '@przeciek/engine';
 import { expect, it } from 'vitest';
-import { advance, browserContext, type Event, newSession, type Session } from '../src/game/session';
+import {
+  advance,
+  browserContext,
+  type Event,
+  newSession,
+  nextGuesser,
+  type Session,
+  SHARED_DEVICE_RULES,
+} from '../src/game/session';
 import { loadSession, saveSession } from '../src/game/storage';
 
 const words = parseWords(readFileSync(new URL('../../../data/hasla.csv', import.meta.url), 'utf8'));
@@ -18,8 +34,14 @@ const toTable = (s: Session): Session => {
 const turn = (s: Session, ...marks: Event[]): Session =>
   go(toTable(s), { type: 'reveal' }, ...marks, { type: 'next' });
 const codeOf = (s: Session, team: Team) => s.state.turns?.[team].code as Code;
-const guess = (by: Team, target: Team, code: readonly number[]): Event[] =>
-  code.map((value, slot) => ({ type: 'select', by, target, slot, value }));
+/** Jedna redakcja bierze urządzenie, wpisuje typ i go zatwierdza. */
+const guess = (code: readonly number[]): Event[] => [
+  { type: 'startGuess' },
+  ...code.map((value, slot): Event => ({ type: 'select', slot, value })),
+  { type: 'confirmGuess' },
+];
+const withScoring = (scoring: Scoring, rules: Partial<Rules> = {}): Session =>
+  newSession(ctx, { rules: { ...SHARED_DEVICE_RULES, scoring, ...rules } });
 const leak = (to: Team): Event => ({ type: 'mark', target: rivalOf(to), field: 'rival', on: true });
 
 it('najpierw tematy obu redakcji, a potem cała tura Porannej i cała tura Wieczornej', () => {
@@ -57,19 +79,60 @@ it('układu Wieczornej nie da się zobaczyć przed końcem tury Porannej', () =>
   expect(viewFor(turn(s).state, 'evening')?.turns?.evening.code).not.toBeNull();
 });
 
-it('typy obu redakcji dają wpadkę i przeciek w tej samej turze', () => {
-  let s = toTable(turn(turn(newSession(ctx))));
+it('typy wpisuje jedna redakcja naraz, najpierw rywale, a potem liczą się same', () => {
+  let s = toTable(turn(turn(withScoring('guesses'))));
   const [a, b, c] = codeOf(s, 'morning');
-  s = go(s, ...guess('morning', 'morning', [b, a, c]), ...guess('evening', 'morning', [a, b, c]));
+  s = go(s, { type: 'openGuesses' });
+  expect(s.step).toEqual({ kind: 'guess', team: 'evening', ready: false });
+  s = go(s, ...guess([a, b, c]));
+  expect(s.step).toEqual({ kind: 'guess', team: 'morning', ready: false });
+  // Poranna nie widzi typu rywali, a zatwierdzonego typu nikt już nie zmieni.
+  expect(JSON.stringify(viewFor(s.state, 'morning')?.turns?.morning.draft)).toBe(
+    '[null,null,null]',
+  );
+  expect(s.state.turns?.morning.rivalConfirmed).toBe(true);
+  s = go(s, ...guess([b, a, c]));
+  expect(s.step.kind).toBe('table');
+  expect(nextGuesser(s.state)).toBeNull();
   s = go(s, { type: 'reveal' });
   const score = viewFor(s.state, 'morning')?.score;
   expect(score?.morning).toEqual({ leaks: 0, slips: 1 });
   expect(score?.evening).toEqual({ leaks: 1, slips: 0 });
+  // Pomyłkę we wpisywaniu można poprawić.
+  s = go(s, { type: 'mark', target: 'morning', field: 'own', on: false });
+  expect(viewFor(s.state, 'morning')?.score.morning.slips).toBe(0);
+});
+
+it('przerwane typowanie wraca do tej redakcji, która jeszcze nie zatwierdziła', () => {
+  let s = go(toTable(withScoring('guesses', { rivalsFrom: 1 })), { type: 'openGuesses' });
+  s = go(s, ...guess([1, 2, 3]), { type: 'toTable' }, { type: 'openGuesses' });
+  expect(s.step).toEqual({ kind: 'guess', team: 'morning', ready: false });
+});
+
+it('przy ręcznym liczeniu nikt nie wpisuje typów, a wynik tylko się zaznacza', () => {
+  let s = toTable(newSession(ctx));
+  expect(s.state.rules.scoring).toBe('marks');
+  expect(go(s, { type: 'openGuesses' }).step.kind).toBe('table');
+  s = go(s, { type: 'reveal' });
+  expect(s.state.results.at(-1)).toMatchObject({ own: null, rival: null });
+  s = go(s, { type: 'mark', target: 'morning', field: 'own', on: true });
+  expect(viewFor(s.state, 'morning')?.score.morning.slips).toBe(1);
+});
+
+it('bez punktów gra toczy się, dopóki gracze sami jej nie zakończą', () => {
+  let s = withScoring('none');
+  for (let i = 0; i < 20; i++) s = turn(s);
+  expect(s.state).toMatchObject({ phase: 'live', round: 11 });
+  s = go(toTable(s), { type: 'reveal' }, { type: 'finish' });
+  expect(s.step.kind).toBe('finished');
+  expect(s.state.winner).toBeNull();
+  expect(viewFor(s.state, 'morning')?.rivalTopics).toEqual(s.state.topics?.evening);
+  expect(go(s, { type: 'rematch' }).state.round).toBe(1);
 });
 
 it('liczba wpadek i przecieków z ustawień kończy partię i zostaje na rewanż', () => {
   const slip: Event = { type: 'mark', target: 'morning', field: 'own', on: true };
-  const rules = { leaks: 4, slips: 3, rivalsFrom: 1, numbersOnly: false } as const;
+  const rules = { ...SHARED_DEVICE_RULES, leaks: 4, slips: 3, rivalsFrom: 1 } as const;
   let s = newSession(ctx, { rules });
   for (let i = 0; i < 2; i++) s = turn(turn(s, slip));
   expect(s.step.kind).toBe('code');
@@ -95,15 +158,6 @@ it('widok jednej redakcji nie zawiera sekretów drugiej', () => {
   expect(morning?.rivalTopics).toBeNull();
   expect(morning?.turns?.evening.code).toBeNull();
   expect(morning?.turns?.morning.code).toEqual(state.turns?.morning.code);
-});
-
-it('zaznaczone typy liczą się same, a znacznik można odwrócić', () => {
-  let s = toTable(newSession(ctx));
-  const [a, b, c] = codeOf(s, 'morning');
-  s = go(s, ...guess('morning', 'morning', [b, a, c]), { type: 'reveal' });
-  expect(viewFor(s.state, 'morning')?.score.morning.slips).toBe(1);
-  s = go(s, { type: 'mark', target: 'morning', field: 'own', on: false });
-  expect(viewFor(s.state, 'morning')?.score.morning.slips).toBe(0);
 });
 
 it('dwa przecieki kończą partię, a rewanż losuje nowe tematy', () => {
@@ -137,7 +191,15 @@ it('partia przetrwa zapis, a uszkodzony lub zablokowany zapis nie psuje gry', ()
   const s = toTable(newSession(ctx));
   saveSession(s, store);
   expect(loadSession(store)).toEqual(s);
-  for (const key of data.keys()) data.set(key, '{"version":3,"session":{}}');
+  // Typ wpisywany w chwili odświeżenia wraca zasłonięty.
+  const typing = go(
+    toTable(withScoring('guesses')),
+    { type: 'openGuesses' },
+    { type: 'startGuess' },
+  );
+  saveSession(typing, store);
+  expect(loadSession(store)?.step).toEqual({ kind: 'guess', team: 'morning', ready: false });
+  for (const key of data.keys()) data.set(key, '{"version":4,"session":{}}');
   expect(loadSession(store)).toBeNull();
   for (const key of data.keys()) data.set(key, 'nie-json');
   expect(loadSession(store)).toBeNull();

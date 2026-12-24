@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Action, DEFAULT_RULES, type State, type Team, viewFor } from '../src';
+import { type Action, DEFAULT_RULES, type Scoring, type State, type Team, viewFor } from '../src';
 import { context, errorOf, lobby, play } from './helpers';
 
 const ctx = context(5);
@@ -148,6 +148,46 @@ describe('tryb na żywo', () => {
     expect(errorOf(l, ctx, limits(2, 6))).toBe('rules_invalid');
     expect(errorOf(l, ctx, limits(3, 3, 'b'))).toBe('not_allowed');
     expect(errorOf(start(), ctx, limits(3, 3))).toBe('wrong_phase');
+  });
+
+  it('zatwierdzonego typu nie da się zmienić, a układ odsłaniają dopiero ludzie', () => {
+    let s = play(start(), ctx, claim('morning'));
+    const confirm: Action = { type: 'confirm', id: 'a', target: 'morning' };
+    expect(errorOf(s, ctx, confirm)).toBe('selection_incomplete');
+    s = play(s, ctx, ...pick(s, 'a', 'morning'), confirm);
+    expect(s.turns?.morning).toMatchObject({ ownConfirmed: true, revealed: false });
+    expect(errorOf(s, ctx, pick(s, 'a', 'morning')[0] as Action)).toBe('not_allowed');
+  });
+
+  it('przy ręcznym liczeniu nie ma typów, a bez punktów także zaznaczania', () => {
+    const scored = (scoring: Scoring): State =>
+      start({ type: 'setRules', id: 'a', rules: { ...DEFAULT_RULES, scoring } });
+    const guess: Action = { type: 'select', id: 'a', target: 'morning', slot: 0, value: 1 };
+    let s = play(scored('marks'), ctx, claim('morning'));
+    expect(errorOf(s, ctx, guess)).toBe('not_allowed');
+    s = play(s, ctx, reveal('morning'), slip('morning'));
+    expect(errorOf(s, ctx, { type: 'finish', id: 'a' })).toBe('not_allowed');
+
+    s = play(scored('none'), ctx, claim('morning'));
+    expect(errorOf(s, ctx, guess)).toBe('not_allowed');
+    s = play(s, ctx, reveal('morning'));
+    expect(errorOf(s, ctx, slip('morning'))).toBe('not_allowed');
+    for (let i = 0; i < 10; i++)
+      s = play(s, ctx, next, ...turn('evening'), claim('morning'), reveal('morning'));
+    expect(s.round).toBe(11);
+    s = play(s, ctx, { type: 'finish', id: 'b' });
+    expect(s).toMatchObject({ phase: 'finished', winner: null });
+    expect(viewFor(s, 'a')?.rivalTopics).toHaveLength(4);
+  });
+
+  it('tryb online zawsze liczy z typów', () => {
+    const rules = { ...DEFAULT_RULES, scoring: 'marks' } as const;
+    const setRules: Action = { type: 'setRules', id: 'a', rules };
+    expect(errorOf(lobby(ctx), ctx, setRules)).toBe('rules_invalid');
+    const s = play(lobby(ctx), ctx, { type: 'setMode', id: 'a', mode: 'live' }, setRules);
+    expect(play(s, ctx, { type: 'setMode', id: 'a', mode: 'online' }).rules.scoring).toBe(
+      'guesses',
+    );
   });
 
   it('czat i pisanie tropów są wyłączone', () => {

@@ -1,10 +1,10 @@
 import { viewFor } from '@przeciek/engine';
 import { useEffect, useState } from 'react';
-import { type Event, type Session, SHARED_DEVICE_RULES } from './game/session';
+import { type Event, nextGuesser, type Session, SHARED_DEVICE_RULES } from './game/session';
 import { useSession } from './game/useSession';
 import { useWakeLock } from './game/useWakeLock';
 import { Finished, Tiebreak } from './screens/End';
-import { Guesses } from './screens/Guesses';
+import { Guess } from './screens/Guess';
 import { PassDevice } from './screens/PassDevice';
 import { Result } from './screens/Result';
 import { Settings } from './screens/Settings';
@@ -38,9 +38,16 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
         />
       );
     case 'table':
-      return <Table view={morning} send={send} onQuit={onLeave} />;
-    case 'guesses':
-      return <Guesses target={state.active} views={views} send={send} />;
+      return (
+        <Table
+          view={morning}
+          waitsForGuess={nextGuesser(state) !== null}
+          send={send}
+          onQuit={onLeave}
+        />
+      );
+    case 'guess':
+      return <Guess team={step.team} ready={step.ready} view={views[step.team]} send={send} />;
     case 'result':
       return <Result view={morning} send={send} />;
     case 'tiebreak':

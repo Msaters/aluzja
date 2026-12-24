@@ -2,7 +2,13 @@ import type { Code, Draft, ErrorCode, Result, Rules, Score, Team, Winner, Word }
 
 export const TEAMS: readonly Team[] = ['morning', 'evening'];
 export const MAX_ROUNDS = 8;
-export const DEFAULT_RULES: Rules = { leaks: 2, slips: 2, rivalsFrom: 2, numbersOnly: false };
+export const DEFAULT_RULES: Rules = {
+  scoring: 'guesses',
+  leaks: 2,
+  slips: 2,
+  rivalsFrom: 2,
+  numbersOnly: false,
+};
 export const MIN_LIMIT = 1;
 export const MAX_LIMIT = 5;
 export const TOPICS_PER_TEAM = 4;
@@ -116,6 +122,8 @@ export function verdict(
   round: number,
   rules: Rules = DEFAULT_RULES,
 ): Verdict {
+  // Bez punktów nie wiadomo, kto wygrywa, więc partię kończą sami gracze.
+  if (rules.scoring === 'none') return 'continue';
   const m = scoreOf(results, 'morning');
   const e = scoreOf(results, 'evening');
   const morningWins = m.leaks >= rules.leaks || e.slips >= rules.slips;
@@ -127,7 +135,8 @@ export function verdict(
   return diff > 0 ? 'morning' : 'evening';
 }
 
-export const areRulesValid = ({ leaks, slips, rivalsFrom, numbersOnly }: Rules): boolean =>
+export const areRulesValid = ({ scoring, leaks, slips, rivalsFrom, numbersOnly }: Rules): boolean =>
+  ['guesses', 'marks', 'none'].includes(scoring) &&
   [leaks, slips].every((n) => Number.isInteger(n) && n >= MIN_LIMIT && n <= MAX_LIMIT) &&
   (rivalsFrom === 1 || rivalsFrom === 2) &&
   typeof numbersOnly === 'boolean';

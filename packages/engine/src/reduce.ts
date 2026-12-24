@@ -236,42 +236,54 @@ function join(state: State, id: string, rawName: string): Reduced {
   return ok({ ...state, players, hostId: state.hostId || id });
 }
 
+interface Guess {
+  /** Czy redakcja typuje własny układ, czy przechwytuje cudzy. */
+  readonly own: boolean;
+  readonly draft: Draft;
+}
+
+/** Sprawdza, czy gracz może teraz typować ten układ. */
+function guessOf(state: State, player: Player, target: Team): Guess | ErrorCode {
+  const live = state.mode === 'live';
+  if (!state.turns || state.phase !== (live ? 'live' : 'guess') || state.active !== target)
+    return 'wrong_phase';
+  const turn = state.turns[target];
+  if (turn.revealed) return 'wrong_phase';
+  const own = player.team === target;
+  // Na żywo jeden telefon służy całej redakcji, więc informator też może zaznaczać.
+  if (own && !live && turn.informerId === player.id) return 'not_allowed';
+  if (state.rules.scoring !== 'guesses' || (!own && !rivalsGuess(state))) return 'not_allowed';
+  if (own ? turn.ownConfirmed : turn.rivalConfirmed) return 'not_allowed';
+  return { own, draft: own ? turn.ownDraft : turn.rivalDraft };
+}
+
 function select(
   state: State,
   player: Player,
   { target, slot, value }: Extract<Action, { type: 'select' }>,
 ): Reduced {
-  if (!state.turns) return fail('wrong_phase');
-  const live = state.mode === 'live';
-  if (state.phase !== (live ? 'live' : 'guess') || state.active !== target)
-    return fail('wrong_phase');
-  const turn = state.turns[target];
-  if (turn.revealed) return fail('wrong_phase');
-  const own = player.team === target;
-  // Na żywo jeden telefon służy całej redakcji, więc informator też może zaznaczać.
-  if (own && !live && turn.informerId === player.id) return fail('not_allowed');
-  if (!own && !rivalsGuess(state)) return fail('not_allowed');
-  if (own ? turn.ownConfirmed : turn.rivalConfirmed) return fail('not_allowed');
+  const guess = guessOf(state, player, target);
+  if (typeof guess === 'string') return fail(guess);
   if (!Number.isInteger(slot) || slot < 0 || slot >= CLUES_PER_CODE)
     return fail('selection_invalid');
   if (value !== null && (!Number.isInteger(value) || value < 1 || value > TOPICS_PER_TEAM))
     return fail('selection_invalid');
-  const before = own ? turn.ownDraft : turn.rivalDraft;
   // Ta sama cyfra nie może stać dwa razy, więc wybór przenosi ją na nowe miejsce.
-  const draft = before.map((d, i) => (i === slot ? value : d === value ? null : d));
-  return ok(setTurn(state, target, own ? { ownDraft: draft } : { rivalDraft: draft }));
+  const draft = guess.draft.map((d, i) => (i === slot ? value : d === value ? null : d));
+  return ok(setTurn(state, target, guess.own ? { ownDraft: draft } : { rivalDraft: draft }));
 }
 
 function confirm(state: State, player: Player, target: Team, ctx: Context): Reduced {
-  if (state.phase !== 'guess' || !state.turns || state.active !== target)
-    return fail('wrong_phase');
-  const turn = state.turns[target];
-  const own = player.team === target;
-  if (own && turn.informerId === player.id) return fail('not_allowed');
-  if (!own && !rivalsGuess(state)) return fail('not_allowed');
-  if (!isComplete(own ? turn.ownDraft : turn.rivalDraft)) return fail('selection_incomplete');
-  const next = setTurn(state, target, own ? { ownConfirmed: true } : { rivalConfirmed: true });
-  return ok(maybeReveal(next, ctx));
+  const guess = guessOf(state, player, target);
+  if (typeof guess === 'string') return fail(guess);
+  if (!isComplete(guess.draft)) return fail('selection_incomplete');
+  const next = setTurn(
+    state,
+    target,
+    guess.own ? { ownConfirmed: true } : { rivalConfirmed: true },
+  );
+  // Na żywo układ odsłaniają ludzie, gdy są gotowi.
+  return ok(state.mode === 'live' ? next : maybeReveal(next, ctx));
 }
 
 function submitClues(
@@ -375,8 +387,17 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     case 'setMode': {
       if (!lobby) return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
-      const timerSec = action.mode === 'live' ? null : DEFAULT_TIMER_SEC;
-      return ok(action.mode === state.mode ? state : { ...state, mode: action.mode, timerSec });
+      if (action.mode === state.mode) return ok(state);
+      return ok(
+        action.mode === 'live'
+          ? { ...state, mode: 'live', timerSec: null }
+          : {
+              ...state,
+              mode: 'online',
+              timerSec: DEFAULT_TIMER_SEC,
+              rules: { ...state.rules, scoring: 'guesses' },
+            },
+      );
     }
     case 'setTimer': {
       if (!lobby) return fail('wrong_phase');
@@ -389,9 +410,10 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     case 'setRules': {
       if (!lobby) return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
-      if (!areRulesValid(action.rules)) return fail('rules_invalid');
-      const { leaks, slips, rivalsFrom, numbersOnly } = action.rules;
-      return ok({ ...state, rules: { leaks, slips, rivalsFrom, numbersOnly } });
+      const { scoring, leaks, slips, rivalsFrom, numbersOnly } = action.rules;
+      if (!areRulesValid(action.rules) || (state.mode === 'online' && scoring !== 'guesses'))
+        return fail('rules_invalid');
+      return ok({ ...state, rules: { scoring, leaks, slips, rivalsFrom, numbersOnly } });
     }
     case 'start':
       if (!lobby) return fail('wrong_phase');
@@ -424,6 +446,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     }
     case 'mark': {
       if (state.phase !== 'live' || !state.turns) return fail('wrong_phase');
+      if (state.rules.scoring === 'none') return fail('not_allowed');
       if (!state.turns[action.target].revealed) return fail('not_revealed');
       if (action.field === 'rival' && !rivalsGuess(state)) return fail('not_allowed');
       const results = state.results.map((r) =>
@@ -436,6 +459,11 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     case 'next':
       // Na żywo rundę zamyka każdy, online tylko gospodarz.
       return isHost || state.mode === 'live' ? next(state, ctx) : fail('not_allowed');
+    case 'finish':
+      // Kto wygrał, wiedzą tylko gracze, bo sami liczyli punkty.
+      if (state.phase !== 'live') return fail('wrong_phase');
+      if (state.rules.scoring !== 'none') return fail('not_allowed');
+      return ok({ ...state, phase: 'finished', winner: null, deadline: null });
     case 'guessTopics': {
       if (state.phase !== 'tiebreak') return fail('wrong_phase');
       if (state.topicGuesses[player.team]) return fail('not_allowed');

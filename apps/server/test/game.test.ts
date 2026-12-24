@@ -1,5 +1,5 @@
 import { evictDurableObject } from 'cloudflare:test';
-import type { Team } from '@przeciek/engine';
+import { DEFAULT_RULES, type Team } from '@przeciek/engine';
 import { expect, it } from 'vitest';
 import { all, Client, lobby, roomOf, storedState, until } from './client';
 
@@ -88,12 +88,12 @@ it('układ widzi tylko informator, dopóki nie zostanie odsłonięty', async () 
 it('cała partia na żywo na dwóch telefonach z własnymi zasadami', async () => {
   const { clients } = await lobby(['Poranna', 'Wieczorna']);
   const [morning, evening] = clients as [Client, Client];
-  const rules = { leaks: 1, slips: 3, rivalsFrom: 1, numbersOnly: true } as const;
+  const rules = { ...DEFAULT_RULES, leaks: 1, rivalsFrom: 1 } as const;
   expect(await morning.refused({ type: 'start' })).toBe('teams_not_ready');
   morning.send({ type: 'setMode', mode: 'live' });
   morning.send({ type: 'setRules', rules });
   morning.send({ type: 'start' });
-  await all(clients, (v) => v.phase === 'live' && v.rules.numbersOnly);
+  await all(clients, (v) => v.phase === 'live' && v.rules.leaks === 1);
 
   expect(await evening.refused({ type: 'claimInformer' })).toBe('not_allowed');
   morning.send({ type: 'claimInformer' });

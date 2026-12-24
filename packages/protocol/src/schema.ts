@@ -20,6 +20,7 @@ const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('setRules'),
     rules: z.object({
+      scoring: z.enum(['guesses', 'marks', 'none']),
       leaks: z.number(),
       slips: z.number(),
       rivalsFrom: z.union([z.literal(1), z.literal(2)]),
@@ -44,6 +45,7 @@ const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion('type', [
     value: outcome,
   }),
   just('next'),
+  just('finish'),
   z.object({ type: z.literal('guessTopics'), topics: z.array(text).max(4) }),
   just('rematch'),
   just('toLobby'),

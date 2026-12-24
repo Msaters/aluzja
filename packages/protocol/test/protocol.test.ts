@@ -1,3 +1,4 @@
+import { DEFAULT_RULES } from '@przeciek/engine';
 import { expect, it } from 'vitest';
 import { drawRoomCode, parseRoomCode } from '../src';
 import { MAX_MESSAGE_LENGTH, parseClientMessage } from '../src/schema';
@@ -24,7 +25,7 @@ it('przepuszcza poprawne komunikaty', () => {
     { type: 'join', name: 'Ola' },
     { type: 'resume', token: 'abc' },
     { type: 'select', target: 'morning', slot: 0, value: null },
-    { type: 'setRules', rules: { leaks: 3, slips: 1, rivalsFrom: 1, numbersOnly: true } },
+    { type: 'setRules', rules: { ...DEFAULT_RULES, scoring: 'marks', leaks: 3 } },
     { type: 'mark', target: 'evening', field: 'rival', value: 'hit' },
     { type: 'start' },
   ])

@@ -1,11 +1,13 @@
-import { MAX_LIMIT, MIN_LIMIT, type Rules } from '@przeciek/engine';
+import { MAX_LIMIT, MIN_LIMIT, type Rules, type Scoring } from '@przeciek/engine';
 import { useState } from 'react';
 import { text } from '../text';
 import { Button, Choice, Heading, LinkButton, Screen, ui } from '../ui/ui';
 
 const LIMITS = Array.from({ length: MAX_LIMIT - MIN_LIMIT + 1 }, (_, i) => MIN_LIMIT + i);
 
-interface SettingProps<T extends number | boolean> {
+const SCORING: readonly Scoring[] = ['marks', 'guesses', 'none'];
+
+interface SettingProps<T extends string | number | boolean> {
   title: string;
   note: string;
   options: readonly T[];
@@ -14,7 +16,7 @@ interface SettingProps<T extends number | boolean> {
   onPick: (value: T) => void;
 }
 
-function Setting<T extends number | boolean>({
+function Setting<T extends string | number | boolean>({
   title,
   note,
   options,
@@ -51,19 +53,24 @@ export function Settings({ initial, onStart, onBack }: SettingsProps) {
     <Screen>
       <Heading title={text.settingsTitle} />
       <Setting
-        title={text.limit.leaks}
-        note={text.limitNote.leaks}
-        options={LIMITS}
-        value={rules.leaks}
-        onPick={(leaks) => change({ leaks })}
+        title={text.scoring}
+        note={text.scoringNotes[rules.scoring]}
+        options={SCORING}
+        show={(scoring) => text.scoringNames[scoring]}
+        value={rules.scoring}
+        onPick={(scoring) => change({ scoring })}
       />
-      <Setting
-        title={text.limit.slips}
-        note={text.limitNote.slips}
-        options={LIMITS}
-        value={rules.slips}
-        onPick={(slips) => change({ slips })}
-      />
+      {rules.scoring !== 'none' &&
+        (['leaks', 'slips'] as const).map((kind) => (
+          <Setting
+            key={kind}
+            title={text.limit[kind]}
+            note={text.limitNote[kind]}
+            options={LIMITS}
+            value={rules[kind]}
+            onPick={(n) => change({ [kind]: n })}
+          />
+        ))}
       <Setting
         title={text.rivalsFrom}
         note={text.rivalsFromNote}

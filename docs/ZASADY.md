@@ -64,11 +64,17 @@ Tryb na żywo jest dla osób siedzących razem: aplikacja losuje, a gra toczy si
 1. Aplikacja losuje po 4 tematy i pokazuje je tylko właściwej redakcji.
 2. Zaczyna Redakcja Poranna. Aplikacja losuje układ dla jej informatora i pokazuje go tylko jemu, po przytrzymaniu przycisku.
 3. Informator mówi tropy na głos, a pozostali notują i rozmawiają.
-4. Układ odgadują obie redakcje. Rywale dołączają od drugiej rundy, gdy znają już wcześniejsze tropy. Typy można zaznaczyć w aplikacji, ale nie trzeba.
-5. Po odsłonięciu układu aplikacja liczy wynik z zaznaczonych typów. Bez nich przeciek albo wpadkę dopisuje się jednym dotknięciem.
+4. Układ odgadują obie redakcje. Rywale dołączają od drugiej rundy, gdy znają już wcześniejsze tropy.
+5. Aplikacja odsłania układ, a punkty liczy się w sposób wybrany w ustawieniach.
 6. Dopiero wtedy losuje Redakcja Wieczorna i kroki 2–5 się powtarzają. Tura obu redakcji to jedna runda.
 
 Zasady wygranej są te same co w trybie online. Nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony.
+
+### Liczenie punktów na żywo
+
+- **Ręcznie:** redakcje ustalają wynik w rozmowie, a w aplikacji zaznaczają tylko przeciek albo wpadkę. Tak jest domyślnie na jednym urządzeniu.
+- **Automatycznie:** każda redakcja osobno wpisuje swój typ, a aplikacja przyznaje punkty. Typów rywali nie widać aż do odsłonięcia układu.
+- **Bez punktów:** aplikacja tylko losuje i pilnuje kolejki. Punkty liczą gracze i sami kończą partię.
 
 ### Jedno urządzenie
 
@@ -78,7 +84,8 @@ Cała grupa może grać na jednym telefonie, tablecie lub laptopie, do którego 
 2. W swojej turze podchodzi informator redakcji i ogląda wylosowany układ. Domyślnie widzi same numery, a w ustawieniach można dodać obok nich tematy. Informator rywali podchodzi dopiero po rozliczeniu tej tury.
 3. Sekret widać wyłącznie podczas przytrzymania przycisku. Między osobami ekran jest zasłonięty i mówi, kto ma podejść.
 4. W trakcie rundy redakcja może jeszcze raz podejrzeć swoje tematy.
-5. Po rozmowie gra odsłania układ, a gracze dopisują przeciek i wpadkę.
+5. Przy automatycznym liczeniu urządzenie bierze najpierw redakcja rywali, a po niej własna. Każda wpisuje i zatwierdza typ, zanim odda urządzenie.
+6. Po odsłonięciu układu tura przechodzi na drugą redakcję.
 
 ## Ekrany i przebieg rozgrywki
 

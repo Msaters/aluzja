@@ -52,8 +52,16 @@ export interface Score {
   readonly slips: number;
 }
 
+/**
+ * Kto liczy punkty: aplikacja z typów (`guesses`), gracze, którzy zaznaczają przeciek
+ * i wpadkę (`marks`), albo nikt (`none`), bo aplikacja prowadzi samą rozgrywkę.
+ */
+export type Scoring = 'guesses' | 'marks' | 'none';
+
 /** To, co wybiera się przed startem. */
 export interface Rules {
+  /** Tryb online zawsze liczy z typów. */
+  readonly scoring: Scoring;
   /** Ile przecieków wygrywa. */
   readonly leaks: number;
   /** Ile wpadek przegrywa. */
@@ -106,6 +114,7 @@ export type Action =
   | { type: 'reveal'; id: string }
   | { type: 'mark'; id: string; target: Team; field: 'own' | 'rival'; value: Outcome }
   | { type: 'next'; id: string }
+  | { type: 'finish'; id: string }
   | { type: 'guessTopics'; id: string; topics: readonly string[] }
   | { type: 'rematch'; id: string }
   | { type: 'toLobby'; id: string }

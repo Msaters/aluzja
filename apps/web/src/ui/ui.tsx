@@ -104,8 +104,12 @@ export function ScoreCard({
   return (
     <section className={s.score} data-team={team} aria-label={teamName[team]}>
       <TeamLabel team={team} />
-      <ScoreRow label={text.leaks} value={score.leaks} limit={view.rules.leaks} />
-      <ScoreRow label={text.slips} value={score.slips} limit={view.rules.slips} />
+      {view.rules.scoring !== 'none' && (
+        <>
+          <ScoreRow label={text.leaks} value={score.leaks} limit={view.rules.leaks} />
+          <ScoreRow label={text.slips} value={score.slips} limit={view.rules.slips} />
+        </>
+      )}
       {children}
     </section>
   );

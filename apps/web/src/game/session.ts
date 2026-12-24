@@ -5,6 +5,8 @@ import {
   DEFAULT_RULES,
   type Rules,
   reduce,
+  rivalOf,
+  rivalsGuess,
   type State,
   type Team,
   type Word,
@@ -15,7 +17,8 @@ export type Step =
   | { kind: 'topics'; team: Team; peek: boolean }
   | { kind: 'code'; team: Team; peek: boolean }
   | { kind: 'table' }
-  | { kind: 'guesses' }
+  /** Typuje jedna redakcja. Zanim zacznie, rywale oddają jej urządzenie. */
+  | { kind: 'guess'; team: Team; ready: boolean }
   | { kind: 'result' }
   | { kind: 'tiebreak'; team: Team }
   | { kind: 'finished' };
@@ -29,11 +32,14 @@ export type Event =
   | { type: 'handOver' }
   | { type: 'peek'; what: 'topics' | 'code'; team: Team }
   | { type: 'openGuesses' }
+  | { type: 'startGuess' }
+  | { type: 'confirmGuess' }
   | { type: 'toTable' }
-  | { type: 'select'; by: Team; target: Team; slot: number; value: number | null }
+  | { type: 'select'; slot: number; value: number | null }
   | { type: 'reveal' }
   | { type: 'mark'; target: Team; field: 'own' | 'rival'; on: boolean }
   | { type: 'next' }
+  | { type: 'finish' }
   | { type: 'guessTopics'; team: Team; topics: readonly string[] }
   | { type: 'rematch' };
 
@@ -59,8 +65,12 @@ function startTurn(state: State, ctx: Context): Session {
 }
 const firstTopics: Step = { kind: 'topics', team: 'morning', peek: false };
 
-/** Na wspólnym urządzeniu informator widzi domyślnie same numery. */
-export const SHARED_DEVICE_RULES: Rules = { ...DEFAULT_RULES, numbersOnly: true };
+/** Przy jednym urządzeniu ludzie rozmawiają, więc sami też zaznaczają wynik. */
+export const SHARED_DEVICE_RULES: Rules = {
+  ...DEFAULT_RULES,
+  scoring: 'marks',
+  numbersOnly: true,
+};
 
 export interface Setup {
   readonly rules?: Rules;
@@ -90,6 +100,20 @@ function handOver({ state, step }: Session, ctx: Context): Session {
   return startTurn(state, ctx);
 }
 
+/** Kto jeszcze nie zatwierdził typu. Rywale typują pierwsi, żeby nie słyszeli narady swoich. */
+export function nextGuesser(state: State): Team | null {
+  const target = state.active;
+  const turn = state.turns?.[target];
+  if (!turn || state.rules.scoring !== 'guesses') return null;
+  if (rivalsGuess(state) && !turn.rivalConfirmed) return rivalOf(target);
+  return turn.ownConfirmed ? null : target;
+}
+
+function askNextGuesser(state: State): Session {
+  const team = nextGuesser(state);
+  return { state, step: team ? { kind: 'guess', team, ready: false } : { kind: 'table' } };
+}
+
 function next(state: State, ctx: Context): Session {
   const after = apply(state, ctx, { type: 'next', id: 'morning' });
   if (after.phase === 'live') return startTurn(after, ctx);
@@ -105,13 +129,25 @@ export function advance({ state, step }: Session, event: Event, ctx: Context): S
     case 'peek':
       return { state, step: { kind: event.what, team: event.team, peek: true } };
     case 'openGuesses':
-      return { state, step: { kind: 'guesses' } };
+      return askNextGuesser(state);
+    case 'startGuess':
+      return { state, step: step.kind === 'guess' ? { ...step, ready: true } : step };
     case 'toTable':
       return { state, step: { kind: 'table' } };
     case 'select': {
-      const { by, target, slot, value } = event;
-      return { state: apply(state, ctx, { type: 'select', id: by, target, slot, value }), step };
+      if (step.kind !== 'guess') return { state, step };
+      const { slot, value } = event;
+      const target = state.active;
+      return {
+        state: apply(state, ctx, { type: 'select', id: step.team, target, slot, value }),
+        step,
+      };
     }
+    case 'confirmGuess':
+      if (step.kind !== 'guess') return { state, step };
+      return askNextGuesser(
+        apply(state, ctx, { type: 'confirm', id: step.team, target: state.active }),
+      );
     case 'reveal':
       return {
         state: apply(state, ctx, { type: 'reveal', id: state.active }),
@@ -128,6 +164,11 @@ export function advance({ state, step }: Session, event: Event, ctx: Context): S
     }
     case 'next':
       return next(state, ctx);
+    case 'finish':
+      return {
+        state: apply(state, ctx, { type: 'finish', id: 'morning' }),
+        step: { kind: 'finished' },
+      };
     case 'guessTopics': {
       const { team, topics } = event;
       const after = apply(state, ctx, { type: 'guessTopics', id: team, topics });

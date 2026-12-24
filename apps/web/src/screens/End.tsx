@@ -45,14 +45,16 @@ export function Finished({ view, views, send, onLeave }: FinishedProps) {
   const decided = winner === 'morning' || winner === 'evening';
   return (
     <Screen team={decided ? winner : undefined}>
-      <Heading title={decided ? text.won(winner) : text.draw}>
+      <Heading title={decided ? text.won(winner) : winner ? text.draw : text.over}>
         {text.afterRounds(view.round)}
       </Heading>
-      <div className={ui.pair}>
-        {TEAMS.map((team) => (
-          <ScoreCard key={team} team={team} view={view} />
-        ))}
-      </div>
+      {view.rules.scoring !== 'none' && (
+        <div className={ui.pair}>
+          {TEAMS.map((team) => (
+            <ScoreCard key={team} team={team} view={view} />
+          ))}
+        </div>
+      )}
       <section className={s.secrets}>
         <p className={ui.muted}>{text.secretTopics}</p>
         <div className={ui.pair}>

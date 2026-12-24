@@ -1,5 +1,14 @@
 import { expect, it } from 'vitest';
-import { type Action, type Mode, reduce, rivalOf, type State, viewFor } from '../src';
+import {
+  type Action,
+  DEFAULT_RULES,
+  type Mode,
+  reduce,
+  rivalOf,
+  type Scoring,
+  type State,
+  viewFor,
+} from '../src';
 import { context, lobby, play, seeded, words } from './helpers';
 
 /** Losowa akcja: czasem sensowna, czasem niedozwolona, jak od nieuczciwego klienta. */
@@ -57,12 +66,13 @@ function findLeak(s: State): string | null {
   return null;
 }
 
-it.each<[Mode, number]>([
-  ['online', 1500],
-  ['live', 1500],
+it.each<[Mode, Scoring, number]>([
+  ['online', 'guesses', 1500],
+  ['live', 'guesses', 1500],
+  ['live', 'marks', 500],
 ])(
-  '%s: %i losowych partii kończy się bez błędu i bez wycieku',
-  (mode, games) => {
+  '%s, punkty %s: %i losowych partii kończy się bez błędu i bez wycieku',
+  (mode, scoring, games) => {
     let finished = 0;
     const winners = new Set<string | null>();
     for (let seed = 1; seed <= games; seed++) {
@@ -73,6 +83,7 @@ it.each<[Mode, number]>([
         lobby(ctx, ids),
         ctx,
         { type: 'setMode', id: 'a', mode },
+        { type: 'setRules', id: 'a', rules: { ...DEFAULT_RULES, scoring } },
         { type: 'start', id: 'a' },
       );
       for (let step = 0; step < 6000 && s.phase !== 'finished'; step++) {

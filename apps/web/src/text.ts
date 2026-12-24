@@ -15,6 +15,13 @@ export const text = {
   back: 'Wróć',
 
   settingsTitle: 'Ustawienia gry',
+  scoring: 'Liczenie punktów',
+  scoringNames: { marks: 'Ręcznie', guesses: 'Automatycznie', none: 'Bez punktów' },
+  scoringNotes: {
+    marks: 'Ustalacie wynik w rozmowie, a potem zaznaczacie tylko przeciek albo wpadkę.',
+    guesses: 'Każda redakcja po kryjomu wpisuje swój typ, a aplikacja przyznaje punkty.',
+    none: 'Aplikacja tylko losuje i pilnuje kolejki. Punkty liczycie sami i sami kończycie grę.',
+  },
   limit: { leaks: 'Przecieki do wygranej', slips: 'Wpadki do przegranej' },
   limitNote: {
     leaks: 'Redakcja dostaje przeciek, gdy odgadnie układ rywali.',
@@ -47,22 +54,30 @@ export const text = {
     `Informator ${teamGenitive[t]} mówi na głos trzy tropy, a jego redakcja odgaduje układ. Rywale typują od drugiej rundy, gdy znają już wcześniejsze tropy.`,
   tableBoth: (t: Team) =>
     `Informator ${teamGenitive[t]} mówi na głos trzy tropy. Układ odgadują obie redakcje: najpierw rywale, potem swoi.`,
+  tableReady: 'Typy są zatwierdzone. Możecie razem odsłonić układ.',
   peekTopics: 'Tematy',
   peekCode: 'Układ',
   leaks: 'Przecieki',
   slips: 'Wpadki',
   history: 'Poprzednie układy',
-  openGuesses: 'Zaznacz typy',
-  openGuessesNote: 'Nieobowiązkowe. Gra sama policzy wtedy wynik.',
+  openGuesses: 'Wpiszcie typy',
   reveal: 'Odsłoń układ',
 
-  guessesTitle: (t: Team) => `Układ ${teamGenitive[t]}`,
-  guessesLead: 'Dopasujcie numer tematu do każdego tropu.',
-  guessesBy: (t: Team) => `Typuje ${teamName[t]}`,
+  guessTitle: (t: Team) => `Typuje Redakcja ${teamName[t]}`,
+  guessCover: (t: Team) =>
+    `Weźcie urządzenie tak, żeby rywale nie widzieli ekranu. Odgadujecie układ ${teamGenitive[t]}.`,
+  startGuess: 'Zaczynamy typować',
+  guessOwn: 'Dopasujcie numer swojego tematu do każdego tropu. Informator nie podpowiada.',
+  guessRival: 'Dopasujcie numer tematu rywali do każdego tropu.',
+  confirmGuess: 'Zatwierdź i zasłoń',
   clue: (n: number) => `Trop ${n}`,
 
   resultTitle: 'Układ odsłonięty',
-  resultLead: 'Zaznaczcie, co się wydarzyło.',
+  resultLead: {
+    guesses: 'Punkty policzone z typów. Jeśli coś się nie zgadza, możecie to poprawić.',
+    marks: 'Zaznaczcie, co się wydarzyło.',
+    none: 'Punkty liczycie sami.',
+  },
   codeOf: (t: Team) => `Układ ${teamGenitive[t]}`,
   guessed: (code: string) => `typ ${code}`,
   slip: (t: Team) => `Wpadka ${teamGenitive[t]}`,
@@ -81,6 +96,7 @@ export const text = {
 
   won: (t: Team) => `Wygrywa Redakcja ${teamName[t]}`,
   draw: 'Remis',
+  over: 'Koniec gry',
   afterRounds: (n: number) => (n === 1 ? 'Po 1 rundzie' : `Po ${n} rundach`),
   secretTopics: 'Tajne tematy',
   rematch: 'Zagraj rewanż',

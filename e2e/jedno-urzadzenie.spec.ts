@@ -54,7 +54,7 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   const evening = await handOver(page, 'Podchodzi Redakcja Wieczorna');
   expect(new Set([...words(morning), ...words(evening)]).size).toBe(8);
 
-  // Runda 1: informator widzi domyślnie same cyfry, a zły typ sam daje wpadkę.
+  // Runda 1: informator widzi domyślnie same cyfry.
   const code = await handOver(page, 'Podchodzi informator Porannej');
   expect(code).toHaveLength(3);
   for (const row of code) expect(row).toMatch(/^[1-4]$/);
@@ -67,14 +67,11 @@ test('cała partia na jednym telefonie', async ({ page }) => {
     await expect(page.getByText(word, { exact: true })).toHaveCount(0);
   await noSidewaysScroll(page);
 
-  await button(page, 'Zaznacz typy').click();
-  const [a, b, c] = digits(code);
-  for (const [i, n] of [b, a, c].entries())
-    await button(page, `Typuje Poranna, Trop ${i + 1}: ${n}`).click();
-  await noSidewaysScroll(page);
-  await expect(button(page, 'Typuje Wieczorna, Trop 1: 1')).toHaveCount(0);
+  // Domyślnie wynik ustala się w rozmowie, więc typów nie ma gdzie wpisać.
+  await expect(button(page, 'Wpiszcie typy')).toHaveCount(0);
   await button(page, 'Odsłoń układ').click();
   await expect(page.getByText(digits(code).join('-'), { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^Wpadka Porannej/ }).click();
   await expect(page.getByRole('button', { name: /^Wpadka Porannej/ })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -89,17 +86,12 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   await button(page, 'Teraz tura Wieczornej').click();
   await page.reload();
   await button(page, 'Wróć do partii').click();
-  const eveningCode = await handOver(page, 'Podchodzi informator Wieczornej');
+  await handOver(page, 'Podchodzi informator Wieczornej');
   await button(page, 'Tematy').first().click();
   expect(await peekSecret(page)).toEqual(morning);
   await button(page, 'Wróć do stołu').click();
-  // Typują obie redakcje. Poranna trafia układ rywali i sama dostaje przeciek.
-  await button(page, 'Zaznacz typy').click();
-  for (const team of ['Poranna', 'Wieczorna'])
-    for (const [i, n] of digits(eveningCode).entries())
-      await button(page, `Typuje ${team}, Trop ${i + 1}: ${n}`).click();
-  await noSidewaysScroll(page);
   await button(page, 'Odsłoń układ').click();
+  await page.getByRole('button', { name: /^Przeciek dla Porannej/ }).click();
   await expect(page.getByRole('button', { name: /^Przeciek dla Porannej/ })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -151,6 +143,72 @@ test('jedna wpadka z ustawień kończy partię po turach obu redakcji', async ({
   await button(page, 'Wróć na start').click();
   await button(page, 'Nowa gra').click();
   await expect(button(page, 'Wpadki do przegranej: 1')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się same', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await button(page, 'Nowa gra').click();
+  await button(page, 'Liczenie punktów: Automatycznie').click();
+  await button(page, 'Rywale zgadują od rundy: 1').click();
+  await noSidewaysScroll(page);
+  await button(page, 'Zaczynamy').click();
+  await handOver(page, 'Podchodzi Redakcja Poranna');
+  await handOver(page, 'Podchodzi Redakcja Wieczorna');
+  const code = digits(await handOver(page, 'Podchodzi informator Porannej'));
+  await expect(button(page, 'Odsłoń układ')).toHaveCount(0);
+  await button(page, 'Wpiszcie typy').click();
+
+  const title = page.getByRole('heading', { level: 1 });
+  const chosen = page.getByRole('button', { pressed: true });
+  const guess = async (team: string, numbers: string[]) => {
+    await expect(title).toHaveText(`Typuje Redakcja ${team}`);
+    await expect(chosen).toHaveCount(0);
+    await button(page, 'Zaczynamy typować').click();
+    await expect(chosen).toHaveCount(0);
+    await expect(button(page, 'Zatwierdź i zasłoń')).toBeDisabled();
+    for (const [i, n] of numbers.entries()) await button(page, `Trop ${i + 1}: ${n}`).click();
+    await expect(chosen).toHaveCount(3);
+    await noSidewaysScroll(page);
+  };
+  await guess('Wieczorna', code);
+  // Odświeżenie w trakcie wpisywania znów zasłania typy.
+  await page.reload();
+  await button(page, 'Wróć do partii').click();
+  await expect(title).toHaveText('Typuje Redakcja Wieczorna');
+  await expect(chosen).toHaveCount(0);
+  await button(page, 'Zaczynamy typować').click();
+  await button(page, 'Zatwierdź i zasłoń').click();
+  await guess('Poranna', [...code].reverse());
+  await button(page, 'Zatwierdź i zasłoń').click();
+
+  await expect(title).toHaveText('Tropy Porannej');
+  await expect(chosen).toHaveCount(0);
+  await button(page, 'Odsłoń układ').click();
+  for (const name of [/^Wpadka Porannej/, /^Przeciek dla Wieczornej/])
+    await expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+  await noSidewaysScroll(page);
+});
+
+test('bez punktów aplikacja prowadzi grę, a kończą ją gracze', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Nowa gra').click();
+  await button(page, 'Liczenie punktów: Bez punktów').click();
+  await expect(button(page, 'Przecieki do wygranej: 2')).toHaveCount(0);
+  await button(page, 'Zaczynamy').click();
+  await handOver(page, 'Podchodzi Redakcja Poranna');
+  await handOver(page, 'Podchodzi Redakcja Wieczorna');
+  await handOver(page, 'Podchodzi informator Porannej');
+  await expect(page.getByText('Przecieki')).toHaveCount(0);
+  await button(page, 'Odsłoń układ').click();
+  await expect(page.getByRole('button', { name: /^(Wpadka|Przeciek)/ })).toHaveCount(0);
+  await button(page, 'Teraz tura Wieczornej').click();
+  await playTurn(page, 'Wieczornej');
+  await noSidewaysScroll(page);
+  await button(page, 'Zakończ grę').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Koniec gry');
+  await expect(page.getByRole('listitem')).toHaveCount(8);
 });
 
 test('sekret zasłania się po utracie fokusu i działa z klawiatury', async ({ page }) => {

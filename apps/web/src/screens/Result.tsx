@@ -42,11 +42,12 @@ function Mark({ on, label, note, onToggle }: MarkProps) {
 
 interface TeamResultProps {
   result: RoundResult;
+  scored: boolean;
   withRival: boolean;
   send: (event: Event) => void;
 }
 
-function TeamResult({ result, withRival, send }: TeamResultProps) {
+function TeamResult({ result, scored, withRival, send }: TeamResultProps) {
   const { team, own, rival, ownGuess, rivalGuess } = result;
   const note = (base: string, guess: RoundResult['ownGuess']) =>
     isComplete(guess) ? `${base}, ${text.guessed(guess.join('-'))}` : base;
@@ -56,13 +57,15 @@ function TeamResult({ result, withRival, send }: TeamResultProps) {
         <TeamLabel team={team} />
         <span className={s.code}>{result.code.join('-')}</span>
       </div>
-      <Mark
-        on={own === 'miss'}
-        label={text.slip(team)}
-        note={note(text.slipNote, ownGuess)}
-        onToggle={() => send({ type: 'mark', target: team, field: 'own', on: own !== 'miss' })}
-      />
-      {withRival && (
+      {scored && (
+        <Mark
+          on={own === 'miss'}
+          label={text.slip(team)}
+          note={note(text.slipNote, ownGuess)}
+          onToggle={() => send({ type: 'mark', target: team, field: 'own', on: own !== 'miss' })}
+        />
+      )}
+      {scored && withRival && (
         <Mark
           on={rival === 'hit'}
           label={text.leak(rivalOf(team))}
@@ -76,6 +79,7 @@ function TeamResult({ result, withRival, send }: TeamResultProps) {
 
 export function Result({ view, send }: { view: View; send: (event: Event) => void }) {
   const result = view.results.at(-1);
+  const scored = view.rules.scoring !== 'none';
   const outcome = verdict(view.results, view.round, view.rules);
   const label =
     result?.team === 'morning'
@@ -88,15 +92,24 @@ export function Result({ view, send }: { view: View; send: (event: Event) => voi
   return (
     <Screen>
       <span>{text.round(view.round)}</span>
-      <Heading title={text.resultTitle}>{text.resultLead}</Heading>
-      {result && <TeamResult result={result} withRival={rivalsGuess(view)} send={send} />}
-      <div className={ui.pair}>
-        {TEAMS.map((team) => (
-          <ScoreCard key={team} team={team} view={view} />
-        ))}
-      </div>
+      <Heading title={text.resultTitle}>{text.resultLead[view.rules.scoring]}</Heading>
+      {result && (
+        <TeamResult result={result} scored={scored} withRival={rivalsGuess(view)} send={send} />
+      )}
+      {scored && (
+        <div className={ui.pair}>
+          {TEAMS.map((team) => (
+            <ScoreCard key={team} team={team} view={view} />
+          ))}
+        </div>
+      )}
       <div className={ui.actions}>
         <Button onClick={() => send({ type: 'next' })}>{label}</Button>
+        {!scored && (
+          <Button ghost onClick={() => send({ type: 'finish' })}>
+            {text.endGame}
+          </Button>
+        )}
       </div>
     </Screen>
   );
