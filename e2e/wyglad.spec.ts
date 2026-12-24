@@ -82,3 +82,13 @@ test('jeden przycisk na starcie i w pokoju przełącza kolory', async ({ page })
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(button(page, 'Jasne kolory')).toBeVisible();
 });
+
+test('kreska pisania miga tylko w polach tekstowych', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Gra na kilku urządzeniach').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS(
+    'caret-color',
+    'rgba(0, 0, 0, 0)',
+  );
+  await expect(page.getByLabel('Twoje imię')).not.toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+});

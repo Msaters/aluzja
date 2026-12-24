@@ -176,6 +176,19 @@
   --k: var(--k4);
 }
 
+/* Na dużym monitorze cały ekran rośnie, zamiast zostawać małą wyspą pośrodku. */
+@media (min-width: 1800px) and (min-height: 880px) {
+  :root {
+    --big-screen: 1.2;
+  }
+}
+
+@media (min-width: 2400px) and (min-height: 1200px) {
+  :root {
+    --big-screen: 1.6;
+  }
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -186,6 +199,14 @@ body {
   background: var(--ground);
   color: var(--ink);
   font: 16px / 1.45 var(--font);
+  /* Bez kreski pisania na zwykłym tekście. Przy przeglądaniu z kursorem (F7) migała na ekranach. */
+  caret-color: transparent;
+  cursor: default;
+}
+
+input {
+  caret-color: auto;
+  cursor: text;
 }
 
 svg {

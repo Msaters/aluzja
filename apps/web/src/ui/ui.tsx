@@ -11,12 +11,14 @@ interface ScreenProps {
   team?: Team | undefined;
   /** Na szerokim ekranie zostawia miejsce na dwie kolumny. */
   wide?: boolean;
+  /** Na szerokim ekranie opis i przyciski są po lewej, a pola po prawej na całą wysokość. */
+  split?: boolean;
   children: ReactNode;
 }
 
-export function Screen({ team, wide, children }: ScreenProps) {
+export function Screen({ team, wide, split, children }: ScreenProps) {
   return (
-    <main className={s.screen} data-team={team} data-wide={wide}>
+    <main className={s.screen} data-team={team} data-wide={wide} data-split={split}>
       {children}
     </main>
   );

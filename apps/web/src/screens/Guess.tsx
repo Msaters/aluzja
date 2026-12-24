@@ -23,7 +23,7 @@ export function Guess({ team, ready, view, send }: GuessProps) {
 
   if (!ready)
     return (
-      <Screen team={team}>
+      <Screen team={team} split>
         <Heading title={text.guessTitle(names[team])}>{text.guessCover(names[target])}</Heading>
         <div className={ui.cover}>
           <Crest team={team} />
@@ -36,7 +36,7 @@ export function Guess({ team, ready, view, send }: GuessProps) {
     );
 
   return (
-    <Screen team={team}>
+    <Screen team={team} split>
       <Heading title={text.codeOf(names[target])}>
         {team === target ? words.guessOwn : text.guessRival}
       </Heading>

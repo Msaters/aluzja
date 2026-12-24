@@ -24,7 +24,7 @@ export function PassDevice({ what, team, peek, view, send }: PassDeviceProps) {
   const codeLead = view.rules.numbersOnly ? text.codeLeadNumbers : text.codeLead;
 
   return (
-    <Screen team={team}>
+    <Screen team={team} split>
       <Heading
         title={what === 'topics' ? text.topicsTitle(names[team]) : words.codeTitle(names[team])}
       >

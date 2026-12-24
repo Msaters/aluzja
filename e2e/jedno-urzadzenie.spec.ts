@@ -348,3 +348,54 @@ test('można wybrać paczki haseł, a po partii ocenić hasła', async ({ page }
   await expect(button(page, 'Oceńcie hasła')).toHaveCount(0);
   await checkScreen(page);
 });
+
+for (const viewport of [
+  { width: 1530, height: 736 },
+  { width: 1912, height: 920 },
+])
+  test(`w oknie ${viewport.width}×${viewport.height} gra zajmuje szeroki ekran i nie wymaga przewijania`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'dotyczy tylko komputera');
+    /** Jaką część szerokości okna zajmuje treść od lewej do prawej krawędzi. */
+    const fits = async () => {
+      const { high, used } = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('main h1, main button')].map((e) =>
+          e.getBoundingClientRect(),
+        );
+        const left = Math.min(...boxes.map((b) => b.left));
+        const right = Math.max(...boxes.map((b) => b.right));
+        const page = document.documentElement;
+        return {
+          high: page.scrollHeight - page.clientHeight,
+          used: (right - left) / page.clientWidth,
+        };
+      });
+      expect(high).toBeLessThanOrEqual(0);
+      expect(used).toBeGreaterThan(0.75);
+      await checkScreen(page);
+    };
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await button(page, 'Gra na jednym urządzeniu').click();
+    await button(page, 'Liczenie punktów: Automatycznie').click();
+    await button(page, 'Rywale zgadują od rundy: 1').click();
+    await button(page, 'Zaczynamy').click();
+    await fits();
+    await handOver(page, 'Podchodzi drużyna A');
+    await handOver(page, 'Podchodzi drużyna B');
+    const code = digits(await handOver(page, 'Podchodzi podpowiadający drużyny A'));
+    await fits();
+    await button(page, 'Wpiszcie typy').click();
+    for (const team of ['B', 'A']) {
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Typuje drużyna ${team}`);
+      await button(page, 'Zaczynamy typować').click();
+      for (const [i, digit] of code.entries())
+        await button(page, `Trop ${i + 1}: ${digit}`).click();
+      await fits();
+      await button(page, 'Zatwierdź i zasłoń').click();
+    }
+    await button(page, 'Odsłoń układ').click();
+    await fits();
+  });
