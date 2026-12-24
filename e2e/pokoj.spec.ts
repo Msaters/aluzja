@@ -194,14 +194,15 @@ test('telefon po zerwaniu połączenia i odświeżeniu wraca na swoje miejsce', 
 test('szybkie zmiany ustawień nie giną, gdy serwer odpowiada wolno', async ({ browser }) => {
   const { page } = await phone(browser, 500);
   await createRoom(page, 'Ola');
+  await button(page, 'Motyw: Cynk').click();
   await button(page, 'Ustawienia gry').click();
-  await button(page, 'Wpadki do przegranej: 1').click();
+  await page.getByRole('button', { name: /^(Wpadki|Niewypały) do przegranej: 1$/ }).click();
   await button(page, /^Polska/).click();
   await button(page, /^Dwa słowa/).click();
   await button(page, /^Klasyczna/).click();
   await button(page, 'Gotowe').click();
-  await expect(page.getByText(/wpadki do przegranej: 1/)).toContainText(
-    'Hasła: Polska, Dwa słowa.',
+  await expect(page.getByText(/niewypały do przegranej: 1/)).toContainText(
+    'Motyw: Cynk. Hasła: Polska, Dwa słowa.',
   );
 });
 

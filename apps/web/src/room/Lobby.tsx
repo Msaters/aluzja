@@ -6,6 +6,7 @@ import {
   sameTeamNames,
   TEAMS,
   type Team,
+  type Theme,
   type View,
 } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
@@ -158,6 +159,9 @@ interface LobbyProps {
 export function Lobby({ code, view, send, onLeave }: LobbyProps) {
   const words = useWording();
   const [editing, setEditing] = useState(false);
+  // Wybór gospodarza, zanim wróci w widoku. Bez niego szybkie wejście w ustawienia by go cofnęło.
+  const [picked, setPicked] = useState<Theme | null>(null);
+  const theme = picked ?? view.rules.theme;
   const isHost = view.hostId === view.you;
   const host = view.players.find((p) => p.id === view.hostId)?.name ?? '';
   const min = minPerTeam(view.mode);
@@ -165,7 +169,7 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
   const ready = TEAMS.every((team) => present(team) >= min);
 
   if (editing && isHost)
-    return <RoomSettings view={view} send={send} onDone={() => setEditing(false)} />;
+    return <RoomSettings view={view} send={send} theme={theme} onDone={() => setEditing(false)} />;
 
   return (
     <Screen>
@@ -196,8 +200,10 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
       {isHost && view.mode === 'online' && <TimerSetting view={view} send={send} />}
       {isHost && (
         <ThemeSetting
-          theme={view.rules.theme}
-          onPick={(theme) => send({ type: 'setRules', rules: { ...view.rules, theme } })}
+          theme={theme}
+          onPick={(next) => {
+            if (send({ type: 'setRules', rules: { ...view.rules, theme: next } })) setPicked(next);
+          }}
         />
       )}
       <LookSetting />
