@@ -1,7 +1,7 @@
 name: Urządzenia
 # Emulatory dołączają do istniejącego pokoju i grają do końca partii. Bez kodu w linku iPhone
 # i trzy Chrome'y zakładają własny pokój na jednej maszynie. Tylko na żądanie, bo zużywają
-# darmową pulę minut: jedna próba na wszystkich to około 1 USD z 12 USD miesięcznie.
+# darmową pulę, 12 USD miesięcznie. Android i Windows kosztują po 0,05 USD, a iPhone i Mac około 1 USD.
 on:
   workflow_dispatch:
     inputs:
@@ -11,8 +11,8 @@ on:
       urzadzenia:
         description: Kto ma dołączyć
         type: choice
-        options: [wszystkie, android, iphone, mac, windows]
-        default: wszystkie
+        options: [android, windows, iphone, mac, wszystkie]
+        default: android
       wyglad:
         description: Styl gry na tych urządzeniach
         type: choice

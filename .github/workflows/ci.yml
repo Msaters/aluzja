@@ -1,11 +1,23 @@
 name: CI
+# Wszystko ma się zmieścić w darmowej puli GitHuba, 12 USD miesięcznie. Dlatego pełne partie gra
+# tylko pull request, a WebKit i Firefox uruchamia się ręcznie: Actions → CI → Run workflow.
 on:
+  pull_request:
+    paths-ignore: ["**.md"]
   push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
 permissions:
   contents: read
+# Nowsza zmiana przerywa testy starszej.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -17,10 +29,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # Na main trafiają zmiany, które przeszły te partie w pull requeście.
+      - if: github.event_name != 'push'
+        run: npx playwright install --with-deps chromium
+      - if: github.event_name != 'push'
+        run: npm run test:e2e
   # Te same partie na silnikach iPhone'a (WebKit) i Firefoksa.
   browsers:
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -28,6 +44,7 @@ jobs:
           - { project: iphone, engine: webkit }
           - { project: firefox, engine: firefox }
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       ALL_BROWSERS: 1
     steps:

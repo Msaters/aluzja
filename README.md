@@ -49,7 +49,7 @@ PLAYERS=6 node e2e/urzadzenia/graj.ts https://przeciek.przeciek.workers.dev/ chr
 
 Sam link do gry, bez kodu pokoju, wystarczy przy wyborze „iphone”. Wtedy iPhone i trzy Chrome'y zakładają własny pokój na jednej maszynie.
 
-Jedna próba na wszystkich urządzeniach zużywa około 1 USD z 12 USD, które GitHub daje co miesiąc za darmo, dlatego nie uruchamia się sama.
+GitHub daje co miesiąc 12 USD na maszyny za darmo. Próba na Androidzie albo Windowsie zużywa z tego około 0,05 USD, a na iPhonie około 1 USD, dlatego nic nie uruchamia się samo. Zadanie „Urządzenia” jest teraz wyłączone. Włącza się je w Actions → Urządzenia → Enable workflow.
 
 Próby są wstrzymane od 24 grudnia 2026, najpierw kończymy wygląd gry. Na czym stanęło:
 
@@ -57,6 +57,10 @@ Próby są wstrzymane od 24 grudnia 2026, najpierw kończymy wygląd gry. Na czy
 - iPhone otwiera grę z zaproszenia, ale nie dokończył partii, bo symulator na darmowym Macu jest za wolny na stukanie i pisanie. Lżejsze sterowanie jest już w `e2e/urzadzenia/safari.ts`, tylko nie zdążyło się sprawdzić.
 - Maszyna `macos-26-intel` dostaje się od razu, ale symulator wstaje na niej około 7 minut. Na `macos-26` wstaje szybciej, za to na maszynę można nie doczekać się w 15 minut.
 - Program szuka przycisków po napisach, więc po zmianie tekstów w grze trzeba poprawić `e2e/urzadzenia/gracz.ts`.
+
+### Testy na GitHubie
+
+Pull request sprawdza styl kodu, typy i testy, a potem gra pełne partie w Chromium. Zmiana na `main` powtarza to bez partii. WebKit (silnik iPhone'a) i Firefoksa uruchamia się ręcznie przed większym wydaniem: Actions → CI → Run workflow. Dzięki temu jedna zmiana zużywa około 0,04 USD z darmowej puli, a nie 0,15 USD.
 
 ### Adres w internecie
 
