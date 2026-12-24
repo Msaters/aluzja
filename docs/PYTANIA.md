@@ -21,7 +21,7 @@ Stan na 24 grudnia 2026.
 ## Po kolei
 
 1. **Zainstaluj grę na telefonie i na Windowsie.** Na stronie startowej wybierz „Zainstaluj na tym urządzeniu”.
-2. **Zagraj próbną partię na prawdziwych telefonach, najlepiej też na iPhonie.** Emulatory nie pokażą mi dwóch rzeczy: czy klawiatura nie zasłania pól tropów i czy wysyłanie zaproszenia otwiera Twoje komunikatory. Na iPhonie sprawdź też przytrzymanie przycisku z hasłami i powrót po zablokowaniu ekranu.
+2. **Zagraj próbną partię na prawdziwych telefonach, najlepiej też na iPhonie.** Emulatory nie pokażą mi dwóch rzeczy: czy klawiatura nie zasłania pól skojarzeń i czy wysyłanie zaproszenia otwiera Twoje komunikatory. Na iPhonie sprawdź też przytrzymanie przycisku z hasłami i powrót po zablokowaniu ekranu.
 3. **Wypisz hasła za trudne albo za łatwe.** Lista jest w `data/hasla.csv`.
 
 ## Pytania

@@ -23,7 +23,7 @@ Można grać na trzy sposoby:
 
 - **Na jednym urządzeniu:** gracze podchodzą po kolei po hasła i układy, a partia zapisuje się w przeglądarce.
 - **Na żywo na kilku telefonach:** jedna osoba zakłada pokój, a pozostali dołączają kodem albo linkiem.
-- **Przez internet:** ten sam pokój, ale tropy i narady są w aplikacji. Tryb wybiera gospodarz w lobby.
+- **Przez internet:** ten sam pokój, ale skojarzenia i narady są w aplikacji. Tryb wybiera gospodarz w lobby.
 
 ### Próba na kilku telefonach
 

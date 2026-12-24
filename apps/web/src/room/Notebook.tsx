@@ -64,6 +64,8 @@ export function Notebook({ view, timing, start, big }: NotebookProps) {
   // Strona wybrana na telefonie. `null`, gdy dziennik jest zamknięty.
   const [shown, setShown] = useState<Team | null>(null);
   const name = (team: Team) => (team === view.team ? text.notebook.ours : text.notebook.theirs);
+  const short = (team: Team) =>
+    team === view.team ? text.notebook.oursShort : text.notebook.theirsShort;
   const teams = [view.team, rivalOf(view.team)] as const;
   const open = { onClick: () => setShown(start), children: text.notebook.title };
   return (
@@ -77,7 +79,7 @@ export function Notebook({ view, timing, start, big }: NotebookProps) {
           onClose={() => setShown(null)}
         >
           <div className={s.tabs}>
-            <Choice options={teams} value={shown} label={name} show={name} onPick={setShown} />
+            <Choice options={teams} value={shown} label={name} show={short} onPick={setShown} />
           </div>
           <div className={s.pages}>
             {teams.map((team) => (

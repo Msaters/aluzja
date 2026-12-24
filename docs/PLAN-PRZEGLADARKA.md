@@ -68,7 +68,7 @@ Trzy zasady, których trzymamy się wszędzie:
 | Faza                                 | Kto działa                                                      | Przejście dalej                                              |
 | ------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------ |
 | `lobby`                              | Wszyscy wybierają drużynę                                       | Gospodarz startuje; w każdej drużynie są co najmniej 2 osoby |
-| `clues`                              | Obaj podpowiadający piszą tropy                                 | Oba zestawy wysłane albo koniec czasu                        |
+| `clues`                              | Obaj podpowiadający piszą skojarzenia                           | Oba zestawy wysłane albo koniec czasu                        |
 | `guess` (Drużyna A, potem Drużyna B) | Drużyna typuje swój układ, a od 2. rundy rywale go przechwytują | Oba typy zatwierdzone albo koniec czasu                      |
 | `reveal`                             | Wszyscy widzą układ i wynik                                     | Gospodarz klika „Dalej” albo mija 15 sekund                  |
 | `tiebreak`                           | Każda drużyna zgaduje hasła rywali                              | Tylko przy remisie punktowym                                 |
@@ -81,13 +81,13 @@ Gospodarz wybiera go w lobby. Wystarczy jeden telefon na drużynę, ale każdy m
 | Krok       | Co robi aplikacja                                                                                                              | Co robią ludzie                                                                               |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
 | Start      | Losuje po 4 hasła i pokazuje je tylko właściwej drużynie                                                                       | Zapisują je albo zaglądają do telefonu                                                        |
-| Tura       | Losuje układ jednej drużyny, np. 4-2-1; widzi go tylko osoba, która zgłosi się jako podpowiadający, po przytrzymaniu przycisku | Podpowiadający mówi tropy na głos, reszta notuje i rozmawia                                   |
+| Tura       | Losuje układ jednej drużyny, np. 4-2-1; widzi go tylko osoba, która zgłosi się jako podpowiadający, po przytrzymaniu przycisku | Podpowiadający mówi skojarzenia na głos, reszta notuje i rozmawia                             |
 | Zgadywanie | Przy automatycznym liczeniu przyjmuje typ od każdej drużyny osobno, a potem odsłania układ i przyznaje punkty                  | Obie drużyny ustalają odpowiedź między sobą; rywale dopiero od 2. rundy                       |
 | Wynik      | Przy ręcznym liczeniu niczego nie odsłania i czeka na zaznaczenie                                                              | Podpowiadający mówi prawdziwy układ, a trafienie albo pomyłkę zaznacza się jednym dotknięciem |
 | Zmiana     | Dopiero teraz losuje układ drugiej drużyny, a po jej turze zaczyna nową rundę                                                  | Zamieniają się rolami                                                                         |
 | Koniec     | Pilnuje ustawionej liczby trafień i pomyłek oraz 8 rund, potem odsłania hasła                                                  | Mogą zagrać rewanż                                                                            |
 
-W tym trybie nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony. Losowanie, liczenie wyniku i ukrywanie sekretów to ten sam kod co w trybie online.
+W tym trybie nie ma pisania skojarzeń ani czatu, a limit czasu jest domyślnie wyłączony. Losowanie, liczenie wyniku i ukrywanie sekretów to ten sam kod co w trybie online.
 
 #### Jedno urządzenie dla wszystkich
 
@@ -131,7 +131,7 @@ Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jes
 ### Etap 1. Silnik zasad
 
 - [x] Losowanie haseł (różne kategorie w drużynie) i układów
-- [x] Sprawdzanie tropów: puste, powtórzone, równe własnemu hasłu
+- [x] Sprawdzanie skojarzeń: puste, powtórzone, równe własnemu hasłu
 - [x] Rozliczanie pomyłek i trafień, brak przechwytywania w 1. rundzie
 - [x] Koniec gry, limit 8 rund, punkty i dogrywka
 - [x] Tryb na żywo: losowanie, typy nieobowiązkowe, ręczne dopisywanie i cofanie wyniku
@@ -178,11 +178,11 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 ### Etap 5. Ekrany trybu online
 
 - [x] Wybór trybu i limitu czasu w lobby
-- [x] Tropy, typowanie, przechwytywanie i odsłonięcie
+- [x] Skojarzenia, typowanie, przechwytywanie i odsłonięcie
 - [x] Narada drużyny (czat), dogrywka i koniec gry
 - [x] „Zasady w skrócie” na stronie startowej, przy dołączaniu i w lobby
 - [x] Własne nazwy drużyn we wszystkich trybach
-- [x] Dziennik jak na papierowej karcie: tropy obu drużyn, nasz typ, prawdziwy numer oraz plusy i minusy
+- [x] Dziennik jak na papierowej karcie: skojarzenia obu drużyn, nasz typ, prawdziwy numer oraz plusy i minusy
 - [x] Teksty w jednym pliku, żeby później łatwo dodać angielski
 
 **Gotowe, gdy** całą partię da się rozegrać ręcznie na telefonie i komputerze.
@@ -251,7 +251,7 @@ Potwierdzone 24 grudnia 2026:
 1. **Typ drużyny:** wszyscy typujący widzą wspólny wybór na żywo, a zatwierdzić może każdy z nich.
 2. **Podpowiadający a przechwytywanie:** może pomagać w przechwytywaniu układu rywali, ale nie pisze na czacie, dopóki jego własny układ jest tajny.
 3. **Kod pokoju:** 6 losowych znaków bez mylących się par, takich jak O i 0.
-4. **Tryb na żywo:** aplikacja losuje hasła i układy, a tropy i narady odbywają się na głos i na kartce.
+4. **Tryb na żywo:** aplikacja losuje hasła i układy, a skojarzenia i narady odbywają się na głos i na kartce.
 5. **Jedno urządzenie:** w trybie na żywo cała grupa może grać na jednym telefonie, do którego gracze podchodzą po kolei po hasła i układy.
 6. **Kolejność na żywo:** najpierw cała tura jednej drużyny z odgadywaniem i wynikiem, a dopiero potem losuje druga.
 7. **Koniec gry:** liczbę trafień do wygranej i pomyłek do przegranej ustawia się w grze, domyślnie po 2. Wynik sprawdza się po turach obu drużyn.
