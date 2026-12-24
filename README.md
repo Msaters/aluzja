@@ -33,7 +33,18 @@ Na jednym komputerze wystarczą dwa okna przeglądarki, każde z innym imieniem.
 
 ### Adres w internecie
 
-Potrzebne jest darmowe konto [Cloudflare](https://dash.cloudflare.com/sign-up). `npx wrangler login` otwiera przeglądarkę i łączy komputer z kontem, a `npm run deploy` buduje grę i wysyła ją na adres `workers.dev`, który wypisze terminal.
+Gra działa na darmowym planie [Cloudflare](https://dash.cloudflare.com). Po połączeniu repo z kontem (Workers & Pages → Create application → GitHub) każda zmiana na gałęzi `main` sama trafia pod adres `workers.dev`. Ustawienia projektu:
+
+| Pole           | Wartość                           |
+| -------------- | --------------------------------- |
+| Nazwa projektu | `przeciek`                        |
+| Build command  | `npm run build`                   |
+| Deploy command | `npm run deploy -w @przeciek/web` |
+| Root directory | puste                             |
+
+Bez łączenia repo można wgrać grę z własnego komputera: `npx wrangler login`, a potem `npm run deploy`.
+
+### Polecenia
 
 | Polecenie           | Co robi                                                                            |
 | ------------------- | ---------------------------------------------------------------------------------- |
