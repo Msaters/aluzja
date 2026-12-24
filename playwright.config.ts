@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const url = 'http://localhost:5180';
+/** Z `GAME_URL` testy sprawdzają grę wgraną do internetu zamiast uruchamiać własną. */
+const deployed = process.env.GAME_URL;
+const url = deployed ?? 'http://localhost:5180';
 
 export default defineConfig({
   testDir: 'e2e',
@@ -10,11 +12,13 @@ export default defineConfig({
   timeout: 20_000,
   expect: { timeout: 4_000 },
   use: { baseURL: url, actionTimeout: 4_000, trace: 'retain-on-failure' },
-  webServer: {
-    command: 'npm run dev -w @przeciek/web -- --port 5180 --strictPort',
-    url,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: deployed
+    ? undefined
+    : {
+        command: 'npm run dev -w @przeciek/web -- --port 5180 --strictPort',
+        url,
+        reuseExistingServer: !process.env.CI,
+      },
   projects: [
     { name: 'telefon', use: { ...devices['Pixel 7'] } },
     {

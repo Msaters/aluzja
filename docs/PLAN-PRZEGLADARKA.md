@@ -203,14 +203,14 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 
 ### Etap 8. Wersja testowa w internecie
 
-- [ ] Wdrożenie na darmowy adres `workers.dev`
+- [x] Wdrożenie na darmowy adres `workers.dev`, z samoczynnym wgrywaniem zmian z gałęzi `main`
 - [ ] Partia próbna ze znajomymi na różnych urządzeniach
 - [ ] Pomiar zużycia limitów na partię
 - [ ] Poprawki trudnych haseł i limitów czasu
 
 **Gotowe, gdy** co najmniej jedna prawdziwa partia 4–8 osób skończy się bez pomocy z naszej strony.
 
-Etapy idą po kolei. Wersję z etapu 2 można wypróbować od razu, bez czekania na serwer i tryb online.
+Etapy idą po kolei, tylko wdrożenie z etapu 8 zrobiliśmy wcześniej, żeby sprawdzać grę na prawdziwych telefonach. Wersję z etapu 2 można wypróbować od razu, bez czekania na serwer i tryb online.
 
 ## 4. Ryzyka
 
@@ -224,7 +224,7 @@ Etapy idą po kolei. Wersję z etapu 2 można wypróbować od razu, bez czekania
 
 ## 5. Co będzie potrzebne od Ciebie
 
-- **Przed etapem 8:** darmowe konto Cloudflare.
+- **Konto Cloudflare:** założone i połączone z repo. Ma zostać na darmowym planie, bez karty.
 - **Przed aplikacją na iPhone'a:** dostęp do komputera z macOS albo budowanie w chmurze, bo [narzędzia Apple działają tylko na macOS](https://v2.tauri.app/start/prerequisites/).
 
 ## 6. Ustalone reguły

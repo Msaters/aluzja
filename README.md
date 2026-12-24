@@ -33,7 +33,7 @@ Na jednym komputerze wystarczą dwa okna przeglądarki, każde z innym imieniem.
 
 ### Adres w internecie
 
-Gra działa na darmowym planie [Cloudflare](https://dash.cloudflare.com). Po połączeniu repo z kontem (Workers & Pages → Create application → GitHub) każda zmiana na gałęzi `main` sama trafia pod adres `workers.dev`. Ustawienia projektu:
+Gra działa pod adresem [przeciek.msaters123-0e5.workers.dev](https://przeciek.msaters123-0e5.workers.dev), na darmowym planie [Cloudflare](https://dash.cloudflare.com). Każda zmiana na gałęzi `main` sama tam trafia, bo repo jest połączone z kontem (Workers & Pages → Create application → GitHub). Ustawienia projektu:
 
 | Pole           | Wartość                           |
 | -------------- | --------------------------------- |
@@ -41,6 +41,8 @@ Gra działa na darmowym planie [Cloudflare](https://dash.cloudflare.com). Po po�
 | Build command  | `npm run build`                   |
 | Deploy command | `npm run deploy -w @przeciek/web` |
 | Root directory | puste                             |
+
+Testy w przeglądarce umieją też sprawdzić wgraną grę: `GAME_URL=https://… npm run test:e2e`.
 
 Bez łączenia repo można wgrać grę z własnego komputera: `npx wrangler login`, a potem `npm run deploy`.
 
