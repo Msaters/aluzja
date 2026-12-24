@@ -4,7 +4,6 @@ import {
   canChat,
   createState,
   type ErrorCode,
-  parseWords,
   reduce,
   type State,
   TEAMS,
@@ -23,10 +22,10 @@ import {
   type ServerMessage,
 } from '@przeciek/protocol';
 import { parseClientMessage } from '@przeciek/protocol/schema';
-import csv from '../../../data/hasla.csv?raw';
 import type { Env } from './env';
 import { MessageLimit } from './message-limit';
 import { random } from './random';
+import { words } from './words';
 
 /** Zmień nazwę, gdy zmieni się kształt zapisu: pokoje sprzed zmiany przestaną wtedy istnieć. */
 export const KEY = 'pokoj-2';
@@ -39,8 +38,6 @@ export const INFORMER_ABSENCE_MS = 30_000;
 export const HOST_ABSENCE_MS = 120_000;
 /** Osiem osób, każda z zapasem na drugą kartę i niedomknięte stare połączenie. */
 export const MAX_CONNECTIONS = 24;
-
-const words = parseWords(csv);
 
 type Chat = Readonly<Record<Team, readonly ChatMessage[]>>;
 const NO_CHAT: Chat = { morning: [], evening: [] };
@@ -71,7 +68,7 @@ export class Room extends DurableObject<Env> {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
     const saved = ctx.storage.kv.get<Saved>(KEY);
     // Pokoje założone przed zmianą gry dostają domyślne wartości nowych pól.
-    this.saved = saved ? { ...saved, state: { ...createState(), ...saved.state } } : null;
+    this.saved = saved ? { ...saved, state: withDefaults(saved.state) } : null;
     this.chat = ctx.storage.kv.get<Chat>(CHAT_KEY) ?? NO_CHAT;
     this.fixConnections();
   }
@@ -316,6 +313,11 @@ function nextAlarm({ state, touchedAt, absentSince }: Saved): number {
     ...absences.filter((at) => at > now),
   );
 }
+function withDefaults(state: State): State {
+  const fresh = createState();
+  return { ...fresh, ...state, rules: { ...fresh.rules, ...state.rules } };
+}
+
 const playerOf = (ws: WebSocket): string | null => ws.deserializeAttachment();
 const isOpen = (ws: WebSocket): boolean => ws.readyState === WebSocket.OPEN;
 

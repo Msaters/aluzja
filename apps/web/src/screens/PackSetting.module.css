@@ -1,0 +1,39 @@
+.packs {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.pack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 60px;
+  padding: 10px 16px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 15px / 1.35 var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pack strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.pack span {
+  color: var(--muted);
+}
+
+.pack[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.pack[aria-pressed="true"] span {
+  color: inherit;
+}

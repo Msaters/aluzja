@@ -47,6 +47,11 @@ export interface CreatedRoom {
   readonly code: string;
 }
 
+/** Oceny haseł od jednej osoby, wysyłane po partii na `POST /api/ratings`. */
+export interface Ratings {
+  readonly votes: readonly { readonly word: string; readonly good: boolean }[];
+}
+
 /** Powody zamknięcia połączenia, po których klient nie powinien łączyć się ponownie. */
 export const CLOSE = {
   left: 4000,

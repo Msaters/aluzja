@@ -7,9 +7,18 @@ export type Code = readonly [number, number, number];
 /** Typ w trakcie zaznaczania: puste miejsca to `null`. */
 export type Draft = readonly (number | null)[];
 
+/** Paczki haseł z `data/hasla.csv`, w kolejności pokazywania. */
+export const PACKS = ['klasyczna', 'nowe', 'polska', 'postacie', 'dwa-slowa', 'trudne'] as const;
+export type Pack = (typeof PACKS)[number];
+
 export interface Word {
   readonly word: string;
   readonly category: string;
+  readonly pack: Pack;
+  /** Czy hasło ma kilka znaczeń albo utarte użycie przenośne. */
+  readonly ambiguous: boolean;
+  /** Hasła ze wspólnym oznaczeniem prowadzą do tych samych tropów, na przykład „zima” i „sanki”. */
+  readonly twins: readonly string[];
 }
 
 export interface Player {
@@ -76,6 +85,8 @@ export interface Rules {
   readonly rivalsFrom: 1 | 2;
   /** Czy informator widzi same numery, bez swoich tematów obok. */
   readonly numbersOnly: boolean;
+  /** Z których paczek losuje się tematy. Zmiana w trakcie partii działa od następnej. */
+  readonly packs: readonly Pack[];
 }
 
 /** Nazwy wymyślone przez graczy. `null` oznacza nazwę domyślną. */

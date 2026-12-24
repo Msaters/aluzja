@@ -1,7 +1,7 @@
 import { DEFAULT_RULES } from '@przeciek/engine';
 import { expect, it } from 'vitest';
 import { drawRoomCode, parseRoomCode } from '../src';
-import { MAX_MESSAGE_LENGTH, parseClientMessage } from '../src/schema';
+import { MAX_MESSAGE_LENGTH, parseClientMessage, parseRatings } from '../src/schema';
 
 const parse = (message: unknown) => parseClientMessage(JSON.stringify(message));
 
@@ -52,4 +52,22 @@ it('odrzuca śmieci i akcje zarezerwowane dla serwera', () => {
   ])
     expect(parse(message)).toBeNull();
   expect(parse({ type: 'start', extra: 'x'.repeat(MAX_MESSAGE_LENGTH) })).toBeNull();
+});
+
+it('strona otwarta przed wprowadzeniem paczek dalej może zmieniać zasady', () => {
+  const { packs, ...older } = DEFAULT_RULES;
+  expect(parse({ type: 'setRules', rules: older })).toEqual({
+    type: 'setRules',
+    rules: { ...older, packs },
+  });
+  expect(parse({ type: 'setRules', rules: { ...older, packs: ['nieznana'] } })).toBeNull();
+});
+
+it('przyjmuje najwyżej osiem ocen naraz', () => {
+  const votes = (n: number) => Array.from({ length: n }, (_, i) => ({ word: `w${i}`, good: true }));
+  const read = (count: number) => parseRatings(JSON.stringify({ votes: votes(count) }));
+  expect(read(8)).toEqual({ votes: votes(8) });
+  expect(read(0)).toBeNull();
+  expect(read(9)).toBeNull();
+  expect(parseRatings('{"votes":[{"word":"zegar","good":"tak"}]}')).toBeNull();
 });

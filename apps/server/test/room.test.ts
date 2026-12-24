@@ -180,14 +180,16 @@ it('po restarcie serwera wraca się z tokenem, a nieobecni są oznaczeni', async
   expect(back.v.players.map((p) => p.connected)).toEqual([false, true, false, false]);
 });
 
-it('pokój założony przed wprowadzeniem nazw drużyn działa dalej', async () => {
+it('pokój założony przed wprowadzeniem nazw drużyn i paczek haseł działa dalej', async () => {
   const { code, clients } = await lobby();
   await runInDurableObject(roomOf(code), (_, ctx) => {
     const saved = ctx.storage.kv.get<{ state: State }>(KEY);
     if (!saved) throw new Error('Brak zapisu pokoju');
-    const { teamNames, ...older } = saved.state;
+    const { teamNames, rules, ...older } = saved.state;
+    const { packs, ...olderRules } = rules;
     expect(teamNames).toBeDefined();
-    ctx.storage.kv.put(KEY, { ...saved, state: older });
+    expect(packs).toBeDefined();
+    ctx.storage.kv.put(KEY, { ...saved, state: { ...older, rules: olderRules } });
   });
   await evictDurableObject(roomOf(code), { webSockets: 'close' });
   await until(() => clients.every((c) => c.closed !== null));
@@ -195,6 +197,7 @@ it('pokój założony przed wprowadzeniem nazw drużyn działa dalej', async () 
   expect(back.v.teamNames).toEqual({ morning: null, evening: null });
   back.send({ type: 'setTeamName', name: 'Nocne Marki' });
   await until(() => back.v.teamNames.morning === 'Nocne Marki');
+  expect(back.v.rules.packs).toEqual(['klasyczna']);
 });
 
 it('zamyka połączenie, które zalewa serwer komunikatami', async () => {

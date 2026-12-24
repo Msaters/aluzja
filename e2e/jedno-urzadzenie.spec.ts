@@ -256,3 +256,61 @@ test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page 
   await button(page, 'Wróć do partii').click();
   await expect(page.getByRole('region', { name: 'Bardzo Długie Nazwy!' })).toBeVisible();
 });
+
+test('można wybrać paczki haseł, a po partii ocenić hasła', async ({ page }) => {
+  // Oceny z testów nie mogą trafić do wyników prawdziwych graczy.
+  if (process.env.GAME_URL)
+    await page.route('**/api/ratings', (route) => route.fulfill({ status: 204 }));
+  await page.goto('/');
+  await button(page, 'Gra na jednym urządzeniu').click();
+  const pack = (name: string) => button(page, new RegExp(`^${name}`));
+  await expect(pack('Klasyczna')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Wybrane hasła: 288.')).toBeVisible();
+  // Ostatniej wybranej paczki nie da się wyłączyć.
+  await pack('Klasyczna').click();
+  await expect(pack('Klasyczna')).toHaveAttribute('aria-pressed', 'true');
+  await pack('Dwa słowa').click();
+  await expect(page.getByText('Wybrane hasła: 336.')).toBeVisible();
+  await pack('Klasyczna').click();
+  await expect(pack('Klasyczna')).toHaveAttribute('aria-pressed', 'false');
+  await button(page, 'Liczenie punktów: Bez punktów').click();
+  await checkScreen(page);
+  await button(page, 'Zaczynamy').click();
+
+  const morning = words(await handOver(page, 'Podchodzi Redakcja Poranna'));
+  for (const topic of morning) expect(topic).toMatch(/^\S+ \S+$/);
+  const evening = words(await handOver(page, 'Podchodzi Redakcja Wieczorna'));
+  await handOver(page, 'Podchodzi informator Porannej');
+  await button(page, 'Teraz tura Wieczornej').click();
+  await playTurn(page, 'Wieczornej');
+  await button(page, 'Zakończ grę').click();
+
+  await button(page, 'Oceńcie hasła').click();
+  const sheet = page.getByRole('dialog', { name: 'Oceńcie hasła' });
+  await expect(sheet.getByRole('listitem')).toHaveCount(8);
+  await expect(button(sheet, 'Wyślij oceny')).toBeDisabled();
+  const [good = '', undone = ''] = morning;
+  const [bad = ''] = evening;
+  await button(sheet, `${good}: Fajne`).click();
+  await button(sheet, `${bad}: Słabe`).click();
+  // Drugie dotknięcie cofa ocenę.
+  await button(sheet, `${undone}: Słabe`).click();
+  await button(sheet, `${undone}: Słabe`).click();
+  await checkScreen(page);
+
+  // Bez internetu oceny zostają na ekranie i można wysłać je później.
+  await page.route('**/api/ratings', (route) => route.abort(), { times: 1 });
+  await button(sheet, 'Wyślij oceny').click();
+  await expect(sheet.getByRole('alert')).toContainText('Nie udało się wysłać ocen');
+  const sent = page.waitForRequest('**/api/ratings');
+  await button(sheet, 'Wyślij oceny').click();
+  expect((await sent).postDataJSON()).toEqual({
+    votes: [
+      { word: good, good: true },
+      { word: bad, good: false },
+    ],
+  });
+  await expect(page.getByText('Dziękujemy, oceny zapisane.')).toBeVisible();
+  await expect(button(page, 'Oceńcie hasła')).toHaveCount(0);
+  await checkScreen(page);
+});

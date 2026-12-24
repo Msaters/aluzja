@@ -1,4 +1,4 @@
-import type { ErrorCode, Mode, Rules, Team, TeamNames } from '@przeciek/engine';
+import type { ErrorCode, Mode, Pack, Rules, Team, TeamNames } from '@przeciek/engine';
 import type { Mode as LookMode, Style } from './ui/look';
 
 /** Wszystkie teksty gry w jednym miejscu, żeby łatwo je poprawiać i kiedyś przetłumaczyć. */
@@ -85,6 +85,26 @@ export const text = {
   newTeamName: 'Nazwa Waszej drużyny',
   saveTeamName: 'Zapisz',
   sameTeamNames: 'Drużyny muszą mieć różne nazwy.',
+  packs: 'Paczki haseł',
+  packsNote: 'Możecie wybrać kilka naraz. Zmiana w trakcie partii działa od następnej.',
+  packNames: {
+    klasyczna: 'Klasyczna',
+    nowe: 'Nowe wątki',
+    polska: 'Polska',
+    postacie: 'Postacie i miejsca',
+    'dwa-slowa': 'Dwa słowa',
+    trudne: 'Dla zaawansowanych',
+  } satisfies Record<Pack, string>,
+  packExamples: {
+    klasyczna: 'Zwykłe rzeczowniki, na przykład zegar, bocian, teatr',
+    nowe: 'Hasła o wielu twarzach, na przykład pilot, remont, pech',
+    polska: 'Na przykład maluch, Krupówki, paragon grozy',
+    postacie: 'Na przykład Kleopatra, Yeti, Las Vegas',
+    'dwa-slowa': 'Na przykład czarna owca, nocna zmiana',
+    trudne: 'Same pojęcia, na przykład ironia, przypadek, wstyd',
+  } satisfies Record<Pack, string>,
+  packsCount: (words: number, games: number) =>
+    `Wybrane hasła: ${words}. Partie bez powtórek: około ${games}.`,
   scoring: 'Liczenie punktów',
   scoringNames: { marks: 'Ręcznie', guesses: 'Automatycznie', none: 'Bez punktów' },
   scoringNotes: {
@@ -172,6 +192,15 @@ export const text = {
   over: 'Koniec gry',
   afterRounds: (n: number) => (n === 1 ? 'Po 1 rundzie' : `Po ${n} rundach`),
   secretTopics: 'Tajne tematy',
+  rate: {
+    title: 'Oceńcie hasła',
+    lead: 'Zaznaczcie te, które dobrze się podpowiadało, i te, które były nudne albo za trudne. Reszta może zostać pusta. Zapisujemy same liczby głosów.',
+    good: 'Fajne',
+    bad: 'Słabe',
+    send: 'Wyślij oceny',
+    thanks: 'Dziękujemy, oceny zapisane.',
+    failed: 'Nie udało się wysłać ocen. Spróbujcie, gdy wróci internet.',
+  },
   rematch: 'Zagraj rewanż',
   toStart: 'Wróć na start',
 
@@ -255,14 +284,18 @@ export const text = {
     toLobby: 'Wróć do pokoju',
     waitForRematch: (host: string) => `Rewanż może zacząć ${host}.`,
 
-    rules: (mode: Mode, { scoring, leaks, slips, rivalsFrom }: Rules, timerSec: number | null) => {
+    rules: (
+      mode: Mode,
+      { scoring, leaks, slips, rivalsFrom, packs }: Rules,
+      timerSec: number | null,
+    ) => {
       const points =
         scoring === 'none'
           ? 'bez punktów'
           : `punkty ${scoring === 'marks' ? 'ręcznie' : 'automatycznie'}, przecieki do wygranej: ${leaks}, wpadki do przegranej: ${slips}`;
       const time =
         timerSec === null ? 'bez limitu czasu' : `czas na ruch ${text.minutes(timerSec)}`;
-      return `Gra ${mode === 'live' ? 'na żywo' : 'przez internet'}: ${points}, rywale zgadują od rundy ${rivalsFrom}, ${time}.`;
+      return `Gra ${mode === 'live' ? 'na żywo' : 'przez internet'}: ${points}, rywale zgadują od rundy ${rivalsFrom}, ${time}. Hasła: ${packs.map((p) => text.packNames[p]).join(', ')}.`;
     },
 
     problems: {
@@ -405,7 +438,7 @@ export const rules: readonly GuideEntry[] = [
   },
   {
     title: 'Tropy',
-    body: 'Trop dotyczy znaczenia tematu, nie jego liter ani brzmienia. Nie używajcie dwa razy tego samego. Tematy nie zmieniają się do końca gry, więc każdy trop zostaje rywalom w pamięci.',
+    body: 'Trop dotyczy znaczenia tematu, nie jego liter ani brzmienia. Liczy się każde znaczenie, więc do „zamka” pasuje i księżniczka, i kurtka. Trop nie może zawierać słowa z tematu. Nie używajcie dwa razy tego samego. Tematy nie zmieniają się do końca gry, więc każdy trop zostaje rywalom w pamięci.',
   },
   {
     title: 'Koniec',
@@ -413,6 +446,6 @@ export const rules: readonly GuideEntry[] = [
   },
   {
     title: 'Ustawienia',
-    body: 'Przed grą możecie zmienić liczbę przecieków i wpadek do końca, limit czasu i to, czy rywale zgadują już w pierwszej rundzie.',
+    body: 'Przed grą możecie wybrać paczki haseł i zmienić liczbę przecieków i wpadek do końca, limit czasu i to, czy rywale zgadują już w pierwszej rundzie.',
   },
 ];

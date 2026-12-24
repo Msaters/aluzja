@@ -1,10 +1,8 @@
-import { parseWords, type Rules, type TeamNames } from '@przeciek/engine';
+import type { Rules, TeamNames } from '@przeciek/engine';
 import { useCallback, useEffect, useState } from 'react';
-import csv from '../../../../data/hasla.csv?raw';
 import { advance, browserContext, type Event, newSession, type Session } from './session';
 import { loadSession, saveSession } from './storage';
-
-const words = parseWords(csv);
+import { words } from './words';
 
 export function useSession() {
   const [session, setSession] = useState<Session | null>(() => loadSession());

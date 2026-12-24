@@ -139,10 +139,15 @@ function startGame(state: State, ctx: Context): Reduced {
   const min = minPerTeam(state.mode);
   if (membersOf(state, 'morning').length < min || membersOf(state, 'evening').length < min)
     return fail('teams_not_ready');
-  const topics = drawTopics(ctx.words, state.usedWords, ctx.random);
+  const pool = ctx.words.filter((w) => state.rules.packs.includes(w.pack));
+  const topics = drawTopics(pool, state.usedWords, ctx.random);
   if (!topics) return fail('not_enough_words');
   const drawn = [...topics.morning, ...topics.evening];
   const reused = drawn.some((w) => state.usedWords.includes(w));
+  // Zużyte wybrane paczki zaczynają się od nowa, a hasła z pozostałych dalej są pamiętane.
+  const before = reused
+    ? state.usedWords.filter((used) => !pool.some((w) => w.word === used))
+    : state.usedWords;
   return ok(
     startRound(
       {
@@ -152,7 +157,7 @@ function startGame(state: State, ctx: Context): Reduced {
         results: [],
         topicGuesses: { morning: null, evening: null },
         winner: null,
-        usedWords: reused ? drawn : [...state.usedWords, ...drawn],
+        usedWords: [...before, ...drawn],
       },
       ctx,
     ),
@@ -460,10 +465,10 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
       // Na żywo zasady można zmienić także w trakcie partii, bo wszyscy siedzą razem.
       if (!lobby && state.phase !== 'live') return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
-      const { scoring, leaks, slips, rivalsFrom, numbersOnly } = action.rules;
+      const { scoring, leaks, slips, rivalsFrom, numbersOnly, packs } = action.rules;
       if (!areRulesValid(action.rules) || (state.mode === 'online' && scoring !== 'guesses'))
         return fail('rules_invalid');
-      return ok({ ...state, rules: { scoring, leaks, slips, rivalsFrom, numbersOnly } });
+      return ok({ ...state, rules: { scoring, leaks, slips, rivalsFrom, numbersOnly, packs } });
     }
     case 'start':
       if (!lobby) return fail('wrong_phase');
