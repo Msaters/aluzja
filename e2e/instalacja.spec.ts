@@ -36,7 +36,7 @@ test('po pierwszej wizycie gra na jednym urządzeniu działa bez internetu', asy
   await button(page, 'Gra na jednym urządzeniu').click();
   await button(page, 'Zaczynamy').click();
   await expect(title(page)).toHaveText('Podchodzi Redakcja Poranna');
-  expect(await page.evaluate(() => document.fonts.check('16px "Figtree Variable"'))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check('16px "Gabarito Variable"'))).toBe(true);
 
   // Pokój potrzebuje serwera, więc bez internetu gra mówi, co się stało.
   await page.goto('/');

@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { HowTo } from '../screens/HowTo';
 import { Setting } from '../screens/Settings';
 import { text } from '../text';
+import { LookSetting } from '../ui/LookSetting';
 import { useTeamNames } from '../ui/teamNames';
 import { Button, ConfirmLink, Heading, Screen, TeamLabel, ui } from '../ui/ui';
 import { RoomSettings } from './RoomSettings';
@@ -191,6 +192,7 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
         />
       )}
       {isHost && view.mode === 'online' && <TimerSetting view={view} send={send} />}
+      <LookSetting />
       <p className={ui.muted}>{text.room.rules(view.mode, view.rules, view.timerSec)}</p>
       <div className={ui.actions}>
         {isHost ? (

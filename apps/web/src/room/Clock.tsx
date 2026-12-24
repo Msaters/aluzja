@@ -1,5 +1,6 @@
 import { useEffect, useReducer } from 'react';
 import { text } from '../text';
+import { Icon } from '../ui/Icon';
 import s from './room.module.css';
 
 /** Termin serwera i różnica między jego zegarem a zegarem telefonu. */
@@ -34,6 +35,7 @@ export function Clock({ timing }: { timing: Timing }) {
       aria-label={text.online.timeLeft}
       data-urgent={left <= 10}
     >
+      <Icon name="timer" />
       {text.minutes(left)}
     </span>
   );

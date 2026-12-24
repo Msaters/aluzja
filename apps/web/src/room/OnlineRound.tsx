@@ -4,22 +4,25 @@ import {
   type Result,
   rivalOf,
   rivalsGuess,
-  TEAMS,
   type TurnView,
   type View,
 } from '@przeciek/engine';
 import type { ChatMessage, ClientMessage } from '@przeciek/protocol';
 import type { ReactNode } from 'react';
-import { Picker } from '../screens/Guess';
+import { Board, type Slot } from '../screens/Board';
 import { text } from '../text';
+import { Icon, type IconName } from '../ui/Icon';
+import { LookLink } from '../ui/LookSetting';
+import { useLook } from '../ui/look';
 import { useTeamNames } from '../ui/teamNames';
-import { Button, ConfirmLink, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
-import { Archive } from './Archive';
-import { Chat } from './Chat';
+import { Button, ConfirmLink, ScoreLine, TeamLabel, ui } from '../ui/ui';
+import { Archive, earlierClues } from './Archive';
+import { Chat, ChatPeek } from './Chat';
 import { Clock, type Timing } from './Clock';
 import { ClueForm } from './ClueForm';
 import { Notebook } from './Notebook';
-import s from './room.module.css';
+import s from './OnlineRound.module.css';
+import { Seats } from './Seats';
 
 interface PhaseProps {
   view: View;
@@ -27,99 +30,180 @@ interface PhaseProps {
   send: (message: ClientMessage) => void;
 }
 
-/** Tropy przy cyfrach, o ile cyfry są już znane temu graczowi. */
-function ClueList({ turn }: { turn: Pick<TurnView, 'code' | 'clues'> }) {
+/** Tytuł fazy z ikoną, a pod nim jedno zdanie, co teraz zrobić. */
+function Title({
+  icon,
+  children,
+  lead,
+}: {
+  icon: IconName;
+  children: string;
+  lead?: string | undefined;
+}) {
   return (
-    <ol className={`${ui.card} ${s.clues}`}>
-      {turn.clues?.map((clue, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: tropy mają stałe miejsca
-        <li key={i}>
-          <span className={s.digit}>{turn.code?.[i] ?? '?'}</span>
-          <span>{clue ?? text.online.noClue}</span>
-        </li>
-      ))}
+    <header className={s.title}>
+      <h1>
+        <Icon name={icon} />
+        <span>{children}</span>
+      </h1>
+      {lead && <p>{lead}</p>}
+    </header>
+  );
+}
+
+interface ClueListProps {
+  turn: Pick<TurnView, 'code' | 'clues'>;
+  topics?: readonly string[] | null;
+}
+
+/** Tropy przy cyfrach, o ile cyfry są już znane temu graczowi. */
+function ClueList({ turn, topics }: ClueListProps) {
+  return (
+    <ol className={s.clues}>
+      {turn.clues?.map((clue, i) => {
+        const n = turn.code?.[i];
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: tropy mają stałe miejsca
+          <li key={i} data-n={n}>
+            <span className={s.digit}>{n ?? '?'}</span>
+            <span className={s.clue}>
+              <span>{clue ?? text.online.noClue}</span>
+              {n && topics && <small>{topics[n - 1]}</small>}
+            </span>
+          </li>
+        );
+      })}
     </ol>
   );
 }
 
 function Writing({ view, turn, send, timing }: PhaseProps & { timing: Timing }) {
+  const { style } = useLook();
   const informer = view.players.find((p) => p.id === turn.informerId);
   if (informer?.id !== view.you)
     return (
-      <Heading
-        title={turn.cluesReady ? text.online.cluesSent : text.online.writes(informer?.name ?? '')}
-      >
-        {turn.cluesReady ? text.online.waitForRivalClues : text.online.whileWriting}
-      </Heading>
+      <>
+        <Title
+          icon="pencil"
+          lead={turn.cluesReady ? text.online.waitForRivalClues : text.online.whileWriting}
+        >
+          {turn.cluesReady ? text.online.cluesSent : text.online.writes(informer?.name ?? '')}
+        </Title>
+        {style === 'stol' && (
+          <div className={s.stage} data-part="stage" aria-hidden="true">
+            <div className={s.backs}>
+              <Icon name="drop" />
+              <Icon name="drop" />
+              <Icon name="drop" />
+            </div>
+          </div>
+        )}
+      </>
     );
   if (turn.cluesReady || !turn.code)
     return (
       <>
-        <Heading title={text.online.cluesSent}>{text.online.waitForRivalClues}</Heading>
-        <ClueList turn={turn} />
+        <Title icon="pencil" lead={text.online.waitForRivalClues}>
+          {text.online.cluesSent}
+        </Title>
+        <div className={s.stage} data-part="stage">
+          <ClueList turn={turn} topics={view.ownTopics} />
+        </div>
       </>
     );
   return (
     <>
-      <Heading title={text.online.youWrite}>{text.online.youWriteLead}</Heading>
-      <ClueForm
-        view={view}
-        code={turn.code}
-        timing={timing}
-        onSubmit={(clues) => send({ type: 'submitClues', clues })}
-      />
+      <Title icon="pencil" lead={text.online.youWriteLead}>
+        {text.online.youWrite}
+      </Title>
+      <div className={s.stage} data-part="stage">
+        <ClueForm
+          view={view}
+          code={turn.code}
+          timing={timing}
+          onSubmit={(clues) => send({ type: 'submitClues', clues })}
+        />
+      </div>
     </>
   );
+}
+
+/** Czy gracz może teraz układać tropy na numerach. */
+function canPlace(view: View, turn: TurnView): boolean {
+  if (view.phase !== 'guess') return false;
+  const own = view.active === view.team;
+  if (own) return turn.informerId !== view.you && !turn.ownConfirmed;
+  return rivalsGuess(view) && !turn.rivalConfirmed;
 }
 
 function Guessing({ view, turn, send }: PhaseProps) {
   const names = useTeamNames();
   const target = view.active;
   const own = target === view.team;
+  const topics = own ? view.ownTopics : null;
 
   if (own && turn.informerId === view.you)
     return (
       <>
-        <Heading title={text.online.teamGuesses}>{text.online.teamGuessesLead}</Heading>
-        <ClueList turn={turn} />
+        <Title icon="eye" lead={text.online.teamGuessesLead}>
+          {text.online.teamGuesses}
+        </Title>
+        <div className={s.stage} data-part="stage">
+          <ClueList turn={turn} topics={topics} />
+        </div>
       </>
     );
   if (!own && !rivalsGuess(view))
     return (
       <>
-        <Heading title={text.tableTitle(names[target])}>
-          {text.online.onlyRead(view.rules.rivalsFrom)}
-        </Heading>
-        <ClueList turn={turn} />
+        <Title icon="ear" lead={text.online.onlyRead(view.rules.rivalsFrom)}>
+          {text.tableTitle(names[target])}
+        </Title>
+        <div className={s.stage} data-part="stage">
+          <ClueList turn={turn} />
+        </div>
       </>
     );
-  const confirmed = own ? turn.ownConfirmed : turn.rivalConfirmed;
+  const title = own ? text.online.guessOwn : text.online.intercept(names[target]);
+  if (!canPlace(view, turn))
+    return (
+      <>
+        <Title icon={own ? 'bulb' : 'ear'} lead={text.online.waitForGuess}>
+          {title}
+        </Title>
+        <div className={s.stage} data-part="stage">
+          <ClueList
+            turn={{ clues: turn.clues, code: turn.draft as TurnView['code'] }}
+            topics={topics}
+          />
+        </div>
+      </>
+    );
+  const slots = [1, 2, 3, 4].map(
+    (n): Slot => ({ topic: topics?.[n - 1] ?? null, earlier: earlierClues(view, target, n) }),
+  );
   return (
     <>
-      <Heading title={own ? text.online.guessOwn : text.online.intercept(names[target])}>
-        {confirmed
-          ? text.online.waitForGuess
-          : own
-            ? text.online.guessOwnLead
-            : text.online.interceptLead}
-      </Heading>
-      {confirmed ? (
-        <ClueList turn={{ clues: turn.clues, code: turn.draft as TurnView['code'] }} />
-      ) : (
-        <>
-          <Picker
-            draft={turn.draft}
-            clues={turn.clues ?? []}
-            onPick={(slot, value) => send({ type: 'select', target, slot, value })}
-          />
-          <Button
-            disabled={!isComplete(turn.draft)}
-            onClick={() => send({ type: 'confirm', target })}
-          >
-            {text.room.confirm}
-          </Button>
-        </>
-      )}
+      <Title
+        icon={own ? 'bulb' : 'ear'}
+        lead={own ? text.online.guessOwnLead : text.online.interceptLead}
+      >
+        {title}
+      </Title>
+      <Board
+        key={`${view.round}-${target}`}
+        draft={turn.draft}
+        clues={turn.clues ?? []}
+        slots={slots}
+        onPick={(slot, value) => send({ type: 'select', target, slot, value })}
+      >
+        <Button
+          disabled={!isComplete(turn.draft)}
+          onClick={() => send({ type: 'confirm', target })}
+        >
+          {text.room.confirm}
+        </Button>
+      </Board>
     </>
   );
 }
@@ -135,6 +219,7 @@ function OutcomeRow({
 }) {
   return (
     <li data-scored={outcome !== null && outcome === bad}>
+      {outcome === bad && <Icon name={bad === 'hit' ? 'drop' : 'cross'} />}
       <span>{children}</span>
     </li>
   );
@@ -152,27 +237,29 @@ function Revealed({
   const host = view.players.find((p) => p.id === view.hostId);
   return (
     <>
-      <Heading title={text.online.revealed(names[team], result.code.join('-'))} />
-      <ClueList turn={result} />
-      <ul className={s.outcomes}>
-        <OutcomeRow outcome={result.own} bad="miss">
-          {text.online.ownOutcome(names[team], result.own === 'hit', guessed(result.ownGuess))}
-        </OutcomeRow>
-        {rivalsGuess(view) && (
-          <OutcomeRow outcome={result.rival} bad="hit">
-            {text.online.rivalOutcome(
-              names[rival],
-              result.rival === 'hit',
-              guessed(result.rivalGuess),
-            )}
+      <Title icon="drop">{text.online.revealed(names[team], result.code.join('-'))}</Title>
+      <div className={s.stage} data-part="stage">
+        <ClueList turn={result} topics={team === view.team ? view.ownTopics : null} />
+        <ul className={s.outcomes}>
+          <OutcomeRow outcome={result.own} bad="miss">
+            {text.online.ownOutcome(names[team], result.own === 'hit', guessed(result.ownGuess))}
           </OutcomeRow>
+          {rivalsGuess(view) && (
+            <OutcomeRow outcome={result.rival} bad="hit">
+              {text.online.rivalOutcome(
+                names[rival],
+                result.rival === 'hit',
+                guessed(result.rivalGuess),
+              )}
+            </OutcomeRow>
+          )}
+        </ul>
+        {view.hostId === view.you ? (
+          <Button onClick={() => send({ type: 'next' })}>{text.online.next}</Button>
+        ) : (
+          <p className={ui.muted}>{text.online.nextBy(host?.name ?? '')}</p>
         )}
-      </ul>
-      {view.hostId === view.you ? (
-        <Button onClick={() => send({ type: 'next' })}>{text.online.next}</Button>
-      ) : (
-        <p className={ui.muted}>{text.online.nextBy(host?.name ?? '')}</p>
-      )}
+      </div>
     </>
   );
 }
@@ -187,6 +274,7 @@ interface OnlineRoundProps {
 
 /** Runda przez internet: pisanie tropów, odgadywanie obu układów i ich odsłonięcie. */
 export function OnlineRound({ view, chat, timing, send, onLeave }: OnlineRoundProps) {
+  const { style } = useLook();
   const { phase, team, turns } = view;
   const target = phase === 'clues' ? team : view.active;
   const turn = turns?.[target];
@@ -199,34 +287,32 @@ export function OnlineRound({ view, chat, timing, send, onLeave }: OnlineRoundPr
   else content = <Writing view={view} turn={turn} send={send} timing={timing} />;
 
   return (
-    <Screen team={team} wide>
+    <main className={s.round} data-team={team} data-target={target} data-phase={phase}>
       <div className={s.top}>
-        <div>
+        <div className={s.who}>
           <TeamLabel team={team} />
-          <span className={ui.muted}>{text.round(view.round)}</span>
+          <span>{text.round(view.round)}</span>
         </div>
+        <ScoreLine view={view} />
         <Clock timing={timing} />
         <Notebook view={view} timing={timing} start={target} />
       </div>
-      <div className={s.columns}>
-        <div>
-          {content}
-          {(target === team || view.results.some((r) => r.team === target)) && (
-            <Archive team={target} view={view} />
-          )}
+      <ChatPeek view={view} chat={chat} />
+      {style === 'stol' && <Seats view={view} side="rival" />}
+      {content}
+      {!canPlace(view, turn) && (
+        <div className={s.archive}>
+          <Archive team={target} view={view} />
         </div>
-        <div>
-          <Chat view={view} chat={chat} send={send} />
-          <div className={ui.pair}>
-            {TEAMS.map((t) => (
-              <ScoreCard key={t} team={t} view={view} />
-            ))}
-          </div>
+      )}
+      {style === 'stol' && <Seats view={view} side="own" />}
+      <div className={s.talk}>
+        <Chat view={view} chat={chat} send={send} />
+        <div className={s.leave}>
+          <LookLink />
+          <ConfirmLink label={text.room.leave} ask={text.room.leaveGameAsk} onYes={onLeave} />
         </div>
       </div>
-      <div className={ui.actions}>
-        <ConfirmLink label={text.room.leave} ask={text.room.leaveGameAsk} onYes={onLeave} />
-      </div>
-    </Screen>
+    </main>
   );
 }

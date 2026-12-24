@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fafafb" />
+    <meta name="theme-color" content="#efeeec" />
     <title>Przeciek</title>
     <meta name="description" content="Drużynowa gra słowna dla dwóch redakcji" />
     <link rel="icon" href="/ikona.svg" type="image/svg+xml" />
@@ -19,7 +19,24 @@
         text-align: center;
         font-family: system-ui, sans-serif;
       }
+      html[data-mode="dark"] {
+        background: #191817;
+        color: #f4f1ed;
+      }
     </style>
+    <script>
+      // Zapisany wygląd ustawiamy przed pierwszym rysowaniem, żeby ciemny ekran nie mignął bielą.
+      {
+        let look = {};
+        try {
+          look = JSON.parse(localStorage.getItem('przeciek:wyglad')) ?? {};
+        } catch {}
+        const system = matchMedia('(prefers-color-scheme: dark)').matches;
+        const dark = look.mode === 'dark' || (look.mode !== 'light' && system);
+        document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+        document.documentElement.dataset.style = look.style === 'stol' ? 'stol' : 'skupienie';
+      }
+    </script>
     <script>
       // Tuż po wgraniu nowej wersji część serwerów przez chwilę nie ma jeszcze jej plików.
       // Bez tego strona zostałaby pusta, więc próbujemy ponownie, ale nie bez końca.

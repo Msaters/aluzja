@@ -1,0 +1,634 @@
+/*
+ * Ekran rundy przez internet. Telefon: wszystko w jednej kolumnie, a gra mieści się na pierwszym
+ * ekranie. Laptop: gra obok pól albo stół pośrodku, a czat zawsze na widoku.
+ */
+.round {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding: env(safe-area-inset-top) 0 max(20px, env(safe-area-inset-bottom));
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 0;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.who > span:first-child > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who > span:last-child {
+  color: var(--muted);
+}
+
+@media (max-width: 400px) {
+  .top {
+    gap: 8px;
+  }
+
+  .top [role="timer"] > svg {
+    display: none;
+  }
+}
+
+.title {
+  padding: 0 16px;
+}
+
+.title h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.title h1 > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.round [data-part="stage"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.round > div:has(> [data-part]) {
+  display: contents;
+}
+
+.clues {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clues li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 84px;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--quiet);
+}
+
+.clues li[data-n] {
+  background: var(--k);
+  color: var(--on-k);
+}
+
+.digit {
+  flex: none;
+  min-width: 36px;
+  font-size: 60px;
+  font-weight: 800;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.clue {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.clue small {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.outcomes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outcomes li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius);
+  background: var(--quiet);
+  line-height: 1.25;
+}
+
+.outcomes li[data-scored="true"] {
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.archive {
+  padding: 0 16px;
+}
+
+.talk {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.leave {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: auto;
+}
+
+.leave > section {
+  flex-basis: 100%;
+}
+
+/* ---------- Skupienie ---------- */
+:global([data-style="skupienie"]) .round [data-part="stage"] {
+  min-height: 29dvh;
+}
+
+:global([data-style="skupienie"]) .round [data-part="tiles"] {
+  min-height: 44dvh;
+  gap: 0;
+}
+
+:global([data-style="skupienie"]) .round [data-part="tiles"] > div {
+  border-radius: 0;
+  padding: 14px 16px 16px;
+  outline-offset: -4px;
+}
+
+/* ---------- Stół ---------- */
+:global([data-style="stol"]) .round [data-part="stage"] {
+  overflow: hidden;
+  padding: 18px 20px;
+  border-block: 6px solid var(--rim);
+  background: var(--felt);
+}
+
+:global([data-style="stol"]) .clues {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 4px;
+}
+
+:global([data-style="stol"]) .clues li {
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  gap: 10px;
+  aspect-ratio: 0.72;
+  padding: 12px 6px;
+  background: var(--card);
+  color: var(--on-card);
+  text-align: center;
+  box-shadow: 0 6px 14px -6px #0009;
+}
+
+:global([data-style="stol"]) .clues li:first-child {
+  rotate: -3deg;
+}
+
+:global([data-style="stol"]) .clues li:last-child {
+  rotate: 3deg;
+}
+
+:global([data-style="stol"]) .digit {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: 42px;
+  height: 42px;
+  border: 2px dashed var(--card-muted);
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+:global([data-style="stol"]) li[data-n] .digit {
+  border: 0;
+  background: var(--token);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 3px #ffffff40,
+    0 3px 0 #0004;
+}
+
+:global([data-style="stol"]) .clue {
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+:global([data-style="stol"]) .clue small {
+  color: var(--card-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+:global([data-style="stol"]) .outcomes li {
+  background: var(--surface);
+}
+
+:global([data-style="stol"]) .outcomes li[data-scored="true"] {
+  background: var(--ink);
+}
+
+.backs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 4px;
+}
+
+.backs svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 0.72;
+  padding: 26%;
+  border: 6px solid var(--card);
+  border-radius: var(--radius);
+  background: var(--team);
+  color: var(--on-team);
+  box-shadow: 0 6px 14px -6px #0009;
+}
+
+.backs svg:first-child {
+  rotate: -3deg;
+}
+
+.backs svg:last-child {
+  rotate: 3deg;
+}
+
+/* Archiwum w rundzie to karty w ręce, takie same jak przy zgadywaniu. */
+:global([data-style="stol"]) .archive header {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+}
+
+:global([data-style="stol"]) .archive {
+  padding: 8px 6px 0;
+}
+
+:global([data-style="stol"]) .archive ol {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+:global([data-style="stol"]) .archive li {
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 132px;
+  margin: 0 -2px;
+  padding: 10px 8px 12px;
+  font-size: 13px;
+}
+
+:global([data-style="stol"]) .archive li strong {
+  font-size: 15px;
+}
+
+:global([data-style="stol"]) .archive li:nth-child(1) {
+  rotate: -4deg;
+  translate: 0 8px;
+}
+
+:global([data-style="stol"]) .archive li:nth-child(2) {
+  rotate: -1.4deg;
+}
+
+:global([data-style="stol"]) .archive li:nth-child(3) {
+  rotate: 1.4deg;
+}
+
+:global([data-style="stol"]) .archive li:nth-child(4) {
+  rotate: 4deg;
+  translate: 0 8px;
+}
+
+/* ---------- Niski telefon ---------- */
+@media (max-height: 720px) and (max-width: 699px) {
+  .round {
+    gap: 8px;
+  }
+
+  .title h1 {
+    font-size: 20px;
+  }
+
+  :global([data-style="skupienie"]) .round [data-part="stage"] {
+    min-height: 26dvh;
+  }
+
+  :global([data-style="skupienie"]) .round [data-part="tiles"] {
+    min-height: 40dvh;
+  }
+
+  :global([data-style="stol"]) .round [data-part="stage"] {
+    gap: 8px;
+    padding-block: 8px;
+  }
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 700px) {
+  .round {
+    --big: 130px;
+  }
+
+  :global([data-style="stol"]) .round [data-part="stage"] > div,
+  :global([data-style="stol"]) .round .clues,
+  .backs {
+    width: min(100%, 560px);
+    margin-inline: auto;
+  }
+
+  :global([data-style="stol"]) .round [data-part="tiles"],
+  :global([data-style="stol"]) .archive {
+    padding-inline: 60px;
+  }
+
+  .top,
+  .title,
+  .archive,
+  .talk,
+  .round [data-part="stage"] {
+    padding-inline: 32px;
+  }
+
+  .top {
+    gap: 24px;
+    padding-top: 20px;
+  }
+
+  .title h1 {
+    font-size: 28px;
+  }
+
+  .title p {
+    font-size: 17px;
+  }
+}
+
+/* ---------- Laptop ---------- */
+@media (min-width: 1000px) {
+  .round {
+    display: grid;
+    gap: 16px 0;
+    padding: 0;
+  }
+
+  .top {
+    grid-area: top;
+  }
+
+  .title {
+    grid-area: title;
+  }
+
+  .round [data-part="stage"] {
+    grid-area: stage;
+  }
+
+  .round [data-part="tiles"],
+  .archive {
+    grid-area: tiles;
+  }
+
+  .talk {
+    grid-area: talk;
+    min-height: 0;
+  }
+
+  .talk > section {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .leave {
+    justify-content: flex-start;
+    margin: 0;
+  }
+
+  /* Skupienie: po lewej pytanie i narada, po prawej cztery pola na całą wysokość. */
+  :global([data-style="skupienie"]) .round {
+    grid-template:
+      "top tiles" auto
+      "title tiles" auto
+      "stage tiles" auto
+      "talk tiles" 1fr
+      / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  :global([data-style="skupienie"]) .round :is(.top, .title, .talk),
+  :global([data-style="skupienie"]) .round [data-part="stage"] {
+    padding-inline: 40px;
+  }
+
+  :global([data-style="skupienie"]) .round [data-part="stage"] {
+    min-height: 34dvh;
+  }
+
+  :global([data-style="skupienie"]) .round {
+    --big: 150px;
+  }
+
+  :global([data-style="skupienie"]) .round [data-part="tiles"] > div {
+    padding: 28px 32px 30px;
+  }
+
+  :global([data-style="skupienie"]) .round [data-part="tiles"] > div > b {
+    font-size: 96px;
+  }
+
+  :global([data-style="skupienie"]) .round [data-part="tiles"] strong:not([data-unknown="true"]),
+  :global([data-style="skupienie"]) .archive li strong {
+    font-size: 38px;
+  }
+
+  :global([data-style="skupienie"]) .round [data-part="tiles"] span,
+  :global([data-style="skupienie"]) .archive li > span {
+    font-size: 21px;
+  }
+
+  /* Bez zgadywania te same cztery pola wypełnia archiwum. */
+  :global([data-style="skupienie"]) .archive {
+    display: grid;
+    padding: 0;
+  }
+
+  .archive header {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+  }
+
+  :global([data-style="skupienie"]) .archive ol {
+    gap: 0;
+  }
+
+  :global([data-style="skupienie"]) .archive li {
+    padding: 28px 32px 30px;
+    border-radius: 0;
+  }
+
+  :global([data-style="skupienie"]) .archive li > span:first-child {
+    font-size: 96px;
+  }
+
+  /* Stół: stół z kartami w ręce pośrodku, obok gracze, a po prawej narada. */
+  :global([data-style="stol"]) .round {
+    grid-template:
+      "top top talk" auto
+      "title title talk" auto
+      "rival stage talk" 1fr
+      "own tiles talk" auto
+      / 170px minmax(0, 1fr) 340px;
+  }
+
+  :global([data-style="stol"]) .title h1 {
+    justify-content: center;
+  }
+
+  :global([data-style="stol"]) .title p {
+    text-align: center;
+  }
+
+  :global([data-style="stol"]) .round > [data-side] {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 0;
+  }
+
+  :global([data-style="stol"]) .round > [data-side="rival"] {
+    grid-area: rival;
+  }
+
+  :global([data-style="stol"]) .round > [data-side="own"] {
+    grid-area: own;
+    padding-bottom: 24px;
+  }
+
+  :global([data-style="stol"]) .round > [data-side] > span:last-child {
+    order: -1;
+    margin: 0;
+  }
+
+  :global([data-style="stol"]) .round [data-part="stage"] {
+    align-items: center;
+    justify-content: center;
+    margin-right: 40px;
+    padding: 20px 12% 48px;
+    border: 12px solid var(--rim);
+    border-radius: 50% / 46%;
+  }
+
+  :global([data-style="stol"]) .round [data-part="stage"] > div,
+  :global([data-style="stol"]) .round .clues {
+    width: min(100%, 420px);
+  }
+
+  :global([data-style="stol"]) .round[data-phase="reveal"] .clues {
+    width: 330px;
+  }
+
+  /* Trop obok tematu, żeby cały formularz mieścił się nad czatem. */
+  :global([data-style="skupienie"]) .round form > label {
+    grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  :global([data-style="skupienie"]) .round form > label > input {
+    grid-column: auto;
+  }
+
+  :global([data-style="stol"]) .round [data-part="stage"] > button {
+    width: 280px;
+  }
+
+  :global([data-style="stol"]) .round [data-part="tiles"],
+  :global([data-style="stol"]) .archive {
+    width: min(100% - 40px, 640px);
+    margin: -44px auto 0;
+    padding: 0 40px 20px 0;
+    justify-self: center;
+    z-index: 1;
+  }
+
+  :global([data-style="stol"]) .round [data-part="tiles"] > div,
+  :global([data-style="stol"]) .archive li {
+    min-height: 168px;
+    padding: 14px;
+  }
+
+  :global([data-style="stol"]) .round [data-part="tiles"] strong,
+  :global([data-style="stol"]) .archive li strong {
+    font-size: 19px;
+  }
+
+  :global([data-style="stol"]) .archive li {
+    font-size: 15px;
+  }
+
+  /* Informator ma trzy karty obok siebie, bo jedna pod drugą nie zmieściłyby się na stole. */
+  :global([data-style="stol"]) .round [data-part="stage"] > form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100% + 60px, 560px);
+    margin-inline: -30px;
+    flex: none;
+  }
+
+  :global([data-style="stol"]) .round [data-part="stage"] > form > :not(label) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-width: 280px;
+  }
+
+  :global([data-style="stol"]) .talk {
+    padding: 20px;
+    border-left: 1px solid var(--rim);
+  }
+}

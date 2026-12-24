@@ -1,0 +1,289 @@
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  container-type: inline-size;
+}
+
+.big {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  margin: 0;
+  /* Im dłuższy trop, tym mniejsze litery, żeby zawsze mieścił się w całości. */
+  font-size: clamp(26px, calc(172cqw / var(--n)), var(--big, 76px));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.clues {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.clue,
+.tile {
+  position: relative;
+}
+
+/* Przycisk przykrywa całą kartę, a jej treść zostaje zwykłym tekstem dla czytnika ekranu. */
+.hit {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.clue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--quiet);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.clue[data-n] {
+  background: var(--k);
+  color: var(--on-k);
+}
+
+.clue[data-active="true"] {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.token {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.token:empty {
+  display: none;
+}
+
+.word {
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 104px;
+  padding: 12px 14px 14px;
+  border-radius: var(--radius);
+  background: var(--k);
+  color: var(--on-k);
+  line-height: 1.12;
+}
+
+.hit:disabled {
+  cursor: default;
+}
+
+.tile > b {
+  margin-bottom: auto;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.known {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+
+.known strong {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.known strong[data-unknown="true"] {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.lying {
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Zajęte pole gaśnie, a wolne zostają w pełnym kolorze. */
+:global([data-style="skupienie"]) .tile[data-taken="true"] {
+  background: color-mix(in srgb, var(--k) 28%, var(--ground));
+  color: var(--ink);
+}
+
+:global([data-style="skupienie"]) .lying::before {
+  content: "← ";
+}
+
+/* ---------- Stół: tropy to karty na suknie, a numery to karty w ręce ---------- */
+:global([data-style="stol"]) .big {
+  display: none;
+}
+
+:global([data-style="stol"]) .clues {
+  gap: 10px;
+  padding: 14px 4px 4px;
+  container-type: inline-size;
+}
+
+:global([data-style="stol"]) .clue {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: 8px;
+  min-height: 0;
+  aspect-ratio: 0.78;
+  padding: 10px 6px;
+  background: var(--card);
+  color: var(--on-card);
+  text-align: center;
+  box-shadow: 0 6px 14px -6px #0009;
+}
+
+:global([data-style="stol"]) .clue:nth-child(1) {
+  rotate: -3deg;
+}
+
+:global([data-style="stol"]) .clue:nth-child(3) {
+  rotate: 3deg;
+}
+
+:global([data-style="stol"]) .clue[data-active="true"] {
+  outline: 4px solid var(--ink);
+  outline-offset: 0;
+  translate: 0 -8px;
+}
+
+:global([data-style="stol"]) .word {
+  font-size: clamp(12px, calc(43cqw / var(--n)), 24px);
+  line-height: 1.12;
+  -webkit-line-clamp: 4;
+  order: -1;
+  align-self: start;
+}
+
+:global([data-style="stol"]) .token {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--token);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  box-shadow:
+    inset 0 0 0 3px #ffffff40,
+    0 3px 0 #0004;
+}
+
+:global([data-style="stol"]) .token:empty {
+  border: 2px dashed var(--card-muted);
+  background: none;
+  box-shadow: none;
+}
+
+:global([data-style="stol"]) .tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 8px 6px 0;
+}
+
+:global([data-style="stol"]) .tile {
+  min-height: 132px;
+  margin: 0 -2px;
+  padding: 10px 8px 12px;
+  background: var(--card);
+  color: var(--on-card);
+  box-shadow: 0 -2px 16px -6px #000a;
+}
+
+:global([data-style="stol"]) .tile:nth-child(1) {
+  rotate: -4deg;
+  translate: 0 8px;
+}
+
+:global([data-style="stol"]) .tile:nth-child(2) {
+  rotate: -1.4deg;
+}
+
+:global([data-style="stol"]) .tile:nth-child(3) {
+  rotate: 1.4deg;
+}
+
+:global([data-style="stol"]) .tile:nth-child(4) {
+  rotate: 4deg;
+  translate: 0 8px;
+}
+
+:global([data-style="stol"]) .tile > b {
+  margin-bottom: 6px;
+  color: var(--token);
+  font-size: 32px;
+  font-weight: 600;
+}
+
+:global([data-style="stol"]) .known strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+:global([data-style="stol"]) .known strong[data-unknown="true"] {
+  color: var(--card-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+:global([data-style="stol"]) .known > span {
+  color: var(--card-muted);
+  font-size: 13px;
+}
+
+:global([data-style="stol"]) .tile[data-taken="true"] {
+  background: color-mix(in srgb, var(--card) 80%, #55604f);
+}
+
+:global([data-style="stol"]) .tile[data-taken="true"] :is(span, strong) {
+  color: var(--on-card);
+}
+
+:global([data-style="stol"]) .lying {
+  margin-top: auto;
+  font-size: 13px;
+}

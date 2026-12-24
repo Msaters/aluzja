@@ -11,6 +11,19 @@ const reuseExistingServer = !process.env.CI;
 const address = (n: number) =>
   deployed ? {} : { extraHTTPHeaders: { 'cf-connecting-ip': `192.0.2.${n}` } };
 
+/** Gracz, który wybrał styl Stół. */
+const table = {
+  storageState: {
+    cookies: [],
+    origins: [
+      {
+        origin: new URL(url).origin,
+        localStorage: [{ name: 'przeciek:wyglad', value: '{"style":"stol","mode":"system"}' }],
+      },
+    ],
+  },
+};
+
 export default defineConfig({
   testDir: 'e2e',
   testIgnore: '**/instalacja.spec.ts',
@@ -47,6 +60,15 @@ export default defineConfig({
       use: { ...devices['Pixel 7'], viewport: { width: 360, height: 640 }, ...address(2) },
     },
     { name: 'komputer', use: { ...devices['Desktop Chrome'], ...address(3) } },
+    // Te same partie w drugim stylu, a kolory z ustawień systemu.
+    {
+      name: 'stol-telefon',
+      use: { ...devices['Pixel 7'], ...address(7), ...table },
+    },
+    {
+      name: 'stol-komputer',
+      use: { ...devices['Desktop Chrome'], ...address(8), ...table, colorScheme: 'dark' },
+    },
     // Silniki iPhone'a i Firefoksa. Lokalnie: `ALL_BROWSERS=1` po ich zainstalowaniu.
     ...(process.env.ALL_BROWSERS
       ? [
