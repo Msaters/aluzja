@@ -1,4 +1,4 @@
-import { isComplete, type Result, rivalsGuess, type TurnView, type View } from '@przeciek/engine';
+import { type Result, rivalsGuess, type TurnView, type View } from '@przeciek/engine';
 import type { ChatMessage, ClientMessage } from '@przeciek/protocol';
 import type { ReactNode } from 'react';
 import { Board, type Slot } from '../screens/Board';
