@@ -1,0 +1,97 @@
+import {
+  isComplete,
+  type Result as RoundResult,
+  rivalOf,
+  TEAMS,
+  type View,
+  verdict,
+} from '@przeciek/engine';
+import type { Event } from '../game/session';
+import { text } from '../text';
+import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
+import s from './Result.module.css';
+
+interface MarkProps {
+  on: boolean;
+  label: string;
+  note: string;
+  onToggle: () => void;
+}
+
+function Mark({ on, label, note, onToggle }: MarkProps) {
+  return (
+    <button type="button" className={s.mark} aria-pressed={on} onClick={onToggle}>
+      <svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true">
+        <path
+          d="M4 10.5l4 4 8-9"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <span>
+        <strong>{label}</strong>
+        <small>{note}</small>
+      </span>
+    </button>
+  );
+}
+
+function TeamResult({ result, send }: { result: RoundResult; send: (event: Event) => void }) {
+  const { team, round, own, rival, ownGuess, rivalGuess } = result;
+  const note = (base: string, guess: RoundResult['ownGuess']) =>
+    isComplete(guess) ? `${base}, ${text.guessed(guess.join('-'))}` : base;
+  return (
+    <section className={`${ui.card} ${s.team}`} data-team={team} aria-label={text.codeOf(team)}>
+      <div className={s.top}>
+        <TeamLabel team={team} />
+        <span className={s.code}>{result.code.join('-')}</span>
+      </div>
+      <Mark
+        on={own === 'miss'}
+        label={text.slip(team)}
+        note={note(text.slipNote, ownGuess)}
+        onToggle={() => send({ type: 'mark', target: team, field: 'own', on: own !== 'miss' })}
+      />
+      {round > 1 && (
+        <Mark
+          on={rival === 'hit'}
+          label={text.leak(rivalOf(team))}
+          note={note(text.leakNote, rivalGuess)}
+          onToggle={() => send({ type: 'mark', target: team, field: 'rival', on: rival !== 'hit' })}
+        />
+      )}
+    </section>
+  );
+}
+
+export function Result({ view, send }: { view: View; send: (event: Event) => void }) {
+  const outcome = verdict(view.results, view.round);
+  const label =
+    outcome === 'continue'
+      ? text.nextRound
+      : outcome === 'tiebreak'
+        ? text.toTiebreak
+        : text.endGame;
+  return (
+    <Screen>
+      <span>{text.round(view.round)}</span>
+      <Heading title={text.resultTitle}>{text.resultLead}</Heading>
+      {view.results
+        .filter((r) => r.round === view.round)
+        .map((r) => (
+          <TeamResult key={r.team} result={r} send={send} />
+        ))}
+      <div className={ui.pair}>
+        {TEAMS.map((team) => (
+          <ScoreCard key={team} team={team} score={view.score[team]} />
+        ))}
+      </div>
+      <div className={ui.actions}>
+        <Button onClick={() => send({ type: 'next' })}>{label}</Button>
+      </div>
+    </Screen>
+  );
+}

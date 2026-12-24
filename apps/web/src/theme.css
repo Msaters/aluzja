@@ -1,4 +1,4 @@
-/* Jedyne miejsce z kolorami, odstępami i czcionką. Ostateczny wygląd zmieniamy tutaj. */
+/* Jedyne miejsce z kolorami i czcionką. Ostateczny wygląd zmieniamy tutaj. */
 :root {
   --ground: #fafafb;
   --surface: #ffffff;
@@ -6,16 +6,28 @@
   --muted: #676a73;
   --line: #e6e7ea;
   --control-line: #c9cbd1;
-  --morning: #a8642a;
-  --morning-tint: #fbf4ec;
-  --evening: #4b5b92;
-  --evening-tint: #f0f2f8;
+  --pip: #d5d7dc;
+  --focus: #4b5b92;
+  --team: var(--ink);
+  --team-tint: var(--surface);
   --radius: 14px;
   --font: "Figtree Variable", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+[data-team="morning"] {
+  --team: #a8642a;
+  --team-tint: #fbf4ec;
+}
+
+[data-team="evening"] {
+  --team: #4b5b92;
+  --team-tint: #f0f2f8;
 }
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -23,4 +35,9 @@ body {
   background: var(--ground);
   color: var(--ink);
   font: 16px / 1.45 var(--font);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }

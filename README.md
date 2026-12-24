@@ -16,14 +16,17 @@ npm ci
 npm run dev
 ```
 
+Działa już gra na jednym urządzeniu: gracze podchodzą po kolei po tematy i układy, a partia zapisuje się w przeglądarce.
+
 Strona i serwer działają pod jednym adresem, który wypisze terminal (zwykle `http://localhost:5173`).
 
-| Polecenie           | Co robi                                      |
-| ------------------- | -------------------------------------------- |
-| `npm test`          | Testy                                        |
-| `npm run typecheck` | Sprawdzenie typów                            |
-| `npm run lint`      | Sprawdzenie stylu; `npm run format` poprawia |
-| `npm run build`     | Budowa strony i serwera                      |
+| Polecenie           | Co robi                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `npm test`          | Testy                                                                              |
+| `npm run test:e2e`  | Cała partia przeklikana w przeglądarce; najpierw `npx playwright install chromium` |
+| `npm run typecheck` | Sprawdzenie typów                                                                  |
+| `npm run lint`      | Sprawdzenie stylu; `npm run format` poprawia                                       |
+| `npm run build`     | Budowa strony i serwera                                                            |
 
 Do zmiany zależności używaj npm 11 (`npx npm@11 install`). npm 10 przerywa ich wyliczanie błędem `edgesOut`, ale `npm ci` działa w nim poprawnie.
 

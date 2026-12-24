@@ -1,0 +1,47 @@
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.field input {
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 17px var(--font);
+}
+
+.secrets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.topics ol {
+  margin: 0;
+  padding: 0 0 0 20px;
+}
+
+.topics li::marker {
+  color: var(--muted);
+}

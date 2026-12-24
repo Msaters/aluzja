@@ -1,5 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { type Action, type Context, createState, reduce, type State, type Word } from '../src';
+import {
+  type Action,
+  type Context,
+  createState,
+  parseWords,
+  reduce,
+  type State,
+  type Word,
+} from '../src';
 
 /** Przewidywalna losowość, żeby każdą partię dało się powtórzyć. */
 export function seeded(seed: number): () => number {
@@ -12,18 +20,9 @@ export function seeded(seed: number): () => number {
   };
 }
 
-export const words: Word[] = readFileSync(
-  new URL('../../../data/hasla.csv', import.meta.url),
-  'utf8',
-)
-  .replace(/^\uFEFF/, '')
-  .trim()
-  .split(/\r?\n/)
-  .slice(1)
-  .map((line) => {
-    const [word = '', category = ''] = line.split(',');
-    return { word, category };
-  });
+export const words: Word[] = parseWords(
+  readFileSync(new URL('../../../data/hasla.csv', import.meta.url), 'utf8'),
+);
 
 export const context = (seed = 1, now = 0): Context => ({ now, random: seeded(seed), words });
 

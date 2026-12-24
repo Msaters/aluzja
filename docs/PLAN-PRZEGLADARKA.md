@@ -139,13 +139,13 @@ Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jes
 
 ### Etap 2. Tryb na żywo na jednym urządzeniu: pierwsza grywalna wersja
 
-- [ ] Wspólne elementy: przycisk, karta, wybór cyfry, wynik, odsłanianie przez przytrzymanie
-- [ ] Start z wyborem „Jedno urządzenie”
-- [ ] Podchodzenie po tematy: Poranna, potem Wieczorna
-- [ ] Podchodzenie informatorów po układy w każdej rundzie
-- [ ] Ekran wspólny, odsłonięcie, wynik, dogrywka i rewanż
-- [ ] Zapis partii w przeglądarce i działanie bez internetu
-- [ ] Ekran nie gaśnie w trakcie partii, jeśli przeglądarka na to pozwala
+- [x] Wspólne elementy: przycisk, karta, wybór cyfry, wynik, odsłanianie przez przytrzymanie
+- [x] Start z wyborem „Jedno urządzenie”
+- [x] Podchodzenie po tematy: Poranna, potem Wieczorna
+- [x] Podchodzenie informatorów po układy w każdej rundzie
+- [x] Ekran wspólny, odsłonięcie, wynik, dogrywka i rewanż
+- [x] Zapis partii w przeglądarce i działanie bez internetu po otwarciu strony
+- [x] Ekran nie gaśnie w trakcie partii, jeśli przeglądarka na to pozwala
 
 **Gotowe, gdy** grupa z jednym telefonem i kartkami rozegra całą partię bez podejrzenia cudzych sekretów.
 

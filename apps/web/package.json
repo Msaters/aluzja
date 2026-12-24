@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@przeciek/engine": "*",
     "@fontsource-variable/figtree": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
