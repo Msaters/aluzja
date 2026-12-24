@@ -20,12 +20,13 @@ permissions:
   contents: read
 env:
   LINK: ${{ inputs.link }}
-  MINUTES: 14
+  MINUTES: 10
+  WAIT: 12
 jobs:
   android:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'android'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 28
     env:
       IMAGE: system-images;android-36;google_apis;x86_64
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -67,7 +68,7 @@ jobs:
   iphone:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'iphone'
     runs-on: macos-26
-    timeout-minutes: 18
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v5
       - name: Symulator iPhone'a
@@ -93,7 +94,7 @@ jobs:
   mac:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'mac'
     runs-on: macos-26
-    timeout-minutes: 18
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v5
       - run: sudo safaridriver --enable
@@ -111,7 +112,7 @@ jobs:
   windows:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'windows'
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
