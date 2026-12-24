@@ -67,6 +67,9 @@ const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('guessTopics'), topics: z.array(text).max(4) }),
   just('rematch'),
   just('toLobby'),
+  just('pauseGame'),
+  just('continueGame'),
+  just('resetGame'),
 ]);
 
 /** Zwraca `null`, gdy to nie jest poprawny komunikat. Nieznane pola znikają. */

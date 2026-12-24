@@ -56,6 +56,9 @@ Wygrywa drużyna, która pierwsza zdobędzie 2 trafienia. Drużyna, która zalic
 - Domyślnie jest 90 sekund na skojarzenia i 90 sekund na typowanie. Gospodarz może zmienić limit albo go wyłączyć.
 - Brak skojarzenia po czasie to puste pole. Brak typu własnej drużyny to pomyłka, a brak typu rywali nic nie kosztuje.
 - Rozłączony gracz wraca na swoje miejsce. Jeśli podpowiadającego nie ma dłużej niż 30 sekund, zastępuje go następna osoba z nowym układem.
+- Gdy w grze przez internet nie rusza się nikt z tych, na których czeka partia, gospodarz dostaje powiadomienie i może wrócić z wszystkimi do pokoju. Dzieje się to po 45 sekundach bez połączenia, a gdy wszyscy są połączeni i nie ma limitu czasu, po 5 minutach bez ruchu i rozmowy na czacie.
+- W pokoju gospodarz wraca do przerwanej partii w tym samym miejscu, z pełnym czasem na ruch, albo ją resetuje. Za brakującą osobę może dołączyć ktoś nowy. Kto już grał, nie zmieni drużyny, bo zna jej hasła. Po resecie drużyny i ustawienia znów można zmieniać, a hasła są nowe.
+- Gdy zniknie gospodarz, po 2 minutach jego rolę, razem z powiadomieniem, przejmuje inna obecna osoba.
 
 Mechanikę porównano z [instrukcją Decrypto](https://www.scorpionmasque.com/sites/scorpionmasque.com/files/decrypto_en_rules_20sep2019.pdf). Limity czasu i obsługa rozłączeń to propozycje tego projektu.
 

@@ -1,0 +1,36 @@
+/* Nad grą, przy dolnej krawędzi, żeby nie zasłonić ikon ani zegara. */
+.notice {
+  position: fixed;
+  z-index: 4;
+  right: 16px;
+  bottom: 16px;
+  width: min(420px, 100% - 32px);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 12px 40px rgb(10 12 11 / 35%);
+}
+
+.notice h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.notice p {
+  margin: 6px 0 16px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.notice > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.notice button {
+  padding-inline: 8px;
+}

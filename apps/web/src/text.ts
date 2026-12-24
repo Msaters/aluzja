@@ -296,6 +296,28 @@ export const text = {
 
     waitForTiebreak: 'Odpowiedź wysłana. Czekamy na rywali.',
     toLobby: 'Wróć do pokoju',
+    stall: {
+      title: 'Gra stoi w miejscu',
+      away: (names: string) => `Bez połączenia: ${names}.`,
+      idle: (names: string) => `Długo bez ruchu: ${names}.`,
+      note: 'Możesz wrócić z wszystkimi do pokoju, a partia poczeka.',
+      wait: 'Poczekaj',
+    },
+    paused: {
+      title: 'Gra przerwana',
+      lead: (round: number) =>
+        `Runda ${round} czeka tak, jak ją zostawiliście. Za brakującą osobę może dołączyć ktoś nowy.`,
+      waitFor: (host: string) => `Dalej poprowadzi ${host}.`,
+      resume: 'Wróć do gry',
+      reset: 'Zresetuj grę',
+      resetAsk: {
+        title: 'Zresetować grę?',
+        note: 'Przerwana partia przepadnie razem z punktami. Nowa zacznie się od nowych haseł.',
+        yes: 'Zresetuj',
+        no: 'Anuluj',
+      },
+      leaveAsk: 'Wyjść? Miejsce w przerwanej partii poczeka.',
+    },
     waitForRematch: (host: string) => `Rewanż może zacząć ${host}.`,
 
     problems: {

@@ -1,7 +1,8 @@
 import type { Action, ErrorCode, View } from '@przeciek/engine';
 
 /** Te akcje wykonuje sam serwer albo mają własny komunikat. */
-type ServerAction = 'join' | 'setConnected' | 'replaceInformer' | 'replaceHost' | 'timeout';
+type ServerAction =
+  'join' | 'setConnected' | 'replaceInformer' | 'replaceHost' | 'timeout' | 'active';
 type WithoutId<T> = T extends { id: string } ? Omit<T, 'id'> : never;
 
 /** Ruch w grze. Kto go wykonuje, serwer wie z połączenia, więc klient nie podaje `id`. */

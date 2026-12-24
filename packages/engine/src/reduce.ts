@@ -18,6 +18,7 @@ import {
   tidy,
   verdict,
 } from './rules';
+import { waitedFor } from './stall';
 import type {
   Action,
   Context,
@@ -26,6 +27,7 @@ import type {
   Mode,
   Outcome,
   Outcomes,
+  Paused,
   Player,
   Reduced,
   Result,
@@ -75,6 +77,8 @@ export function createState(mode: Mode = 'online'): State {
     topicGuesses: { morning: null, evening: null },
     winner: null,
     usedWords: [],
+    paused: null,
+    movedAt: null,
   };
   return withMode(state, mode);
 }
@@ -88,6 +92,13 @@ const fail = (error: ErrorCode): Reduced => ({ ok: false, error });
 
 export const membersOf = (state: State, team: Team): Player[] =>
   state.players.filter((p) => p.team === team);
+
+/**
+ * Drużyna, w której ktoś grał w odłożonej partii. Imię też się liczy, bo po zwolnieniu
+ * miejsca ta sama osoba wraca z nowym identyfikatorem, a hasła dalej zna.
+ */
+export const pausedTeam = (state: State, { id, name }: Pick<Player, 'id' | 'name'>) =>
+  state.paused?.members.find((p) => p.id === id || normalize(p.name) === normalize(name))?.team;
 
 /** Osoby z własnym urządzeniem. */
 export const devicesOf = (players: readonly Player[]): Player[] => players.filter((p) => !p.guest);
@@ -304,8 +315,13 @@ function join(state: State, id: string, rawName: string): Reduced {
   const name = tidy(rawName);
   const error = checkNewName(state, name);
   if (error) return fail(error);
+  // Do odłożonej partii nowa osoba wchodzi zwykle za kogoś, kto zniknął.
+  const count = (team: Team) =>
+    membersOf(state, team).filter((p) => p.connected || !state.paused).length;
   const team: Team =
-    membersOf(state, 'evening').length < membersOf(state, 'morning').length ? 'evening' : 'morning';
+    pausedTeam(state, { id, name }) ??
+    (count('evening') < count('morning') ? 'evening' : 'morning');
+  if (membersOf(state, team).length >= MAX_PER_TEAM) return fail('team_full');
   const players = [...state.players, { id, name, team, connected: true }];
   return ok({ ...state, players, hostId: state.hostId || id });
 }
@@ -414,7 +430,72 @@ function timeout(state: State, ctx: Context): Reduced {
   }
 }
 
+/** Partia toczy się dalej, więc trafia do schowka razem z tym, co tajne. */
+function pauseGame(state: State): Reduced {
+  if (state.mode !== 'online' || !state.turns || state.phase === 'finished')
+    return fail('wrong_phase');
+  const { phase, round, topics, turns, active, lastInformer, results, topicGuesses } = state;
+  const members = state.players.map(({ id, name, team }) => ({ id, name, team }));
+  const paused: Paused = {
+    ...{ phase, round, topics, turns, active, lastInformer, results, topicGuesses },
+    members,
+  };
+  return ok({ ...backToLobby(state), paused });
+}
+
+function continueGame(state: State, ctx: Context): Reduced {
+  if (!state.paused?.turns) return fail('wrong_phase');
+  const present = (team: Team) => membersOf(state, team).filter((p) => p.connected).length;
+  if (TEAMS.some((team) => present(team) < minPerTeam(state.mode))) return fail('teams_not_ready');
+  const { members, ...game } = state.paused;
+  const seconds = game.phase === 'reveal' ? REVEAL_SEC : state.timerSec;
+  let next: State = {
+    ...state,
+    ...game,
+    paused: null,
+    deadline: deadlineAfter(seconds, ctx.now),
+  };
+  if (game.phase !== 'clues') return ok(next);
+  for (const team of TEAMS) {
+    const { informerId, clues } = game.turns?.[team] ?? {};
+    if (clues || next.players.some((p) => p.id === informerId && p.connected)) continue;
+    // Podpowiadający nie wrócił, więc jego rolę przejmuje następna osoba, z nowym układem.
+    const heir = nextInformer(next, team);
+    next = {
+      ...setTurn(next, team, newTurn(heir, ctx.random)),
+      lastInformer: { ...next.lastInformer, [team]: heir },
+    };
+  }
+  return ok(next);
+}
+
+/** Pokój z tymi samymi graczami i ustawieniami, ale bez partii. */
+const backToLobby = (state: State): State => ({
+  ...createState(),
+  mode: state.mode,
+  timerSec: state.timerSec,
+  rules: state.rules,
+  teamNames: state.teamNames,
+  hostId: state.hostId,
+  players: state.players,
+  usedWords: state.usedWords,
+});
+
+/** Zmiany, które nie są ruchem w grze, więc nie znaczą, że gra idzie dalej. */
+const NOT_MOVES: ReadonlySet<Action['type']> = new Set([
+  'join',
+  'leave',
+  'setConnected',
+  'replaceHost',
+]);
+
 export function reduce(state: State, action: Action, ctx: Context): Reduced {
+  const result = step(state, action, ctx);
+  if (!result.ok || result.state === state || NOT_MOVES.has(action.type)) return result;
+  return ok({ ...result.state, movedAt: ctx.now });
+}
+
+function step(state: State, action: Action, ctx: Context): Reduced {
   if (action.type === 'timeout') return timeout(state, ctx);
   if (action.type === 'join') return join(state, action.id, action.name);
   if (action.type === 'replaceInformer') {
@@ -452,11 +533,12 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
       return ok({ ...state, players });
     }
     case 'leave': {
-      // W trakcie partii miejsce zostaje, żeby można było wrócić.
-      const players = lobby
+      // W trakcie partii, także odłożonej, miejsce zostaje, żeby można było wrócić.
+      const freesSeat = lobby && !state.paused;
+      const players = freesSeat
         ? state.players.filter((p) => p.id !== player.id)
         : state.players.map((p) => (p.id === player.id ? { ...p, connected: false } : p));
-      if (lobby) return ok(handOverHost({ ...state, players }));
+      if (freesSeat) return ok(handOverHost({ ...state, players }));
       const heir = players.find((p) => p.connected);
       return ok({ ...state, players, hostId: isHost && heir ? heir.id : state.hostId });
     }
@@ -472,6 +554,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     case 'switchTeam': {
       if (!lobby) return fail('wrong_phase');
       if (player.team === action.team) return ok(state);
+      if (pausedTeam(state, player)) return fail('not_allowed');
       if (membersOf(state, action.team).length >= MAX_PER_TEAM) return fail('team_full');
       const players = state.players.map((p) =>
         p.id === player.id ? { ...p, team: action.team } : p,
@@ -486,7 +569,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
       return sameTeamNames(teamNames) ? fail('name_taken') : ok({ ...state, teamNames });
     }
     case 'setMode': {
-      if (!lobby) return fail('wrong_phase');
+      if (!lobby || state.paused) return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
       return ok(action.mode === state.mode ? state : withMode(state, action.mode));
     }
@@ -500,7 +583,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     }
     case 'setRules': {
       // Na żywo zasady można zmienić także w trakcie partii, bo wszyscy siedzą razem.
-      if (!lobby && state.phase !== 'live') return fail('wrong_phase');
+      if ((!lobby || state.paused) && state.phase !== 'live') return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
       const { scoring, leaks, slips, rivalsFrom, numbersOnly, packs } = action.rules;
       if (!areRulesValid(action.rules) || (state.mode === 'online' && scoring !== 'guesses'))
@@ -511,7 +594,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
       });
     }
     case 'start':
-      if (!lobby) return fail('wrong_phase');
+      if (!lobby || state.paused) return fail('wrong_phase');
       return isHost ? startGame(state, ctx) : fail('not_allowed');
     case 'submitClues':
       return submitClues(state, player, action.clues, ctx);
@@ -580,15 +663,18 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     case 'toLobby':
       if (state.phase !== 'finished') return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
-      return ok({
-        ...createState(),
-        mode: state.mode,
-        timerSec: state.timerSec,
-        rules: state.rules,
-        teamNames: state.teamNames,
-        hostId: state.hostId,
-        players: state.players,
-        usedWords: state.usedWords,
-      });
+      return ok(backToLobby(state));
+    case 'pauseGame':
+      return isHost ? pauseGame(state) : fail('not_allowed');
+    case 'continueGame':
+      return isHost ? continueGame(state, ctx) : fail('not_allowed');
+    case 'resetGame':
+      if (!state.paused) return fail('wrong_phase');
+      return isHost ? ok({ ...state, paused: null }) : fail('not_allowed');
+    case 'active':
+      // Liczy się tylko ktoś, na kogo gra czeka bez zegara.
+      return state.timerSec === null && waitedFor(state).flat().includes(player)
+        ? ok({ ...state })
+        : ok(state);
   }
 }

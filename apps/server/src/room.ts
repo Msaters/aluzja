@@ -176,7 +176,8 @@ export class Room extends DurableObject<Env> {
     // Jeśli wcześniej nie miał kto przejąć roli nieobecnego, to teraz już jest.
     this.replaceAbsent();
     const team = this.teamOf(playerId);
-    if (team) send(ws, { type: 'chat', chat: this.chat[team] });
+    // W pokoju nowa osoba może jeszcze zmienić drużynę, więc rozmowa mogłaby zdradzić hasła.
+    if (team && !this.saved?.state.paused) send(ws, { type: 'chat', chat: this.chat[team] });
   }
 
   /** Czat widzi tylko własna redakcja, a o tym, kto może pisać, decyduje silnik. */
@@ -190,6 +191,8 @@ export class Room extends DurableObject<Env> {
     const id = (this.chat[team].at(-1)?.id ?? 0) + 1;
     const messages = [...this.chat[team], { id, playerId, text }].slice(-CHAT_HISTORY);
     this.saveChat({ ...this.chat, [team]: messages });
+    // Kto się naradza, ten gra, nawet jeśli jeszcze nic nie wybrał.
+    this.act({ type: 'active', id: playerId });
     return null;
   }
 
@@ -241,7 +244,10 @@ export class Room extends DurableObject<Env> {
     if (result.state === before) return null;
     this.save({ ...this.saved, state: result.state, touchedAt: now });
     // Nowe tematy to nowa partia, więc stara rozmowa już do niej nie pasuje.
-    if (result.state.topics !== before.topics) this.saveChat(NO_CHAT);
+    const after = result.state;
+    if (topicsOf(after) !== topicsOf(before)) this.saveChat(NO_CHAT);
+    // Kto dołączył do odłożonej partii, dostaje rozmowę drużyny dopiero teraz.
+    else if (before.paused && after.topics) this.saveChat(this.chat);
     return null;
   }
 
@@ -268,7 +274,7 @@ export class Room extends DurableObject<Env> {
     const now = Date.now();
     for (const ws of this.ctx.getWebSockets()) {
       const id = playerOf(ws);
-      const view = id && viewFor(this.saved.state, id);
+      const view = id && viewFor(this.saved.state, id, this.saved.absentSince);
       if (!view) continue;
       // Strona otwarta przed usunięciem motywów bez tego pola przestałaby się rysować.
       const rules = { ...view.rules, theme: 'zwykly' };
@@ -321,6 +327,9 @@ function withDefaults(state: State): State {
   const fresh = createState();
   return { ...fresh, ...state, rules: { ...fresh.rules, ...state.rules } };
 }
+
+/** Hasła partii, także tej odłożonej. */
+const topicsOf = (state: State) => state.topics ?? state.paused?.topics ?? null;
 
 const playerOf = (ws: WebSocket): string | null => ws.deserializeAttachment();
 const isOpen = (ws: WebSocket): boolean => ws.readyState === WebSocket.OPEN;

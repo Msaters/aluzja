@@ -1,20 +1,15 @@
-import { expect, type Page, test } from '@playwright/test';
-import { button, checkScreen, closePhones, createRoom, joinByLink, phone, title } from './telefony';
-
-/** Zapisuje na stronie wysokość każdego zagranego tonu, bo test nie słyszy głośnika. */
-async function listen(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const heard: number[] = [];
-    Object.assign(window, { heard });
-    const start = OscillatorNode.prototype.start;
-    OscillatorNode.prototype.start = function (when) {
-      heard.push(Math.round(this.frequency.value));
-      start.call(this, when);
-    };
-  });
-}
-const heard = (page: Page) =>
-  page.evaluate(() => (window as unknown as { heard: number[] }).heard.splice(0));
+import { expect, test } from '@playwright/test';
+import {
+  button,
+  checkScreen,
+  closePhones,
+  createRoom,
+  heard,
+  joinByLink,
+  listen,
+  phone,
+  title,
+} from './telefony';
 
 /** Najwyższa składowa sygnału „Twoja kolej”. Start partii jej nie ma. */
 const TURN = 4699;
@@ -73,7 +68,7 @@ test('przez internet kolej słychać i widać w nazwie karty', async ({ browser 
   await button(ewa.page, 'Dźwięk').click();
   await expect(button(sheet, 'Dźwięk: Brak')).toHaveAttribute('aria-pressed', 'true');
   await button(sheet, 'Dźwięk: Głośno').click();
-  expect(await heard(ewa.page)).toContain(TURN);
+  await expect.poll(() => heard(ewa.page)).toContain(TURN);
   expect(phones.flatMap((p) => p.errors)).toEqual([]);
 });
 
@@ -85,6 +80,8 @@ test('na jednym urządzeniu zegar uprzedza o końcu czasu', async ({ page }) => 
   await page.keyboard.press('Enter');
   await button(page, 'Ustawienia gry').click();
   await button(page, 'Czas na ruch: 1:00').click();
+  // Zegar ruszy z nowym czasem dopiero, gdy serwer go potwierdzi.
+  await expect(button(page, 'Czas na ruch: 1:00')).toHaveAttribute('aria-pressed', 'true');
   await button(page, 'Gotowe').click();
   await button(page, 'Gramy na tym urządzeniu').click();
   for (let i = 0; i < 3; i++) {
