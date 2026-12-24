@@ -68,25 +68,24 @@ function TeamResult({ result, send }: { result: RoundResult; send: (event: Event
 }
 
 export function Result({ view, send }: { view: View; send: (event: Event) => void }) {
-  const outcome = verdict(view.results, view.round);
+  const result = view.results.at(-1);
+  const outcome = verdict(view.results, view.round, view.limits);
   const label =
-    outcome === 'continue'
-      ? text.nextRound
-      : outcome === 'tiebreak'
-        ? text.toTiebreak
-        : text.endGame;
+    result?.team === 'morning'
+      ? text.nextTurn('evening')
+      : outcome === 'continue'
+        ? text.nextRound
+        : outcome === 'tiebreak'
+          ? text.toTiebreak
+          : text.endGame;
   return (
     <Screen>
       <span>{text.round(view.round)}</span>
       <Heading title={text.resultTitle}>{text.resultLead}</Heading>
-      {view.results
-        .filter((r) => r.round === view.round)
-        .map((r) => (
-          <TeamResult key={r.team} result={r} send={send} />
-        ))}
+      {result && <TeamResult result={result} send={send} />}
       <div className={ui.pair}>
         {TEAMS.map((team) => (
-          <ScoreCard key={team} team={team} score={view.score[team]} />
+          <ScoreCard key={team} team={team} view={view} />
         ))}
       </div>
       <div className={ui.actions}>

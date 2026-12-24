@@ -14,25 +14,68 @@ const toTable = (s: Session): Session => {
   while (next.step.kind !== 'table') next = go(next, pass);
   return next;
 };
+/** Rozgrywa turę do końca i przechodzi dalej. */
+const turn = (s: Session, ...marks: Event[]): Session =>
+  go(toTable(s), { type: 'reveal' }, ...marks, { type: 'next' });
 const codeOf = (s: Session, team: Team) => s.state.turns?.[team].code as Code;
 const guess = (by: Team, target: Team, code: readonly number[]): Event[] =>
   code.map((value, slot) => ({ type: 'select', by, target, slot, value }));
 const leak = (to: Team): Event => ({ type: 'mark', target: rivalOf(to), field: 'rival', on: true });
 
-it('prowadzi po kolei przez tematy i układy, a potem do stołu', () => {
+it('najpierw tematy obu redakcji, a potem cała tura Porannej i cała tura Wieczornej', () => {
   let s = newSession(ctx);
-  const seen = [];
-  while (s.step.kind !== 'table') {
-    seen.push(`${s.step.kind} ${'team' in s.step ? s.step.team : ''}`);
-    s = go(s, pass);
+  const seen: string[] = [];
+  const note = () => seen.push(`${s.step.kind} ${'team' in s.step ? s.step.team : s.state.active}`);
+  while (s.state.round === 1) {
+    note();
+    s = go(
+      s,
+      s.step.kind === 'table'
+        ? { type: 'reveal' }
+        : s.step.kind === 'result'
+          ? { type: 'next' }
+          : pass,
+    );
   }
-  expect(seen).toEqual(['topics morning', 'topics evening', 'code morning', 'code evening']);
+  note();
+  expect(seen).toEqual([
+    'topics morning',
+    'topics evening',
+    'code morning',
+    'table morning',
+    'result morning',
+    'code evening',
+    'table evening',
+    'result evening',
+    'code morning',
+  ]);
 });
 
-it('w kolejnych rundach podchodzą już tylko informatorzy', () => {
-  const s = go(toTable(newSession(ctx)), { type: 'reveal' }, { type: 'next' });
-  expect(s.step).toEqual({ kind: 'code', team: 'morning', peek: false });
-  expect(s.state.round).toBe(2);
+it('układu Wieczornej nie da się zobaczyć przed końcem tury Porannej', () => {
+  const s = toTable(newSession(ctx));
+  expect(viewFor(s.state, 'evening')?.turns?.evening.code).toBeNull();
+  expect(viewFor(turn(s).state, 'evening')?.turns?.evening.code).not.toBeNull();
+});
+
+it('typy obu redakcji dają wpadkę i przeciek w tej samej turze', () => {
+  let s = toTable(turn(turn(newSession(ctx))));
+  const [a, b, c] = codeOf(s, 'morning');
+  s = go(s, ...guess('morning', 'morning', [b, a, c]), ...guess('evening', 'morning', [a, b, c]));
+  s = go(s, { type: 'reveal' });
+  const score = viewFor(s.state, 'morning')?.score;
+  expect(score?.morning).toEqual({ leaks: 0, slips: 1 });
+  expect(score?.evening).toEqual({ leaks: 1, slips: 0 });
+});
+
+it('liczba wpadek i przecieków z ustawień kończy partię i zostaje na rewanż', () => {
+  const slip: Event = { type: 'mark', target: 'morning', field: 'own', on: true };
+  let s = newSession(ctx, { limits: { leaks: 4, slips: 3 } });
+  for (let i = 0; i < 2; i++) s = turn(turn(s, slip));
+  expect(s.step.kind).toBe('code');
+  s = turn(turn(s, slip));
+  expect(s.step.kind).toBe('finished');
+  expect(s.state.winner).toBe('evening');
+  expect(go(s, { type: 'rematch' }).state.limits).toEqual({ leaks: 4, slips: 3 });
 });
 
 it('podejrzenie tematów wraca do stołu i niczego nie losuje', () => {
@@ -42,7 +85,7 @@ it('podejrzenie tematów wraca do stołu i niczego nie losuje', () => {
 });
 
 it('widok jednej redakcji nie zawiera sekretów drugiej', () => {
-  const { state } = newSession(ctx);
+  const { state } = toTable(newSession(ctx));
   const morning = viewFor(state, 'morning');
   expect(morning?.rivalTopics).toBeNull();
   expect(morning?.turns?.evening.code).toBeNull();
@@ -59,9 +102,8 @@ it('zaznaczone typy liczą się same, a znacznik można odwrócić', () => {
 });
 
 it('dwa przecieki kończą partię, a rewanż losuje nowe tematy', () => {
-  let s = go(toTable(newSession(ctx)), { type: 'reveal' }, { type: 'next' });
-  for (let i = 0; i < 2; i++)
-    s = go(toTable(s), { type: 'reveal' }, leak('evening'), { type: 'next' });
+  let s = turn(turn(newSession(ctx)));
+  for (let i = 0; i < 2; i++) s = turn(turn(s, leak('evening')));
   expect(s.step.kind).toBe('finished');
   expect(s.state.winner).toBe('evening');
   const before = s.state.topics?.morning ?? [];
@@ -72,7 +114,7 @@ it('dwa przecieki kończą partię, a rewanż losuje nowe tematy', () => {
 
 it('osiem rund bez punktów prowadzi do dogrywki', () => {
   let s = newSession(ctx);
-  for (let i = 0; i < 8; i++) s = go(toTable(s), { type: 'reveal' }, { type: 'next' });
+  for (let i = 0; i < 16; i++) s = turn(s);
   expect(s.step).toEqual({ kind: 'tiebreak', team: 'morning' });
   s = go(s, { type: 'guessTopics', team: 'morning', topics: ['', '', '', ''] });
   expect(s.step).toEqual({ kind: 'tiebreak', team: 'evening' });
@@ -90,7 +132,7 @@ it('partia przetrwa zapis, a uszkodzony lub zablokowany zapis nie psuje gry', ()
   const s = toTable(newSession(ctx));
   saveSession(s, store);
   expect(loadSession(store)).toEqual(s);
-  for (const key of data.keys()) data.set(key, '{"version":1,"session":{}}');
+  for (const key of data.keys()) data.set(key, '{"version":2,"session":{}}');
   expect(loadSession(store)).toBeNull();
   for (const key of data.keys()) data.set(key, 'nie-json');
   expect(loadSession(store)).toBeNull();

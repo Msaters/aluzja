@@ -1,8 +1,10 @@
-import type { Code, Draft, ErrorCode, Result, Score, Team, Winner, Word } from './types';
+import type { Code, Draft, ErrorCode, Limits, Result, Score, Team, Winner, Word } from './types';
 
 export const TEAMS: readonly Team[] = ['morning', 'evening'];
 export const MAX_ROUNDS = 8;
-export const POINTS_TO_END = 2;
+export const DEFAULT_LIMITS: Limits = { leaks: 2, slips: 2 };
+export const MIN_LIMIT = 1;
+export const MAX_LIMIT = 5;
 export const TOPICS_PER_TEAM = 4;
 export const CLUES_PER_CODE = 3;
 export const MAX_CLUE_LENGTH = 40;
@@ -109,17 +111,24 @@ export function scoreOf(results: readonly Result[], team: Team): Score {
 export type Verdict = 'continue' | 'tiebreak' | Winner;
 
 /** Sprawdzane dopiero po rozliczeniu obu redakcji w rundzie. */
-export function verdict(results: readonly Result[], round: number): Verdict {
+export function verdict(
+  results: readonly Result[],
+  round: number,
+  limits: Limits = DEFAULT_LIMITS,
+): Verdict {
   const m = scoreOf(results, 'morning');
   const e = scoreOf(results, 'evening');
-  const morningWins = m.leaks >= POINTS_TO_END || e.slips >= POINTS_TO_END;
-  const eveningWins = e.leaks >= POINTS_TO_END || m.slips >= POINTS_TO_END;
+  const morningWins = m.leaks >= limits.leaks || e.slips >= limits.slips;
+  const eveningWins = e.leaks >= limits.leaks || m.slips >= limits.slips;
   if (morningWins !== eveningWins) return morningWins ? 'morning' : 'evening';
   if (!morningWins && round < MAX_ROUNDS) return 'continue';
   const diff = m.leaks - m.slips - (e.leaks - e.slips);
   if (diff === 0) return 'tiebreak';
   return diff > 0 ? 'morning' : 'evening';
 }
+
+export const areLimitsValid = ({ leaks, slips }: Limits): boolean =>
+  [leaks, slips].every((n) => Number.isInteger(n) && n >= MIN_LIMIT && n <= MAX_LIMIT);
 
 /** Ile tematów trafiono; kolejność nie ma znaczenia, powtórzenia liczą się raz. */
 export function countTopicHits(guesses: readonly string[], topics: readonly string[]): number {

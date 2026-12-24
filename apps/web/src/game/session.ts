@@ -2,6 +2,8 @@ import {
   type Action,
   type Context,
   createState,
+  DEFAULT_LIMITS,
+  type Limits,
   reduce,
   type State,
   type Team,
@@ -13,7 +15,7 @@ export type Step =
   | { kind: 'topics'; team: Team; peek: boolean }
   | { kind: 'code'; team: Team; peek: boolean }
   | { kind: 'table' }
-  | { kind: 'guesses'; team: Team }
+  | { kind: 'guesses' }
   | { kind: 'result' }
   | { kind: 'tiebreak'; team: Team }
   | { kind: 'finished' };
@@ -26,7 +28,7 @@ export interface Session {
 export type Event =
   | { type: 'handOver' }
   | { type: 'peek'; what: 'topics' | 'code'; team: Team }
-  | { type: 'openGuesses'; team: Team }
+  | { type: 'openGuesses' }
   | { type: 'toTable' }
   | { type: 'select'; by: Team; target: Team; slot: number; value: number | null }
   | { type: 'reveal' }
@@ -47,41 +49,47 @@ function apply(state: State, ctx: Context, ...actions: Action[]): State {
   }, state);
 }
 
-const claimBoth: Action[] = [
-  { type: 'claimInformer', id: 'morning' },
-  { type: 'claimInformer', id: 'evening' },
-];
+/** Losuje układ redakcji, której tura właśnie się zaczyna, i zaprasza jej informatora. */
+function startTurn(state: State, ctx: Context): Session {
+  const team = state.active;
+  return {
+    state: apply(state, ctx, { type: 'claimInformer', id: team }),
+    step: { kind: 'code', team, peek: false },
+  };
+}
 const firstTopics: Step = { kind: 'topics', team: 'morning', peek: false };
 
-export function newSession(ctx: Context, usedWords: readonly string[] = []): Session {
+export interface Setup {
+  readonly limits?: Limits;
+  readonly usedWords?: readonly string[];
+}
+
+export function newSession(
+  ctx: Context,
+  { limits = DEFAULT_LIMITS, usedWords = [] }: Setup = {},
+): Session {
   const state = apply(
     { ...createState(), usedWords },
     ctx,
     { type: 'join', id: 'morning', name: 'Poranna' },
     { type: 'join', id: 'evening', name: 'Wieczorna' },
     { type: 'setMode', id: 'morning', mode: 'live' },
+    { type: 'setLimits', id: 'morning', limits },
     { type: 'start', id: 'morning' },
-    ...claimBoth,
   );
   return { state, step: firstTopics };
 }
 
-function handOver(step: Step): Step {
-  if (step.kind !== 'topics' && step.kind !== 'code') return step;
-  if (step.peek) return { kind: 'table' };
-  if (step.team === 'morning') return { ...step, team: 'evening' };
-  return step.kind === 'topics'
-    ? { kind: 'code', team: 'morning', peek: false }
-    : { kind: 'table' };
+function handOver({ state, step }: Session, ctx: Context): Session {
+  if (step.kind !== 'topics' && step.kind !== 'code') return { state, step };
+  if (step.peek || step.kind === 'code') return { state, step: { kind: 'table' } };
+  if (step.team === 'morning') return { state, step: { ...step, team: 'evening' } };
+  return startTurn(state, ctx);
 }
 
 function next(state: State, ctx: Context): Session {
   const after = apply(state, ctx, { type: 'next', id: 'morning' });
-  if (after.phase === 'live')
-    return {
-      state: apply(after, ctx, ...claimBoth),
-      step: { kind: 'code', team: 'morning', peek: false },
-    };
+  if (after.phase === 'live') return startTurn(after, ctx);
   if (after.phase === 'tiebreak')
     return { state: after, step: { kind: 'tiebreak', team: 'morning' } };
   return { state: after, step: { kind: 'finished' } };
@@ -90,11 +98,11 @@ function next(state: State, ctx: Context): Session {
 export function advance({ state, step }: Session, event: Event, ctx: Context): Session {
   switch (event.type) {
     case 'handOver':
-      return { state, step: handOver(step) };
+      return handOver({ state, step }, ctx);
     case 'peek':
       return { state, step: { kind: event.what, team: event.team, peek: true } };
     case 'openGuesses':
-      return { state, step: { kind: 'guesses', team: event.team } };
+      return { state, step: { kind: 'guesses' } };
     case 'toTable':
       return { state, step: { kind: 'table' } };
     case 'select': {
@@ -103,12 +111,7 @@ export function advance({ state, step }: Session, event: Event, ctx: Context): S
     }
     case 'reveal':
       return {
-        state: apply(
-          state,
-          ctx,
-          { type: 'reveal', id: 'morning' },
-          { type: 'reveal', id: 'evening' },
-        ),
+        state: apply(state, ctx, { type: 'reveal', id: state.active }),
         step: { kind: 'result' },
       };
     case 'mark': {
@@ -131,7 +134,7 @@ export function advance({ state, step }: Session, event: Event, ctx: Context): S
     }
     case 'rematch':
       return {
-        state: apply(state, ctx, { type: 'rematch', id: 'morning' }, ...claimBoth),
+        state: apply(state, ctx, { type: 'rematch', id: 'morning' }),
         step: firstTopics,
       };
   }

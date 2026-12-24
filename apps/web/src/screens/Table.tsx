@@ -5,6 +5,9 @@ import { teamName, text } from '../text';
 import { Button, Heading, LinkButton, ScoreCard, Screen, ui } from '../ui/ui';
 import s from './Table.module.css';
 
+/** Układ może podejrzeć tylko redakcja, której tura trwa. */
+const PEEKS = ['topics', 'code'] as const;
+
 function History({ results }: { results: readonly Result[] }) {
   const rounds = [...new Set(results.map((r) => r.round))];
   const code = (round: number, team: string) =>
@@ -48,14 +51,14 @@ export function Table({ view, send, onQuit }: TableProps) {
   return (
     <Screen>
       <span>{text.round(view.round)}</span>
-      <Heading title={text.tableTitle}>
-        {view.round === 1 ? text.tableFirst : text.tableLater}
+      <Heading title={text.tableTitle(view.active)}>
+        {view.round === 1 ? text.tableFirst(view.active) : text.tableLater(view.active)}
       </Heading>
       <div className={ui.pair}>
         {TEAMS.map((team) => (
-          <ScoreCard key={team} team={team} score={view.score[team]}>
+          <ScoreCard key={team} team={team} view={view}>
             <div className={s.peeks}>
-              {(['topics', 'code'] as const).map((what) => (
+              {(team === view.active ? PEEKS : PEEKS.slice(0, 1)).map((what) => (
                 <button
                   type="button"
                   key={what}
@@ -82,7 +85,7 @@ export function Table({ view, send, onQuit }: TableProps) {
         ) : (
           <>
             <Button onClick={() => send({ type: 'reveal' })}>{text.reveal}</Button>
-            <Button ghost onClick={() => send({ type: 'openGuesses', team: 'morning' })}>
+            <Button ghost onClick={() => send({ type: 'openGuesses' })}>
               {text.openGuesses}
             </Button>
             <LinkButton onClick={() => setQuitting(true)}>{text.quit}</LinkButton>

@@ -20,7 +20,7 @@ Pobieżne wyszukiwanie nie pokazało gry o tej nazwie. Przed publikacją trzeba 
 
 ## Zasady gry
 
-Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zaliczy 2 wpadki, przegrywa.
+Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zaliczy 2 wpadki, przegrywa. Obie liczby można zmienić w ustawieniach przed startem, od 1 do 5.
 
 ### Przygotowanie
 
@@ -46,7 +46,7 @@ Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zalic
 ### Koniec gry
 
 - Wynik sprawdzamy dopiero po rozliczeniu obu redakcji w rundzie. Gra trwa najwyżej 8 rund.
-- Gdy obie redakcje spełnią warunek końca naraz, jedna ma 2 przecieki i 2 wpadki albo minie 8 rund, liczą się punkty: +1 za przeciek, −1 za wpadkę.
+- Gdy obie redakcje spełnią warunek końca naraz, jedna ma komplet przecieków i wpadek albo minie 8 rund, liczą się punkty: +1 za przeciek, −1 za wpadkę.
 - Przy remisie każda redakcja zgaduje 4 tematy rywali. Więcej trafień wygrywa, a równa liczba oznacza remis.
 
 ### Czas i rozłączenia
@@ -62,10 +62,11 @@ Mechanikę porównano z [instrukcją Decrypto](https://www.scorpionmasque.com/si
 Tryb na żywo jest dla osób siedzących razem: aplikacja losuje, a gra toczy się na głos i na kartkach. Wystarczy jeden telefon na redakcję, ale każdy może dołączyć własnym.
 
 1. Aplikacja losuje po 4 tematy i pokazuje je tylko właściwej redakcji.
-2. Co rundę losuje układ dla informatora. Widzi go tylko on, po przytrzymaniu przycisku.
+2. Zaczyna Redakcja Poranna. Aplikacja losuje układ dla jej informatora i pokazuje go tylko jemu, po przytrzymaniu przycisku.
 3. Informator mówi tropy na głos, a pozostali notują i rozmawiają.
-4. Typy można zaznaczyć w aplikacji, ale nie trzeba.
+4. Układ odgadują obie redakcje. Rywale dołączają od drugiej rundy, gdy znają już wcześniejsze tropy. Typy można zaznaczyć w aplikacji, ale nie trzeba.
 5. Po odsłonięciu układu aplikacja liczy wynik z zaznaczonych typów. Bez nich przeciek albo wpadkę dopisuje się jednym dotknięciem.
+6. Dopiero wtedy losuje Redakcja Wieczorna i kroki 2–5 się powtarzają. Tura obu redakcji to jedna runda.
 
 Zasady wygranej są te same co w trybie online. Nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony.
 
@@ -74,10 +75,10 @@ Zasady wygranej są te same co w trybie online. Nie ma pisania tropów ani czatu
 Cała grupa może grać na jednym telefonie, tablecie lub laptopie, do którego gracze podchodzą po kolei.
 
 1. Najpierw podchodzi Redakcja Poranna i sprawdza swoje 4 tematy, potem robi to Wieczorna.
-2. Na początku każdej rundy podchodzi informator Porannej, a po nim informator Wieczornej. Każdy widzi tylko swój układ.
+2. W swojej turze podchodzi informator redakcji i ogląda wylosowany układ. Informator rywali podchodzi dopiero po rozliczeniu tej tury.
 3. Sekret widać wyłącznie podczas przytrzymania przycisku. Między osobami ekran jest zasłonięty i mówi, kto ma podejść.
 4. W trakcie rundy redakcja może jeszcze raz podejrzeć swoje tematy.
-5. Po rozmowie gra odsłania oba układy, a gracze dopisują przecieki i wpadki.
+5. Po rozmowie gra odsłania układ, a gracze dopisują przeciek i wpadkę.
 
 ## Ekrany i przebieg rozgrywki
 

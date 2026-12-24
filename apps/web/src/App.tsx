@@ -1,4 +1,4 @@
-import { viewFor } from '@przeciek/engine';
+import { DEFAULT_LIMITS, viewFor } from '@przeciek/engine';
 import { useEffect, useState } from 'react';
 import type { Event, Session } from './game/session';
 import { useSession } from './game/useSession';
@@ -7,6 +7,7 @@ import { Finished, Tiebreak } from './screens/End';
 import { Guesses } from './screens/Guesses';
 import { PassDevice } from './screens/PassDevice';
 import { Result } from './screens/Result';
+import { Settings } from './screens/Settings';
 import { HowTo, Start } from './screens/Start';
 import { Table } from './screens/Table';
 
@@ -39,7 +40,7 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
     case 'table':
       return <Table view={morning} send={send} onQuit={onLeave} />;
     case 'guesses':
-      return <Guesses target={step.team} round={state.round} views={views} send={send} />;
+      return <Guesses target={state.active} round={state.round} views={views} send={send} />;
     case 'result':
       return <Result view={morning} send={send} />;
     case 'tiebreak':
@@ -51,7 +52,7 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
 
 export function App() {
   const { session, send, start } = useSession();
-  const [place, setPlace] = useState<'start' | 'howTo' | 'game'>('start');
+  const [place, setPlace] = useState<'start' | 'howTo' | 'settings' | 'game'>('start');
   useWakeLock(place === 'game');
 
   const step = session?.step;
@@ -63,15 +64,23 @@ export function App() {
   }, [screen]);
 
   if (place === 'howTo') return <HowTo onBack={() => setPlace('start')} />;
+  if (place === 'settings')
+    return (
+      <Settings
+        initial={session?.state.limits ?? DEFAULT_LIMITS}
+        onStart={(limits) => {
+          start(limits);
+          setPlace('game');
+        }}
+        onBack={() => setPlace('start')}
+      />
+    );
   if (place === 'game' && session)
     return <Game session={session} send={send} onLeave={() => setPlace('start')} />;
   return (
     <Start
       saved={session}
-      onNew={() => {
-        start();
-        setPlace('game');
-      }}
+      onNew={() => setPlace('settings')}
       onResume={() => setPlace('game')}
       onHowTo={() => setPlace('howTo')}
     />

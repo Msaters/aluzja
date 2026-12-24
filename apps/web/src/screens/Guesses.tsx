@@ -1,7 +1,7 @@
 import { type Draft, rivalOf, type Team, type View } from '@przeciek/engine';
 import type { Event } from '../game/session';
 import { text } from '../text';
-import { Button, Heading, Screen, TeamLabel, ui } from '../ui/ui';
+import { Button, Digits, Heading, Screen, TeamLabel, ui } from '../ui/ui';
 import s from './Guesses.module.css';
 
 interface PickerProps {
@@ -22,22 +22,14 @@ function Picker({ by, target, draft, send }: PickerProps) {
           // biome-ignore lint/suspicious/noArrayIndexKey: tropy mają stałe miejsca
           <div key={slot} className={s.row}>
             <span>{text.clue(slot + 1)}</span>
-            <div className={s.digits}>
-              {[1, 2, 3, 4].map((n) => (
-                <button
-                  type="button"
-                  key={n}
-                  className={s.digit}
-                  aria-pressed={chosen === n}
-                  aria-label={`${text.guessesBy(by)}, ${text.clue(slot + 1)}: ${n}`}
-                  onClick={() =>
-                    send({ type: 'select', by, target, slot, value: chosen === n ? null : n })
-                  }
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
+            <Digits
+              options={[1, 2, 3, 4]}
+              value={chosen}
+              label={(n) => `${text.guessesBy(by)}, ${text.clue(slot + 1)}: ${n}`}
+              onPick={(n) =>
+                send({ type: 'select', by, target, slot, value: chosen === n ? null : n })
+              }
+            />
           </div>
         ))}
       </div>
@@ -71,12 +63,8 @@ export function Guesses({ target, round, views, send }: GuessesProps) {
         />
       ))}
       <div className={ui.actions}>
-        {target === 'morning' && (
-          <Button onClick={() => send({ type: 'openGuesses', team: 'evening' })}>
-            {text.guessesOther('evening')}
-          </Button>
-        )}
-        <Button ghost={target === 'morning'} onClick={() => send({ type: 'toTable' })}>
+        <Button onClick={() => send({ type: 'reveal' })}>{text.reveal}</Button>
+        <Button ghost onClick={() => send({ type: 'toTable' })}>
           {text.toTable}
         </Button>
       </div>

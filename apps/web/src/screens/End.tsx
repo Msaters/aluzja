@@ -50,7 +50,7 @@ export function Finished({ view, views, send, onLeave }: FinishedProps) {
       </Heading>
       <div className={ui.pair}>
         {TEAMS.map((team) => (
-          <ScoreCard key={team} team={team} score={view.score[team]} />
+          <ScoreCard key={team} team={team} view={view} />
         ))}
       </div>
       <section className={s.secrets}>

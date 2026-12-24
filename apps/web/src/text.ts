@@ -14,6 +14,15 @@ export const text = {
   howTo: 'Jak grać?',
   back: 'Wróć',
 
+  settingsTitle: 'Ustawienia gry',
+  settingsLead: 'Im wyższe liczby, tym dłuższa partia.',
+  limit: { leaks: 'Przecieki do wygranej', slips: 'Wpadki do przegranej' },
+  limitNote: {
+    leaks: 'Redakcja dostaje przeciek, gdy odgadnie układ rywali.',
+    slips: 'Redakcja dostaje wpadkę, gdy nie odgadnie własnego układu.',
+  },
+  startGame: 'Zaczynamy',
+
   covered: 'Zasłonięte',
   hold: 'Przytrzymaj, żeby zobaczyć',
   holding: 'Puść, żeby zasłonić',
@@ -26,11 +35,11 @@ export const text = {
   codeLead: 'Tylko jedna osoba, w każdej rundzie inna. Podaj po jednym tropie w tej kolejności.',
 
   round: (n: number) => `Runda ${n}`,
-  tableTitle: 'Czas na tropy',
-  tableFirst:
-    'Informator Porannej mówi trzy tropy, a jego redakcja odgaduje układ. Potem to samo robi Wieczorna.',
-  tableLater:
-    'Informator Porannej mówi trzy tropy. Najpierw układ typują rywale, potem jego redakcja. Następnie zamiana.',
+  tableTitle: (t: Team) => `Tropy ${teamGenitive[t]}`,
+  tableFirst: (t: Team) =>
+    `Informator ${teamGenitive[t]} mówi na głos trzy tropy, a jego redakcja odgaduje układ. Rywale typują od drugiej rundy, gdy znają już wcześniejsze tropy.`,
+  tableLater: (t: Team) =>
+    `Informator ${teamGenitive[t]} mówi na głos trzy tropy. Układ odgadują obie redakcje: najpierw rywale, potem swoi.`,
   peekTopics: 'Tematy',
   peekCode: 'Układ',
   leaks: 'Przecieki',
@@ -38,15 +47,14 @@ export const text = {
   history: 'Poprzednie układy',
   openGuesses: 'Zaznacz typy',
   openGuessesNote: 'Nieobowiązkowe. Gra sama policzy wtedy wynik.',
-  reveal: 'Odsłoń układy',
+  reveal: 'Odsłoń układ',
 
   guessesTitle: (t: Team) => `Układ ${teamGenitive[t]}`,
   guessesLead: 'Dopasujcie numer tematu do każdego tropu.',
   guessesBy: (t: Team) => `Typuje ${teamName[t]}`,
   clue: (n: number) => `Trop ${n}`,
-  guessesOther: (t: Team) => `Typy układu ${teamGenitive[t]}`,
 
-  resultTitle: 'Układy odsłonięte',
+  resultTitle: 'Układ odsłonięty',
   resultLead: 'Zaznaczcie, co się wydarzyło.',
   codeOf: (t: Team) => `Układ ${teamGenitive[t]}`,
   guessed: (code: string) => `typ ${code}`,
@@ -54,6 +62,7 @@ export const text = {
   slipNote: 'Własna redakcja nie odgadła',
   leak: (t: Team) => `Przeciek dla ${teamGenitive[t]}`,
   leakNote: 'Rywale odgadli układ',
+  nextTurn: (t: Team) => `Teraz tura ${teamGenitive[t]}`,
   nextRound: 'Następna runda',
   toTiebreak: 'Remis. Przejdź do dogrywki',
   endGame: 'Zakończ grę',
@@ -79,7 +88,7 @@ export const text = {
 export const rules: readonly { title: string; body: string }[] = [
   {
     title: 'Cel',
-    body: 'Zdobądźcie dwa przecieki, zanim zrobią to rywale. Redakcja z dwiema wpadkami przegrywa.',
+    body: 'Dwa przecieki wygrywają, a dwie wpadki przegrywają. Obie liczby możecie zmienić przed startem.',
   },
   {
     title: 'Tematy',
@@ -87,11 +96,11 @@ export const rules: readonly { title: string; body: string }[] = [
   },
   {
     title: 'Runda',
-    body: 'Informator dostaje układ, na przykład 4-2-1. Mówi na głos trzy tropy: do tematu 4, potem 2 i 1. Wszyscy zapisują tropy.',
+    body: 'Zaczyna Poranna. Jej informator losuje układ, na przykład 4-2-1, i mówi na głos trzy tropy: do tematu 4, potem 2 i 1. Wszyscy je zapisują. Po odsłonięciu układu to samo robi Wieczorna.',
   },
   {
     title: 'Typowanie',
-    body: 'Redakcja odgaduje układ swojego informatora. Od drugiej rundy próbują też rywale, którzy znają tylko wcześniejsze tropy.',
+    body: 'Układ odgadują obie redakcje. Rywale dołączają od drugiej rundy, bo wtedy znają już wcześniejsze tropy.',
   },
   {
     title: 'Wynik',
@@ -103,6 +112,6 @@ export const rules: readonly { title: string; body: string }[] = [
   },
   {
     title: 'Koniec',
-    body: 'Po ośmiu rundach albo gdy obie redakcje kończą naraz, liczą się punkty: przeciek +1, wpadka −1. Przy remisie zgadujecie tematy rywali.',
+    body: 'Wynik sprawdza się po turach obu redakcji, żeby miały równe szanse. Po ośmiu rundach albo gdy obie redakcje kończą naraz, liczą się punkty: przeciek +1, wpadka −1. Przy remisie zgadujecie tematy rywali.',
   },
 ];

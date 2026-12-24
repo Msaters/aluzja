@@ -78,13 +78,14 @@ Trzy zasady, których trzymamy się wszędzie:
 
 Gospodarz wybiera go w lobby. Wystarczy jeden telefon na redakcję, ale każdy może dołączyć własnym.
 
-| Krok        | Co robi aplikacja                                                                                           | Co robią ludzie                                                                         |
-| ----------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Start       | Losuje po 4 tematy i pokazuje je tylko właściwej redakcji                                                   | Zapisują je albo zaglądają do telefonu                                                  |
-| Runda       | Losuje układ, np. 4-2-1; widzi go tylko osoba, która zgłosi się jako informator, po przytrzymaniu przycisku | Informator mówi tropy na głos, reszta notuje i rozmawia                                 |
-| Typowanie   | Pozwala zaznaczyć typy, ale tego nie wymaga                                                                 | Ustalają odpowiedź między sobą                                                          |
-| Odsłonięcie | Pokazuje układ wszystkim; z zaznaczonych typów sama liczy wynik                                             | Bez zaznaczeń dopisują przeciek albo wpadkę jednym dotknięciem, z możliwością cofnięcia |
-| Koniec      | Pilnuje 2 przecieków, 2 wpadek i 8 rund, potem odsłania tematy                                              | Mogą zagrać rewanż                                                                      |
+| Krok        | Co robi aplikacja                                                                                                           | Co robią ludzie                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Start       | Losuje po 4 tematy i pokazuje je tylko właściwej redakcji                                                                   | Zapisują je albo zaglądają do telefonu                                                  |
+| Tura        | Losuje układ jednej redakcji, np. 4-2-1; widzi go tylko osoba, która zgłosi się jako informator, po przytrzymaniu przycisku | Informator mówi tropy na głos, reszta notuje i rozmawia                                 |
+| Typowanie   | Pozwala zaznaczyć typy, ale tego nie wymaga                                                                                 | Obie redakcje ustalają odpowiedź między sobą; rywale dopiero od 2. rundy                |
+| Odsłonięcie | Pokazuje układ wszystkim; z zaznaczonych typów sama liczy wynik                                                             | Bez zaznaczeń dopisują przeciek albo wpadkę jednym dotknięciem, z możliwością cofnięcia |
+| Zmiana      | Dopiero teraz losuje układ drugiej redakcji, a po jej turze zaczyna nową rundę                                              | Zamieniają się rolami                                                                   |
+| Koniec      | Pilnuje ustawionej liczby przecieków i wpadek oraz 8 rund, potem odsłania tematy                                            | Mogą zagrać rewanż                                                                      |
 
 W tym trybie nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony. Losowanie, liczenie wyniku i ukrywanie sekretów to ten sam kod co w trybie online.
 
@@ -92,12 +93,13 @@ W tym trybie nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wy�
 
 Na starcie można wybrać grę na jednym telefonie, tablecie lub laptopie. Leży na środku, a gracze podchodzą do niego po kolei. Nie trzeba zakładać pokoju, podawać imion ani mieć internetu po otwarciu strony.
 
-| Krok              | Co widać na urządzeniu                                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Losowanie tematów | „Podchodzi Redakcja Poranna”. Tematy widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Wieczorną                   |
-| Początek rundy    | „Podchodzi informator Porannej”, a po nim informator Wieczornej. Każdy przytrzymuje przycisk, zapamiętuje swój układ, np. 4-2-1, i zasłania ekran |
-| Rozmowa           | Ekran wspólny: numer rundy, wynik i przycisk do ponownego podejrzenia własnych tematów                                                            |
-| Odsłonięcie       | Układy obu redakcji dla wszystkich, przecieki i wpadki dopisywane jednym dotknięciem                                                              |
+| Krok              | Co widać na urządzeniu                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Losowanie tematów | „Podchodzi Redakcja Poranna”. Tematy widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Wieczorną |
+| Ustawienia        | Przed startem: ile przecieków wygrywa i ile wpadek przegrywa, od 1 do 5, domyślnie po 2                                         |
+| Początek tury     | „Podchodzi informator Porannej”. Przytrzymuje przycisk, zapamiętuje swój układ, np. 4-2-1, i zasłania ekran                     |
+| Rozmowa           | Ekran wspólny: numer rundy, wynik i przycisk do ponownego podejrzenia własnych tematów                                          |
+| Odsłonięcie       | Układ tej redakcji dla wszystkich, przeciek i wpadka dopisywane jednym dotknięciem. Potem taka sama tura Wieczornej             |
 
 Trzy zabezpieczenia przed podejrzeniem:
 
@@ -109,10 +111,10 @@ Partia zapisuje się w przeglądarce, więc przypadkowe odświeżenie strony jej
 
 ### Komunikaty
 
-| Kierunek       | Komunikaty                                                                                                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Gracz → serwer | `join`, `switchTeam`, `setTimer`, `start`, `submitClues`, `select`, `confirm`, `chat`, `next`, `guessTopics`, `rematch`, a w trybie na żywo także `claimInformer`, `reveal` i `mark` |
-| Serwer → gracz | `view` (cały widok gracza), `chat`, `error`                                                                                                                                          |
+| Kierunek       | Komunikaty                                                                                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gracz → serwer | `join`, `switchTeam`, `setMode`, `setTimer`, `setLimits`, `start`, `submitClues`, `select`, `confirm`, `chat`, `next`, `guessTopics`, `rematch`, a w trybie na żywo także `claimInformer`, `reveal` i `mark` |
+| Serwer → gracz | `view` (cały widok gracza), `chat`, `error`                                                                                                                                                                  |
 
 Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jest mały, a powrót po zerwaniu połączenia działa wtedy tak samo jak zwykła aktualizacja.
 
@@ -142,7 +144,8 @@ Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jes
 - [x] Wspólne elementy: przycisk, karta, wybór cyfry, wynik, odsłanianie przez przytrzymanie
 - [x] Start z wyborem „Jedno urządzenie”
 - [x] Podchodzenie po tematy: Poranna, potem Wieczorna
-- [x] Podchodzenie informatorów po układy w każdej rundzie
+- [x] Pełna tura Porannej, a dopiero po niej tura Wieczornej
+- [x] Ustawienia przed grą: ile przecieków wygrywa i ile wpadek przegrywa
 - [x] Ekran wspólny, odsłonięcie, wynik, dogrywka i rewanż
 - [x] Zapis partii w przeglądarce i działanie bez internetu po otwarciu strony
 - [x] Ekran nie gaśnie w trakcie partii, jeśli przeglądarka na to pozwala
@@ -230,3 +233,5 @@ Potwierdzone 24 grudnia 2026:
 3. **Kod pokoju:** 6 losowych znaków bez mylących się par, takich jak O i 0.
 4. **Tryb na żywo:** aplikacja losuje tematy i układy, zaznaczanie typów jest nieobowiązkowe, a tropy i narady odbywają się na głos i na kartce.
 5. **Jedno urządzenie:** w trybie na żywo cała grupa może grać na jednym telefonie, do którego gracze podchodzą po kolei po tematy i układy.
+6. **Kolejność na żywo:** najpierw cała tura jednej redakcji z odgadywaniem i wynikiem, a dopiero potem losuje druga.
+7. **Koniec gry:** liczbę przecieków do wygranej i wpadek do przegranej ustawia się przed startem, domyślnie po 2.

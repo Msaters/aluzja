@@ -1,7 +1,9 @@
 import {
+  areLimitsValid,
   CLUES_PER_CODE,
   checkClues,
   countTopicHits,
+  DEFAULT_LIMITS,
   drawCode,
   drawTopics,
   isComplete,
@@ -41,6 +43,7 @@ export function createState(): State {
     hostId: '',
     players: [],
     timerSec: DEFAULT_TIMER_SEC,
+    limits: DEFAULT_LIMITS,
     deadline: null,
     round: 0,
     topics: null,
@@ -190,7 +193,7 @@ function maybeReveal(state: State, ctx: Context, force = false): State {
 }
 
 function endRound(state: State, ctx: Context): State {
-  const v = verdict(state.results, state.round);
+  const v = verdict(state.results, state.round, state.limits);
   if (v === 'continue') return startRound(state, ctx);
   if (v === 'tiebreak')
     return { ...state, phase: 'tiebreak', deadline: deadlineAfter(state.timerSec, ctx.now) };
@@ -239,7 +242,7 @@ function select(
 ): Reduced {
   if (!state.turns) return fail('wrong_phase');
   const live = state.mode === 'live';
-  if (live ? state.phase !== 'live' : state.phase !== 'guess' || state.active !== target)
+  if (state.phase !== (live ? 'live' : 'guess') || state.active !== target)
     return fail('wrong_phase');
   const turn = state.turns[target];
   if (turn.revealed) return fail('wrong_phase');
@@ -290,9 +293,9 @@ function next(state: State, ctx: Context): Reduced {
   if (state.phase === 'reveal')
     return ok(state.active === 'morning' ? toGuess(state, 'evening', ctx) : endRound(state, ctx));
   if (state.phase === 'live') {
-    if (!state.turns?.morning.revealed || !state.turns.evening.revealed)
-      return fail('not_revealed');
-    return ok(endRound(state, ctx));
+    if (!state.turns?.[state.active].revealed) return fail('not_revealed');
+    if (state.active === 'evening') return ok(endRound(state, ctx));
+    return ok({ ...state, active: 'evening', deadline: deadlineAfter(state.timerSec, ctx.now) });
   }
   return fail('wrong_phase');
 }
@@ -382,6 +385,13 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
         return fail('timer_invalid');
       return ok({ ...state, timerSec: s });
     }
+    case 'setLimits': {
+      if (!lobby) return fail('wrong_phase');
+      if (!isHost) return fail('not_allowed');
+      if (!areLimitsValid(action.limits)) return fail('limits_invalid');
+      const { leaks, slips } = action.limits;
+      return ok({ ...state, limits: { leaks, slips } });
+    }
     case 'start':
       if (!lobby) return fail('wrong_phase');
       return isHost ? startGame(state, ctx) : fail('not_allowed');
@@ -390,6 +400,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     case 'claimInformer': {
       if (state.phase !== 'live' || !state.turns) return fail('wrong_phase');
       const turn = state.turns[player.team];
+      if (state.active !== player.team) return fail('not_allowed');
       if (turn.revealed) return fail('wrong_phase');
       if (turn.informerId === player.id) return ok(state);
       // Przejęcie roli losuje nowy układ, bo poprzedni ktoś już widział.
@@ -443,6 +454,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
         ...createState(),
         mode: state.mode,
         timerSec: state.timerSec,
+        limits: state.limits,
         hostId: state.hostId,
         players: state.players,
         usedWords: state.usedWords,

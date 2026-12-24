@@ -1,4 +1,4 @@
-import { POINTS_TO_END, type Score, type Team } from '@przeciek/engine';
+import type { Limits, Score, Team } from '@przeciek/engine';
 import type { ComponentProps, ReactNode } from 'react';
 import { teamName, text } from '../text';
 import s from './ui.module.css';
@@ -38,15 +38,42 @@ export function TeamLabel({ team }: { team: Team }) {
   );
 }
 
-function ScoreRow({ label, value }: { label: string; value: number }) {
+interface DigitsProps {
+  options: readonly number[];
+  value: number | null;
+  label: (n: number) => string;
+  onPick: (n: number) => void;
+}
+
+/** Rząd cyfr, z których wybiera się jedną. */
+export function Digits({ options, value, label, onPick }: DigitsProps) {
+  return (
+    <div className={s.digits}>
+      {options.map((n) => (
+        <button
+          type="button"
+          key={n}
+          className={s.digit}
+          aria-pressed={value === n}
+          aria-label={label(n)}
+          onClick={() => onPick(n)}
+        >
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ScoreRow({ label, value, limit }: { label: string; value: number; limit: number }) {
   return (
     <div className={s.scoreRow}>
       <span>{label}</span>
       <span className={s.value}>
         {value}
         <span className={s.pips} aria-hidden="true">
-          {Array.from({ length: POINTS_TO_END }, (_, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: stała liczba kresek
+          {Array.from({ length: limit }, (_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: kreski nie zmieniają kolejności
             <i key={i} data-on={i < value} />
           ))}
         </span>
@@ -57,18 +84,19 @@ function ScoreRow({ label, value }: { label: string; value: number }) {
 
 export function ScoreCard({
   team,
-  score,
+  view,
   children,
 }: {
   team: Team;
-  score: Score;
+  view: { score: Readonly<Record<Team, Score>>; limits: Limits };
   children?: ReactNode;
 }) {
+  const score = view.score[team];
   return (
     <section className={s.score} data-team={team} aria-label={teamName[team]}>
       <TeamLabel team={team} />
-      <ScoreRow label={text.leaks} value={score.leaks} />
-      <ScoreRow label={text.slips} value={score.slips} />
+      <ScoreRow label={text.leaks} value={score.leaks} limit={view.limits.leaks} />
+      <ScoreRow label={text.slips} value={score.slips} limit={view.limits.slips} />
       {children}
     </section>
   );

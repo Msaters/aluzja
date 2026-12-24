@@ -190,10 +190,11 @@
 .pips {
   display: flex;
   gap: 4px;
+  width: 40px;
 }
 
 .pips > i {
-  width: 18px;
+  flex: 1;
   height: 6px;
   border-radius: 3px;
   background: var(--pip);
@@ -214,4 +215,43 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.digits {
+  display: flex;
+  gap: 6px;
+}
+
+.digit {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 17px var(--font);
+  cursor: pointer;
+}
+
+.digit[aria-pressed="true"] {
+  border-color: var(--team, var(--ink));
+  background: var(--team, var(--ink));
+  color: var(--surface);
+}
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setting h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.setting .digits {
+  margin-top: 8px;
 }

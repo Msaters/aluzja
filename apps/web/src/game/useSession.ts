@@ -1,4 +1,4 @@
-import { parseWords } from '@przeciek/engine';
+import { type Limits, parseWords } from '@przeciek/engine';
 import { useCallback, useEffect, useState } from 'react';
 import csv from '../../../../data/hasla.csv?raw';
 import { advance, browserContext, type Event, newSession, type Session } from './session';
@@ -21,7 +21,10 @@ export function useSession() {
     [session],
   );
   const start = useCallback(
-    () => setSession(newSession(browserContext(words), session?.state.usedWords)),
+    (limits: Limits) =>
+      setSession(
+        newSession(browserContext(words), { limits, usedWords: session?.state.usedWords ?? [] }),
+      ),
     [session],
   );
   return { session, send, start };
