@@ -481,6 +481,30 @@
   border-top: 1px solid var(--line);
 }
 
+/* Zasłona przed typowaniem: z daleka widać, która drużyna ma podejść. */
+.cover {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 200px;
+}
+
+@media (min-width: 900px) {
+  .cover {
+    flex: none;
+  }
+}
+
+.cover > .crest {
+  width: 132px;
+  height: 132px;
+}
+
+.cover > .crest > svg {
+  width: 72px;
+  height: 72px;
+}
+
 /* Mniej ważne przyciski w jednym rzędzie. */
 .links {
   display: flex;
