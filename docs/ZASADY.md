@@ -171,7 +171,7 @@ Wszystkie hasła są w `data/hasla.csv` i powstały na potrzeby tej gry. Losowan
 - **Bliźniaki:** hasła ze wspólnym oznaczeniem w ostatniej kolumnie, na przykład „zima” i „sanki”, nie trafiają do jednej drużyny.
 - **Rodzaje:** każda drużyna dostaje od jednego do trzech haseł wieloznacznych. Ta reguła działa, gdy w wybranych paczkach jest ich od 25% do 75%. Przy mniejszym udziale te same hasła wracałyby w każdej partii.
 
-Po partii gracze mogą oznaczyć hasła jako fajne albo słabe. Serwer zapisuje same liczby głosów, bez informacji, kto głosował. Wyniki są pod adresem [/api/ratings](https://przeciek.przeciek.workers.dev/api/ratings), od najsłabszych.
+Po partii gracze mogą oznaczyć hasła jako fajne albo słabe. Serwer zapisuje same liczby głosów, bez informacji, kto głosował. Wyniki są pod adresem [/api/ratings](https://gra.aluzja.workers.dev/api/ratings), od najsłabszych.
 
 ## Założenia techniczne i decyzje
 
@@ -182,7 +182,7 @@ Strona internetowa działa też jako aplikacja: można ją zainstalować na Andr
 Ustalone 24 grudnia 2026:
 
 - Gra nazywa się Aluzja i domyślnie mówi zwykłymi słowami. Motywy zostają jako dodatek.
-- Adres gry na razie się nie zmienia.
+- Adres gry to `gra.aluzja.workers.dev`.
 - Gra jest po polsku.
 - Aplikacja mobilna działa na Androidzie i iPhonie.
 - Na start gra jest darmowa.
