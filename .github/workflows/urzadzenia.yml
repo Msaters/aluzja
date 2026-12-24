@@ -12,6 +12,10 @@ on:
         type: choice
         options: [wszystkie, android, iphone, windows]
         default: wszystkie
+      zdjecia_w_logu:
+        description: Dopisz zdjęcia ekranów do logu (base64)
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -51,6 +55,9 @@ jobs:
       - run: node e2e/urzadzenia/graj.ts "$LINK" android
       - if: always()
         run: tail -20 emulator.log
+      - if: always() && inputs.zdjecia_w_logu
+        shell: bash
+        run: tar czf - zdjecia | base64 | tr -d '\r\n' | fold -w 8000 | sed 's/^/ZDJ:/'
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -75,6 +82,11 @@ jobs:
           xcrun simctl bootstatus "$id" -b | tail -3
       - run: node e2e/urzadzenia/graj.ts "$LINK" iphone mac
       - if: always()
+        run: sips -Z 1200 zdjecia/*/*.png > /dev/null
+      - if: always() && inputs.zdjecia_w_logu
+        shell: bash
+        run: tar czf - zdjecia | base64 | tr -d '\r\n' | fold -w 8000 | sed 's/^/ZDJ:/'
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: iphone
@@ -92,6 +104,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install firefox
       - run: node e2e/urzadzenia/graj.ts "$env:LINK" edge firefox
+      - if: always() && inputs.zdjecia_w_logu
+        shell: bash
+        run: tar czf - zdjecia | base64 | tr -d '\r\n' | fold -w 8000 | sed 's/^/ZDJ:/'
       - if: always()
         uses: actions/upload-artifact@v4
         with:

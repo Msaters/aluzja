@@ -36,12 +36,24 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
     where === 'iphone'
       ? { platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceType': 'iPhone' }
       : {};
-  const { sessionId, capabilities } = await call<{ sessionId: string; capabilities: object }>(
-    'POST',
-    '/session',
-    { capabilities: { alwaysMatch: { browserName: 'Safari', ...phone } } },
-  );
-  console.log('Safari:', JSON.stringify(capabilities));
+  const capabilities = { alwaysMatch: { browserName: 'Safari', ...phone } };
+  let opened: { sessionId: string; capabilities: object } | undefined;
+  // Symulator potrafi nie zdążyć za pierwszym razem, a Safari na nim musi już działać.
+  for (let tries = 3; !opened; tries--) {
+    if (where === 'iphone') {
+      console.log(simctl('launch', 'booted', 'com.apple.mobilesafari').trim());
+      await new Promise((resolve) => setTimeout(resolve, 15_000));
+    }
+    try {
+      opened = await call('POST', '/session', { capabilities });
+    } catch (error) {
+      console.log(`${where}: ${error}`);
+      if (where === 'iphone') simctl('io', 'booted', 'screenshot', `${photos}/0-blad-${tries}.png`);
+      if (tries === 1) throw error;
+    }
+  }
+  const { sessionId } = opened;
+  console.log('Safari:', JSON.stringify(opened.capabilities));
   const session = `/session/${sessionId}`;
   const run = <T>(script: string, args: unknown[] = []) =>
     call<T>('POST', `${session}/execute/sync`, { script, args });
