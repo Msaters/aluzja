@@ -2,6 +2,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import {
   button,
   checkScreen,
+  chooseTheme,
   closePhones,
   createRoom,
   joinByLink,
@@ -193,8 +194,8 @@ test('telefon po zerwaniu połączenia i odświeżeniu wraca na swoje miejsce', 
 
 test('szybkie zmiany ustawień nie giną, gdy serwer odpowiada wolno', async ({ browser }) => {
   const { page } = await phone(browser, 500);
+  await chooseTheme(page, 'Cynk');
   await createRoom(page, 'Ola');
-  await button(page, 'Motyw: Cynk').click();
   await button(page, 'Ustawienia gry').click();
   await page.getByRole('button', { name: /^(Pomyłki|Niewypały) do przegranej: 1$/ }).click();
   await button(page, /^Polska/).click();
@@ -284,13 +285,14 @@ test('drużyna wymyśla własną nazwę i widzą ją obie strony', async ({ brow
   await checkScreen(jan.page);
 });
 
-test('motyw wybiera gospodarz, a widzi go cały pokój', async ({ browser }) => {
+test('motyw z opcji gospodarza widzi cały pokój, a motyw gościa nic nie zmienia', async ({
+  browser,
+}) => {
   const [ola, jan] = [await phone(browser), await phone(browser)];
+  await chooseTheme(ola.page, 'Zmowa');
+  await chooseTheme(jan.page, 'Cynk');
   const link = await createRoom(ola.page, 'Ola');
   await joinByLink(jan.page, link, 'Jan');
-  await expect(jan.page.getByRole('region', { name: 'drużyna A' })).toBeVisible();
-  await expect(jan.page.getByRole('button', { name: /^Motyw/ })).toHaveCount(0);
-  await button(ola.page, 'Motyw: Zmowa').click();
   for (const { page } of [ola, jan]) {
     await expect(page.getByRole('region', { name: 'szajka Lisy' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'szajka Kruki' })).toBeVisible();

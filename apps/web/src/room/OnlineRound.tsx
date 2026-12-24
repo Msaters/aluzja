@@ -195,14 +195,9 @@ function Guessing({ view, turn, send }: PhaseProps) {
         clues={turn.clues ?? []}
         slots={slots}
         onPick={(slot, value) => send({ type: 'select', target, slot, value })}
-      >
-        <Button
-          disabled={!isComplete(turn.draft)}
-          onClick={() => send({ type: 'confirm', target })}
-        >
-          {text.room.confirm}
-        </Button>
-      </Board>
+        confirmLabel={text.room.confirm}
+        onConfirm={() => send({ type: 'confirm', target })}
+      />
     </>
   );
 }

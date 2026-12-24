@@ -544,7 +544,9 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
           : `punkty ${scoring === 'marks' ? 'ręcznie' : 'automatycznie'}, ${plus.many} do wygranej: ${leaks}, ${minus.many} do przegranej: ${slips}`;
       const time =
         timerSec === null ? 'bez limitu czasu' : `czas na ruch ${text.minutes(timerSec)}`;
-      return `Gra ${mode === 'live' ? 'na żywo' : 'przez internet'}: ${points}, rywale zgadują od rundy ${rivalsFrom}, ${time}. Motyw: ${name}. Hasła: ${packs.map((p) => text.packNames[p]).join(', ')}.`;
+      // Bez motywu nie ma o czym mówić, bo to zwykły stan gry.
+      const motif = name === VOCABULARY.zwykly.name ? '' : `Motyw: ${name}. `;
+      return `Gra ${mode === 'live' ? 'na żywo' : 'przez internet'}: ${points}, rywale zgadują od rundy ${rivalsFrom}, ${time}. ${motif}Hasła: ${packs.map((p) => text.packNames[p]).join(', ')}.`;
     },
 
     notebook: {

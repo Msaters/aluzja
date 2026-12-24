@@ -53,6 +53,7 @@ export const text = {
   board: {
     clues: 'Tropy',
     numbers: 'Numery',
+    keys: 'Klawisze: 1–4 wybiera numer, Backspace cofa, Enter zatwierdza.',
     unknown: 'Hasło nieznane',
     clue: (slot: number, clue: string | null, n: number | null) =>
       `Weź trop ${slot}${clue ? `, ${clue}` : ''}, ${n === null ? 'bez numeru' : `numer ${n}`}`,
@@ -86,9 +87,11 @@ export const text = {
     'dwa-slowa': 'Na przykład czarna owca, nocna zmiana',
     trudne: 'Same pojęcia, na przykład ironia, przypadek, wstyd',
   } satisfies Record<Pack, string>,
-  packsCount: (words: number, games: number) =>
-    `Wybrane hasła: ${words}. Partie bez powtórek: około ${games}.`,
+  options: 'Opcje',
+  optionsNote: 'Wygląd i motyw',
   theme: 'Motyw',
+  themeNote:
+    'Zmienia nazwy drużyn i opisy w nowych partiach na tym urządzeniu oraz w pokojach, które prowadzisz.',
   themePlus: (name: string) => `plus: ${name}`,
   themeMinus: (name: string) => `minus: ${name}`,
   scoring: 'Liczenie punktów',

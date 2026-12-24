@@ -26,6 +26,13 @@ export function activeSlot(draft: Draft, held: number | null): number | null {
   return free < 0 ? null : free;
 }
 
+/** Trop, z którego Backspace zdejmuje numer: ostatni przed tym, który czeka na numer. */
+export function lastFilled(draft: Draft, active: number | null): number | null {
+  const before = draft.slice(0, active ?? draft.length);
+  const last = before.findLastIndex((n) => n !== null);
+  return last < 0 ? null : last;
+}
+
 /** Po takim czasie bez odpowiedzi serwera pokazujemy znów to, co on pamięta. */
 const PATIENCE_MS = 2500;
 
@@ -58,6 +65,18 @@ export function usePlacement(saved: Draft, onPick: (slot: number, value: number 
     active,
     /** Bierze trop do ręki, żeby położyć go gdzie indziej. */
     take: (slot: number) => setHeld(slot),
+    /** Kładzie trop na numerze z klawiatury. Zajęty numer zostaje tam, gdzie był. */
+    type: (value: number) => {
+      if (active === null || draft.includes(value)) return;
+      setHeld(null);
+      pick(active, value);
+    },
+    undo: () => {
+      const slot = held !== null && draft[held] !== null ? held : lastFilled(draft, active);
+      if (slot === null) return;
+      setHeld(slot);
+      pick(slot, null);
+    },
     /** Kładzie trop na wolnym numerze, a z zajętego zdejmuje ten, który tam leży. */
     tap: (value: number) => {
       const lying = draft.indexOf(value);

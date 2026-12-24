@@ -18,7 +18,6 @@ import { GameTheme, useWording } from '../ui/theme';
 import { ActionBar, Button, Choice, Group, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { PackSetting } from './PackSetting';
 import s from './Settings.module.css';
-import { ThemeSetting } from './ThemeSetting';
 
 const LIMITS = Array.from({ length: MAX_LIMIT - MIN_LIMIT + 1 }, (_, i) => MIN_LIMIT + i);
 
@@ -63,56 +62,51 @@ interface RulesFormProps {
   onChange: (rules: Rules) => void;
 }
 
-/** Zasady wybierane przed startem. Obowiązują całą partię i rewanże. */
+/** Zasady wybierane przed startem, bez paczek haseł. Obowiązują całą partię i rewanże. */
 export function RulesForm({ rules, online = false, onChange }: RulesFormProps) {
   const words = useWording();
   const change = (patch: Partial<Rules>) => onChange({ ...rules, ...patch });
   return (
-    <>
-      <Group>
-        <PackSetting packs={rules.packs} onChange={(packs) => change({ packs })} />
-      </Group>
-      <Group>
-        {!online && (
-          <Setting
-            title={text.scoring}
-            note={words.scoringNotes[rules.scoring]}
-            options={SCORING}
-            show={(scoring) => text.scoringNames[scoring]}
-            value={rules.scoring}
-            onPick={(scoring) => change({ scoring })}
-          />
-        )}
-        {rules.scoring !== 'none' &&
-          (['leaks', 'slips'] as const).map((kind) => (
-            <Setting
-              key={kind}
-              title={words.limit[kind]}
-              note={words.limitNote[kind]}
-              options={LIMITS}
-              value={rules[kind]}
-              onPick={(n) => change({ [kind]: n })}
-            />
-          ))}
+    <Group>
+      {!online && (
         <Setting
-          title={text.rivalsFrom}
-          note={text.rivalsFromNote}
-          options={[1, 2] as const}
-          value={rules.rivalsFrom}
-          onPick={(rivalsFrom) => change({ rivalsFrom })}
+          title={text.scoring}
+          note={words.scoringNotes[rules.scoring]}
+          options={SCORING}
+          show={(scoring) => text.scoringNames[scoring]}
+          value={rules.scoring}
+          onPick={(scoring) => change({ scoring })}
         />
-        {!online && (
+      )}
+      {rules.scoring !== 'none' &&
+        (['leaks', 'slips'] as const).map((kind) => (
           <Setting
-            title={words.informerSees}
-            note={text.informerSeesNote}
-            options={[true, false]}
-            show={(numbersOnly) => (numbersOnly ? text.numbersOnly : text.numbersAndTopics)}
-            value={rules.numbersOnly}
-            onPick={(numbersOnly) => change({ numbersOnly })}
+            key={kind}
+            title={words.limit[kind]}
+            note={words.limitNote[kind]}
+            options={LIMITS}
+            value={rules[kind]}
+            onPick={(n) => change({ [kind]: n })}
           />
-        )}
-      </Group>
-    </>
+        ))}
+      <Setting
+        title={text.rivalsFrom}
+        note={text.rivalsFromNote}
+        options={[1, 2] as const}
+        value={rules.rivalsFrom}
+        onPick={(rivalsFrom) => change({ rivalsFrom })}
+      />
+      {!online && (
+        <Setting
+          title={words.informerSees}
+          note={text.informerSeesNote}
+          options={[true, false]}
+          show={(numbersOnly) => (numbersOnly ? text.numbersOnly : text.numbersAndTopics)}
+          value={rules.numbersOnly}
+          onPick={(numbersOnly) => change({ numbersOnly })}
+        />
+      )}
+    </Group>
   );
 }
 
@@ -150,11 +144,17 @@ export function Settings({
         <div className={ui.columns}>
           <div className={ui.column}>
             <Group>
-              {' '}
               <LookSetting />
             </Group>
             <Group>
-              <ThemeSetting theme={rules.theme} onPick={(theme) => setRules({ ...rules, theme })} />
+              <PackSetting
+                packs={rules.packs}
+                onChange={(packs) => setRules({ ...rules, packs })}
+              />
+            </Group>
+          </div>
+          <div className={ui.column}>
+            <Group>
               <section className={ui.setting} aria-label={text.teamNames}>
                 <h2>{text.teamNames}</h2>
                 <p className={ui.muted}>{text.teamNamesNote}</p>
@@ -179,12 +179,9 @@ export function Settings({
                 )}
               </section>
             </Group>
-          </div>
-          <div className={ui.column}>
-            {' '}
             <RulesForm rules={rules} onChange={setRules} />
           </div>
-        </div>{' '}
+        </div>
         <ActionBar>
           <Button disabled={same} onClick={() => onConfirm(rules, cleaned)}>
             {confirmLabel}

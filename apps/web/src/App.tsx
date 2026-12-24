@@ -18,6 +18,7 @@ import { Table } from './screens/Table';
 import { HAS_SERVER } from './server';
 import { installing, text } from './text';
 import { GameTheme } from './ui/theme';
+import { loadTheme } from './ui/themeChoice';
 import { Button } from './ui/ui';
 
 interface GameProps {
@@ -148,7 +149,7 @@ export function App() {
   if (place === 'settings')
     return (
       <Settings
-        initial={session?.state.rules ?? SHARED_DEVICE_RULES}
+        initial={{ ...(session?.state.rules ?? SHARED_DEVICE_RULES), theme: loadTheme() }}
         initialNames={session?.state.teamNames ?? NO_TEAM_NAMES}
         confirmLabel={text.startGame}
         onConfirm={(rules, teamNames) => {

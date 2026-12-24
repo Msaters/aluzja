@@ -1,6 +1,6 @@
 import type { Draft } from '@przeciek/engine';
 import { expect, it } from 'vitest';
-import { activeSlot, applyPicks, unconfirmed } from '../src/game/placement';
+import { activeSlot, applyPicks, lastFilled, unconfirmed } from '../src/game/placement';
 
 const empty: Draft = [null, null, null];
 
@@ -36,4 +36,10 @@ it('następny jest pierwszy trop bez numeru, chyba że ktoś trzyma inny', () =>
   expect(activeSlot([1, null, 3], null)).toBe(1);
   expect(activeSlot([1, null, 3], 2)).toBe(2);
   expect(activeSlot([1, 2, 3], null)).toBeNull();
+});
+
+it('Backspace cofa ostatni numer przed tropem, który czeka', () => {
+  expect(lastFilled(empty, 0)).toBeNull();
+  expect(lastFilled([2, 4, null], 2)).toBe(1);
+  expect(lastFilled([2, 4, 1], null)).toBe(2);
 });

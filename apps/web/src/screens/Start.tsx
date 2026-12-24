@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import type { Session } from '../game/session';
 import { type GuideEntry, text } from '../text';
 import { Icon, type IconName } from '../ui/Icon';
-import { LookLink, ModeSwitch } from '../ui/LookSetting';
-import { Button, Heading, Screen, ui } from '../ui/ui';
+import { LookSetting, ModeSwitch } from '../ui/LookSetting';
+import { Button, Heading, Screen, Sheet, ui } from '../ui/ui';
 import { Entries } from './Entries';
 import { HowTo } from './HowTo';
 import s from './Start.module.css';
+import { ThemeSetting } from './ThemeSetting';
 
 interface TileProps {
   n: number;
@@ -39,6 +40,7 @@ interface StartProps {
 }
 
 export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onInstall }: StartProps) {
+  const [options, setOptions] = useState(false);
   const unfinished = saved && saved.step.kind !== 'finished' ? saved : null;
   return (
     <main className={s.start}>
@@ -83,13 +85,17 @@ export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onInst
               </Tile>
             )}
           />
-          <LookLink
-            trigger={(open) => (
-              <Tile n={4} icon="palette" onClick={open}>
-                {text.look.change}
-              </Tile>
-            )}
-          />
+          <Tile n={4} icon="palette" onClick={() => setOptions(true)}>
+            <small>{text.optionsNote}</small> {text.options}
+          </Tile>
+          {options && (
+            <Sheet title={text.options} onClose={() => setOptions(false)}>
+              <div className={s.options}>
+                <LookSetting />
+                <ThemeSetting />
+              </div>
+            </Sheet>
+          )}
         </div>
       </div>
     </main>

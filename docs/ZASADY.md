@@ -16,7 +16,7 @@ Gra mówi zwykłymi słowami, bez przebrania i bez fabuły.
 | Odgadnięcie układu rywali  | Trafienie                |
 | Błąd we własnej drużynie   | Pomyłka                  |
 
-Tak jest domyślnie. Dla chętnych jest osiem motywów, które wybiera gospodarz albo osoba zakładająca partię na jednym urządzeniu. Motyw obowiązuje cały pokój, żeby wszyscy mówili tak samo. Zmienia nazwy drużyn i ich znaki, nazwy roli, plusa i minusa oraz opisy sytuacji. Hasło, trop, układ i zasady są wszędzie te same. Własna nazwa drużyny ma pierwszeństwo przed nazwą z motywu.
+Tak jest domyślnie. Dla chętnych jest osiem motywów, schowanych w „Opcjach” na stronie startowej. Wybór zapisuje się na urządzeniu i działa w nowych partiach. W pokoju obowiązuje motyw gospodarza, żeby wszyscy mówili tak samo. Zmienia nazwy drużyn i ich znaki, nazwy roli, plusa i minusa oraz opisy sytuacji. Hasło, trop, układ i zasady są wszędzie te same. Własna nazwa drużyny ma pierwszeństwo przed nazwą z motywu.
 
 | Motyw            | Drużyny                       | Podpowiada     | Plus      | Minus      |
 | ---------------- | ----------------------------- | -------------- | --------- | ---------- |

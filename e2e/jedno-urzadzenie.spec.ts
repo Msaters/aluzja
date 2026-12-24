@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { button, checkScreen } from './telefony';
+import { button, checkScreen, chooseTheme } from './telefony';
 
 /** Przytrzymuje przycisk, czyta sekret i puszcza. */
 async function peekSecret(page: Page): Promise<string[]> {
@@ -260,21 +260,12 @@ test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page 
 test('partia w innym motywie mówi jego słowami od ustawień po wynik', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Gra na jednym urządzeniu').click();
-  await expect(button(page, 'Motyw: Bez motywu')).toHaveAttribute('aria-pressed', 'true');
-  for (const theme of [
-    'Przeciek',
-    'Trzy po trzy',
-    'Cynk',
-    'Podsłuch',
-    'Zmowa',
-    'Na cztery wiatry',
-    'Gołębnik',
-    'Drugie dno',
-  ]) {
-    await button(page, `Motyw: ${theme}`).click();
-    await expect(button(page, `Motyw: ${theme}`)).toHaveAttribute('aria-pressed', 'true');
-    await checkScreen(page);
-  }
+  // Bez wyboru w opcjach gra mówi zwykłymi słowami, a ustawienia partii o motyw nie pytają.
+  await expect(page.getByText('Motyw')).toHaveCount(0);
+  await expect(page.getByLabel('Pierwsza drużyna')).toHaveAttribute('placeholder', 'Drużyna A');
+  await chooseTheme(page, 'Drugie dno');
+  await page.reload();
+  await button(page, 'Gra na jednym urządzeniu').click();
   await expect(page.getByLabel('Pierwsza drużyna')).toHaveAttribute('placeholder', 'Walizki');
   await button(page, 'Rewizje do wygranej: 1').click();
   await button(page, 'Rywale zgadują od rundy: 1').click();
@@ -299,12 +290,11 @@ test('można wybrać paczki haseł, a po partii ocenić hasła', async ({ page }
   await button(page, 'Gra na jednym urządzeniu').click();
   const pack = (name: string) => button(page, new RegExp(`^${name}`));
   await expect(pack('Klasyczna')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('Wybrane hasła: 288.')).toBeVisible();
   // Ostatniej wybranej paczki nie da się wyłączyć.
   await pack('Klasyczna').click();
   await expect(pack('Klasyczna')).toHaveAttribute('aria-pressed', 'true');
   await pack('Dwa słowa').click();
-  await expect(page.getByText('Wybrane hasła: 336.')).toBeVisible();
+  await expect(pack('Dwa słowa')).toHaveAttribute('aria-pressed', 'true');
   await pack('Klasyczna').click();
   await expect(pack('Klasyczna')).toHaveAttribute('aria-pressed', 'false');
   await button(page, 'Liczenie punktów: Bez punktów').click();
@@ -347,6 +337,46 @@ test('można wybrać paczki haseł, a po partii ocenić hasła', async ({ page }
   await expect(page.getByText('Dziękujemy, oceny zapisane.')).toBeVisible();
   await expect(button(page, 'Oceńcie hasła')).toHaveCount(0);
   await checkScreen(page);
+});
+
+test('numery można wybrać z klawiatury', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Gra na jednym urządzeniu').click();
+  await button(page, 'Liczenie punktów: Automatycznie').click();
+  await button(page, 'Rywale zgadują od rundy: 1').click();
+  await button(page, 'Zaczynamy').click();
+  for (const who of ['drużyna A', 'drużyna B', 'podpowiadający drużyny A'])
+    await handOver(page, `Podchodzi ${who}`);
+  await button(page, 'Wpiszcie typy').click();
+  await button(page, 'Zaczynamy typować').click();
+
+  const title = page.getByRole('heading', { level: 1 });
+  const confirm = button(page, 'Zatwierdź i zasłoń');
+  const typed = (n: number, slot: number) =>
+    expect(page.getByRole('button', { name: `Weź trop ${slot}, numer ${n}` })).toBeVisible();
+  await page.keyboard.press('3');
+  await typed(3, 1);
+  // Zajęty numer i Enter przed końcem niczego nie zmieniają.
+  await page.keyboard.press('3');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('1');
+  await typed(1, 2);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('4');
+  await typed(4, 2);
+  await expect(confirm).toBeDisabled();
+  await page.keyboard.press('2');
+  await typed(2, 3);
+  await expect(confirm).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('Typuje drużyna A');
+
+  // Po kliknięciu myszą Enter naciska kliknięte pole, więc niczego nie zatwierdzi przypadkiem.
+  await button(page, 'Zaczynamy typować').click();
+  for (const [i, n] of [1, 2, 3].entries()) await button(page, `Trop ${i + 1}: ${n}`).click();
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('Układ drużyny A');
+  await expect(confirm).toBeDisabled();
 });
 
 for (const viewport of [

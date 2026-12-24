@@ -6,17 +6,16 @@ import {
   sameTeamNames,
   TEAMS,
   type Team,
-  type Theme,
   type View,
 } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HowTo } from '../screens/HowTo';
 import { Setting } from '../screens/Settings';
-import { ThemeSetting } from '../screens/ThemeSetting';
 import { text } from '../text';
 import { LookSetting, ModeSwitch } from '../ui/LookSetting';
 import { useTeamNames, useWording } from '../ui/theme';
+import { loadTheme } from '../ui/themeChoice';
 import { ActionBar, Button, ConfirmLink, Group, Heading, Screen, TeamLabel, ui } from '../ui/ui';
 import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
@@ -159,10 +158,13 @@ interface LobbyProps {
 export function Lobby({ code, view, send, onLeave }: LobbyProps) {
   const words = useWording();
   const [editing, setEditing] = useState(false);
-  // Wybór gospodarza, zanim wróci w widoku. Bez niego szybkie wejście w ustawienia by go cofnęło.
-  const [picked, setPicked] = useState<Theme | null>(null);
-  const theme = picked ?? view.rules.theme;
   const isHost = view.hostId === view.you;
+  // Cały pokój mówi słowami z opcji gospodarza.
+  const theme = isHost ? loadTheme() : view.rules.theme;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: raz, gdy ktoś zostaje gospodarzem w lobby
+  useEffect(() => {
+    if (theme !== view.rules.theme) send({ type: 'setRules', rules: { ...view.rules, theme } });
+  }, [isHost]);
   const host = view.players.find((p) => p.id === view.hostId)?.name ?? '';
   const min = minPerTeam(view.mode);
   const present = (team: Team) => view.players.filter((p) => p.team === team && p.connected).length;
@@ -210,13 +212,6 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
                 onPick={(mode) => send({ type: 'setMode', mode })}
               />
               {view.mode === 'online' && <TimerSetting view={view} send={send} />}
-              <ThemeSetting
-                theme={theme}
-                onPick={(next) => {
-                  if (send({ type: 'setRules', rules: { ...view.rules, theme: next } }))
-                    setPicked(next);
-                }}
-              />
             </Group>
           )}
           <Group>

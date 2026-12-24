@@ -4,6 +4,27 @@
   gap: 16px;
 }
 
+.keys {
+  display: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+/* Podpowiedź o klawiszach tylko tam, gdzie jest klawiatura i miejsce. */
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+  .keys {
+    display: block;
+  }
+}
+
+@media (max-height: 800px) {
+  :global([data-phase]) .keys {
+    display: none;
+  }
+}
+
 .stage {
   display: flex;
   flex-direction: column;

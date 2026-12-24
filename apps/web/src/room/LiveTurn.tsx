@@ -1,4 +1,4 @@
-import { isComplete, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
+import { rivalsGuess, TEAMS, type View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
 import { Board } from '../screens/Board';
@@ -88,14 +88,9 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
           key={`${view.round}-${target}`}
           draft={turn.draft}
           onPick={(slot, value) => send({ type: 'select', target, slot, value })}
-        >
-          <Button
-            disabled={!isComplete(turn.draft)}
-            onClick={() => send({ type: 'confirm', target })}
-          >
-            {text.room.confirm}
-          </Button>
-        </Board>
+          confirmLabel={text.room.confirm}
+          onConfirm={() => send({ type: 'confirm', target })}
+        />
       </section>
     ));
 
