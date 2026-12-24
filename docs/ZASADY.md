@@ -102,7 +102,7 @@ W trybie na żywo i na jednym urządzeniu dziennika nie ma, bo tam gracze zapisu
 Tryb na żywo jest dla osób siedzących razem: aplikacja losuje, a gra toczy się na głos i na kartkach. Wystarczy jeden telefon na drużynę, ale każdy może dołączyć własnym.
 
 1. Aplikacja losuje po 4 hasła i pokazuje je tylko właściwej drużynie.
-2. Zaczyna Drużyna A. Aplikacja losuje układ dla jej podpowiadającego i pokazuje go tylko jemu, po przytrzymaniu przycisku.
+2. Zaczyna Drużyna A. Aplikacja losuje układ dla jej podpowiadającego i pokazuje go tylko jemu, po przytrzymaniu przycisku albo kliknięciu „Odsłoń na dłużej”.
 3. Podpowiadający mówi skojarzenia na głos, a pozostali notują i rozmawiają.
 4. Układ odgadują obie drużyny. Rywale dołączają od drugiej rundy, gdy znają już wcześniejsze skojarzenia.
 5. Podpowiadający mówi na głos prawdziwy układ, a punkty liczy się w sposób wybrany w ustawieniach.
@@ -124,7 +124,7 @@ Cała grupa może grać na jednym telefonie, tablecie lub laptopie, do którego 
 
 1. Najpierw podchodzi Drużyna A i sprawdza swoje 4 hasła, potem robi to Drużyna B.
 2. W swojej turze podchodzi podpowiadający drużyny i ogląda wylosowany układ. Domyślnie widzi same numery, a w ustawieniach można dodać obok nich hasła. Podpowiadający rywali podchodzi dopiero po rozliczeniu tej tury.
-3. Sekret widać wyłącznie podczas przytrzymania przycisku. Między osobami ekran jest zasłonięty i mówi, kto ma podejść.
+3. Sekret widać podczas przytrzymania przycisku albo po kliknięciu „Odsłoń na dłużej”, do następnego kliknięcia. Zasłania się też sam po wyjściu z karty lub aplikacji. Między osobami ekran jest zasłonięty i mówi, kto ma podejść.
 4. W trakcie rundy drużyna może jeszcze raz podejrzeć swoje hasła.
 5. Przy automatycznym liczeniu urządzenie bierze najpierw drużyna rywali, a po niej własna. Każda wpisuje i zatwierdza typ, zanim odda urządzenie.
 6. Po rozliczeniu układu tura przechodzi na drugą drużynę.

@@ -119,7 +119,8 @@ export const text = {
   startGame: 'Zaczynamy',
   saveSettings: 'Zapisz i graj dalej',
 
-  covered: 'Zasłonięte',
+  pin: 'Odsłoń na dłużej',
+  pinned: 'Kliknij, żeby zasłonić',
   hold: 'Przytrzymaj, żeby zobaczyć',
   holding: 'Puść, żeby zasłonić',
   handOver: 'Zasłoń i przekaż dalej',

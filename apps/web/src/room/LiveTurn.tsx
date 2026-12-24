@@ -110,7 +110,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
             {lead}
           </Heading>
           {isInformer && (
-            <HoldToReveal count={3}>
+            <HoldToReveal key={`${view.round}-${target}`} count={3}>
               <SecretList what="code" team={target} view={view} />
             </HoldToReveal>
           )}
