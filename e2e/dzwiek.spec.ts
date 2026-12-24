@@ -68,7 +68,7 @@ test('przez internet kolej słychać i widać w nazwie karty', async ({ browser 
   await button(ewa.page, 'Dźwięk').click();
   await expect(button(sheet, 'Dźwięk: Brak')).toHaveAttribute('aria-pressed', 'true');
   await button(sheet, 'Dźwięk: Głośno').click();
-  expect(await heard(ewa.page)).toContain(TURN);
+  await expect.poll(() => heard(ewa.page)).toContain(TURN);
   expect(phones.flatMap((p) => p.errors)).toEqual([]);
 });
 
@@ -80,6 +80,8 @@ test('na jednym urządzeniu zegar uprzedza o końcu czasu', async ({ page }) => 
   await page.keyboard.press('Enter');
   await button(page, 'Ustawienia gry').click();
   await button(page, 'Czas na ruch: 1:00').click();
+  // Zegar ruszy z nowym czasem dopiero, gdy serwer go potwierdzi.
+  await expect(button(page, 'Czas na ruch: 1:00')).toHaveAttribute('aria-pressed', 'true');
   await button(page, 'Gotowe').click();
   await button(page, 'Gramy na tym urządzeniu').click();
   for (let i = 0; i < 3; i++) {
