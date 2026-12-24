@@ -149,7 +149,7 @@
 
 .outcomes li[data-scored="true"] {
   background: var(--ink);
-  color: var(--ground);
+  color: var(--on-ink);
   font-weight: 600;
 }
 
@@ -639,6 +639,39 @@
   :global([data-style="stol"]) .talk {
     padding: 20px;
     border-left: 1px solid var(--rim);
+  }
+}
+
+/* ---------- Stół na pełnym ekranie komputera: karty rosną razem z blatem ---------- */
+@media (min-width: 1280px) and (min-height: 801px) {
+  :global([data-style="stol"]) .round [data-part="stage"] > div,
+  :global([data-style="stol"]) .round .clues {
+    width: min(100%, 540px);
+  }
+
+  :global([data-style="stol"]) .round[data-phase="reveal"] .clues {
+    width: 420px;
+  }
+
+  :global([data-style="stol"]) .round [data-part="stage"] > form {
+    width: calc(100% + 72px);
+    max-width: 680px;
+    margin-inline: -36px;
+  }
+
+  :global([data-style="stol"]) .round [data-part="tiles"],
+  :global([data-style="stol"]) .archive {
+    width: min(100% - 40px, 760px);
+  }
+
+  :global([data-style="stol"]) .round [data-part="tiles"] > div,
+  :global([data-style="stol"]) .archive li {
+    min-height: 196px;
+    padding: 18px;
+  }
+
+  :global([data-style="stol"]) .round .clue {
+    font-size: 19px;
   }
 }
 

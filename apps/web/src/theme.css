@@ -43,6 +43,8 @@
   --ground: #efeeec;
   --surface: #fbfaf8;
   --ink: #1c1b1a;
+  /* Tekst na tle w kolorze `--ink`. */
+  --on-ink: var(--ground);
   --muted: #5d5a56;
   --line: #d9d6d1;
   --control-line: #8d8881;
@@ -92,6 +94,7 @@
   --ground: #b3bcb0;
   --surface: #fdfcf8;
   --ink: #1d2620;
+  --on-ink: var(--surface);
   --muted: #3f4c42;
   --line: #c9cfc5;
   --control-line: #6b7868;
@@ -115,6 +118,7 @@
   --ground: #12201c;
   --surface: #1b2f29;
   --ink: #ecf2ea;
+  --on-ink: var(--ground);
   --muted: #a9bcb0;
   --line: #2f463d;
   --control-line: #66857a;
@@ -134,7 +138,7 @@
 :root,
 [data-style] {
   --team: var(--ink);
-  --on-team: var(--ground);
+  --on-team: var(--on-ink);
   --team-tint: var(--surface);
   /* Żeton drużyny na jasnej karcie. */
   --token: var(--on-card);

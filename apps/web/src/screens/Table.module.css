@@ -42,3 +42,13 @@
 .history td {
   font-weight: 600;
 }
+
+.round {
+  align-self: start;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 15px;
+  font-weight: 600;
+}

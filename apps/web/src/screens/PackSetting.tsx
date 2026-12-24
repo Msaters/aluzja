@@ -1,7 +1,7 @@
 import { PACKS, type Pack, TOPICS_PER_TEAM } from '@przeciek/engine';
 import { countWords } from '../game/words';
 import { text } from '../text';
-import { ui } from '../ui/ui';
+import { Tick, ui } from '../ui/ui';
 import s from './PackSetting.module.css';
 
 interface PackSettingProps {
@@ -31,6 +31,7 @@ export function PackSetting({ packs, onChange }: PackSettingProps) {
           >
             <strong>{text.packNames[pack]}</strong>
             <span>{text.packExamples[pack]}</span>
+            <Tick />
           </button>
         ))}
       </div>

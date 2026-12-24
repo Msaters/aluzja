@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { text } from '../text';
 import s from './LookSetting.module.css';
 import { changeLook, MODES, STYLES, useLook } from './look';
@@ -44,11 +44,15 @@ export function LookSetting({ bare }: { bare?: boolean }) {
 }
 
 /** Wygląd pod ręką na ekranach, na których nie ma ustawień. */
-export function LookLink() {
+export function LookLink({ trigger }: { trigger?: (open: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <LinkButton onClick={() => setOpen(true)}>{text.look.change}</LinkButton>
+      {trigger ? (
+        trigger(() => setOpen(true))
+      ) : (
+        <LinkButton onClick={() => setOpen(true)}>{text.look.change}</LinkButton>
+      )}
       {open && (
         <Sheet title={text.look.title} onClose={() => setOpen(false)}>
           <LookSetting bare />

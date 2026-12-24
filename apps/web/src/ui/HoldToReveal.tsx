@@ -1,12 +1,22 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { text } from '../text';
+import { Icon } from './Icon';
 import { ui } from './ui';
+
+const FIELDS = [1, 2, 3, 4];
+
+interface HoldToRevealProps {
+  /** Ile pól ma sekret: cztery hasła albo trzy numery. */
+  count: 3 | 4;
+  onSeen?: () => void;
+  children: ReactNode;
+}
 
 /**
  * Pokazuje sekret tylko podczas trzymania przycisku. Poza tym sekretu nie ma nawet w drzewie
  * strony. Znika też, gdy strona traci fokus albo gaśnie ekran.
  */
-export function HoldToReveal({ onSeen, children }: { onSeen?: () => void; children: ReactNode }) {
+export function HoldToReveal({ count, onSeen, children }: HoldToRevealProps) {
   const [held, setHeld] = useState(false);
 
   useEffect(() => {
@@ -32,7 +42,21 @@ export function HoldToReveal({ onSeen, children }: { onSeen?: () => void; childr
   return (
     <div className={ui.hold}>
       <div className={ui.secret} aria-live="polite">
-        {held ? children : <div className={ui.covered}>{text.covered}</div>}
+        {held ? (
+          children
+        ) : (
+          <div className={ui.covered}>
+            <ol className={ui.list} data-what={count === 4 ? 'topics' : 'code'} aria-hidden="true">
+              {FIELDS.slice(0, count).map((n) => (
+                <li key={n} data-n={count === 4 ? n : undefined} />
+              ))}
+            </ol>
+            <p>
+              <Icon name="hidden" />
+              {text.covered}
+            </p>
+          </div>
+        )}
       </div>
       <button
         type="button"

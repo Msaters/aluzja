@@ -2,7 +2,7 @@ import { isComplete, type Team, type View } from '@przeciek/engine';
 import type { Event } from '../game/session';
 import { text } from '../text';
 import { useTeamNames, useWording } from '../ui/theme';
-import { Button, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { Button, Crest, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { Board } from './Board';
 
 interface GuessProps {
@@ -25,6 +25,9 @@ export function Guess({ team, ready, view, send }: GuessProps) {
     return (
       <Screen team={team}>
         <Heading title={text.guessTitle(names[team])}>{text.guessCover(names[target])}</Heading>
+        <div className={ui.cover}>
+          <Crest team={team} />
+        </div>
         <div className={ui.actions}>
           <Button onClick={() => send({ type: 'startGuess' })}>{text.startGuess}</Button>
           <LinkButton onClick={() => send({ type: 'toTable' })}>{text.toTable}</LinkButton>

@@ -22,6 +22,32 @@ export function Screen({ team, wide, children }: ScreenProps) {
   );
 }
 
+/** Ptaszek w polu wyboru. Czy jest widoczny, decyduje kolor. */
+export function Tick() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true">
+      <path
+        d="M4 10.5l4 4 8-9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Ustawienia, które należą do siebie, w jednej ramce. */
+export function Group({ children }: { children: ReactNode }) {
+  return <div className={s.group}>{children}</div>;
+}
+
+/** Pasek z głównym przyciskiem, który zostaje na dole ekranu przy przewijaniu. */
+export function ActionBar({ children }: { children: ReactNode }) {
+  return <div className={s.actionBar}>{children}</div>;
+}
+
 export function Heading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className={s.heading}>
@@ -185,6 +211,9 @@ export function ScoreLine({ view: { score, rules } }: { view: ScoreView }) {
   );
 }
 
+/** Tyle liter mieści się w jednym rzędzie na telefonie. Dłuższe opcje są osobnymi przyciskami. */
+const MAX_JOINED = 26;
+
 interface ChoiceProps<T extends string | number | boolean> {
   options: readonly T[];
   value: T | null;
@@ -203,8 +232,13 @@ export function Choice<T extends string | number | boolean>({
   show = String,
   onPick,
 }: ChoiceProps<T>) {
+  const letters = options.map(show).join('').length;
   return (
-    <div className={s.choices}>
+    <div
+      className={s.choices}
+      data-joined={letters <= MAX_JOINED}
+      data-short={letters <= options.length}
+    >
       {options.map((option) => (
         <button
           type="button"

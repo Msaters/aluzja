@@ -1,22 +1,29 @@
 .packs {
   display: grid;
-  gap: 8px;
-  margin: 8px 0;
+  margin: 8px -18px;
 }
 
 .pack {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 14px;
   min-height: 60px;
-  padding: 10px 16px;
-  border: 1px solid var(--control-line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  padding: 9px 18px;
+  border: 0;
+  background: none;
   color: var(--ink);
-  font: 500 15px / 1.35 var(--font);
-  text-align: left;
+  font: 400 15px / 1.35 var(--font);
+  text-align: start;
   cursor: pointer;
+}
+
+.pack + .pack {
+  border-top: 1px solid var(--line);
+}
+
+.pack:focus-visible {
+  outline-offset: -3px;
 }
 
 .pack strong {
@@ -25,15 +32,21 @@
 }
 
 .pack span {
+  grid-column: 1;
   color: var(--muted);
 }
 
-.pack[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--surface);
+/* Ptaszek po prawej: pusta ramka albo pełna. */
+.pack svg {
+  grid-area: 1 / 2 / 3 / 3;
+  padding: 5px;
+  border: 1.5px solid var(--control-line);
+  border-radius: 9px;
+  color: transparent;
 }
 
-.pack[aria-pressed="true"] span {
-  color: inherit;
+.pack[aria-pressed="true"] svg {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
 }
