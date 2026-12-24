@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { currentLook } from '../ui/look';
 import { gapAfter, type Sound, schedule } from './synth';
 
 /** Głośność wybiera każdy dla swojego urządzenia, więc serwer nic o niej nie wie. */
@@ -85,10 +86,11 @@ export function play(...sounds: Sound[]): void {
   clearTimeout(clicked);
   const now = () => {
     if (performance.now() - asked > MAX_DELAY_MS) return;
+    const { style } = currentLook();
     let start = ctx.currentTime + 0.02;
     for (const sound of sounds) {
-      schedule(ctx, out, sound, start);
-      start += gapAfter(sound);
+      schedule(ctx, out, style, sound, start);
+      start += gapAfter(style, sound);
     }
   };
   if (ctx.state === 'running') now();

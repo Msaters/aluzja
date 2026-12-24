@@ -1,15 +1,20 @@
+import type { Style } from '../ui/look';
+
 /** Dźwięki gry są liczone w przeglądarce z tych nut, więc nie ma plików do pobrania ani licencji. */
 interface Note {
   /** Kiedy zaczyna się nuta, w sekundach od początku dźwięku. */
   readonly at: number;
-  /** Wysokość w hercach. */
+  /** Wysokość w hercach, a przy `card` środek pasma szumu. */
   readonly hz: number;
   /** Jak długo wybrzmiewa, w sekundach. */
   readonly for: number;
   /** Głośność od 0 do 1. */
   readonly loud: number;
-  /** `bell` dźwięczy jak kalimba, a `soft` jest głuchy, bez wysokich tonów. */
-  readonly tone?: 'bell' | 'soft';
+  /**
+   * `bell` dźwięczy jak kalimba, a `soft` jest głuchy, bez wysokich tonów. `wood` to drewniana
+   * sztabka, a `card` szelest karty.
+   */
+  readonly tone?: 'bell' | 'soft' | 'wood' | 'card';
 }
 
 const D4 = 293.66;
@@ -25,7 +30,8 @@ const B5 = 987.77;
 const D6 = 1174.66;
 const FIS6 = 1479.98;
 
-export const SOUNDS = {
+/** Skupienie: czyste, dźwięczne tony. */
+const BELLS = {
   /** Twoja kolej. Najbardziej wyrazisty, bo ma dotrzeć z karty w tle. */
   turn: [
     { at: 0, hz: A5, for: 0.5, loud: 0.75 },
@@ -108,9 +114,47 @@ export const SOUNDS = {
     { at: 0.3, hz: G4, for: 0.7, loud: 0.65 },
   ],
 } satisfies Record<string, readonly Note[]>;
-export type Sound = keyof typeof SOUNDS;
+export type Sound = keyof typeof BELLS;
+type SoundSet = Readonly<Record<Sound, readonly Note[]>>;
 
-const notesOf = (sound: Sound): readonly Note[] => SOUNDS[sound];
+const flick = (at: number, loud: number): Note => ({
+  at,
+  hz: 2400,
+  for: 0.05,
+  loud,
+  tone: 'card',
+});
+/** Ta sama melodia na drewnie: niżej i krócej, żeby znaczenie dało się poznać w obu stylach. */
+const onWood = (notes: readonly Note[], delay = 0): Note[] =>
+  notes.map((n) => ({
+    at: n.at + delay,
+    hz: n.hz * 0.75,
+    for: n.for * 0.7,
+    loud: Math.min(1, n.loud * 1.15),
+    tone: 'wood',
+  }));
+const wooden = (set: SoundSet): SoundSet =>
+  Object.fromEntries(Object.entries(set).map(([name, notes]) => [name, onWood(notes)])) as Record<
+    Sound,
+    Note[]
+  >;
+
+/** Stół: drewno i karty. */
+const TABLE: SoundSet = {
+  ...wooden(BELLS),
+  /** Tasowanie, a po nim melodia. */
+  start: [...[0, 0.04, 0.08, 0.12, 0.16].map((at) => flick(at, 0.5)), ...onWood(BELLS.start, 0.26)],
+  /** Karta przesunięta po stole. */
+  next: [
+    { at: 0, hz: 1800, for: 0.16, loud: 0.6, tone: 'card' },
+    { at: 0.12, hz: 294, for: 0.14, loud: 0.4, tone: 'wood' },
+  ],
+  /** Karta położona na stole. */
+  sent: [flick(0, 0.8), ...onWood(BELLS.sent, 0.05)],
+  tap: [{ at: 0, hz: 330, for: 0.07, loud: 0.45, tone: 'wood' }],
+};
+
+const SETS: Readonly<Record<Style, SoundSet>> = { skupienie: BELLS, stol: TABLE };
 
 /** Tony składowe: ile razy wyższy od nuty i jak głośny. */
 const PARTIALS = {
@@ -123,29 +167,73 @@ const PARTIALS = {
     [1, 1],
     [2, 0.06],
   ],
+  wood: [
+    [1, 1],
+    [4, 0.3],
+    [10, 0.05],
+  ],
 } as const;
 const ATTACK_SEC = 0.005;
 const SILENCE = 0.0001;
 
 /** Ile trwa dźwięk do chwili, w której może wejść następny. */
-export const gapAfter = (sound: Sound): number =>
-  Math.max(...notesOf(sound).map((n) => n.at + n.for / 2)) + 0.1;
+export const gapAfter = (style: Style, sound: Sound): number =>
+  Math.max(...SETS[style][sound].map((n) => n.at + n.for / 2)) + 0.1;
+
+function rustle(
+  ctx: BaseAudioContext,
+  hz: number,
+  seconds: number,
+): [AudioBufferSourceNode, AudioNode] {
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = hz;
+  band.Q.value = 0.8;
+  source.connect(band);
+  return [source, band];
+}
 
 /** Ustawia nuty na osi czasu `ctx`, zaczynając w chwili `start`. */
-export function schedule(ctx: BaseAudioContext, out: AudioNode, sound: Sound, start: number): void {
-  for (const { at, hz, for: length, loud, tone = 'bell' } of notesOf(sound))
-    for (const [times, share] of PARTIALS[tone]) {
-      const from = start + at;
-      // Wyższe składowe gasną szybciej, jak w prawdziwym instrumencie.
-      const until = from + length / Math.sqrt(times);
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = hz * times;
-      gain.gain.setValueAtTime(SILENCE, from);
-      gain.gain.exponentialRampToValueAtTime(loud * share, from + ATTACK_SEC);
-      gain.gain.exponentialRampToValueAtTime(SILENCE, until);
-      osc.connect(gain).connect(out);
-      osc.start(from);
-      osc.stop(until);
+export function schedule(
+  ctx: BaseAudioContext,
+  out: AudioNode,
+  style: Style,
+  sound: Sound,
+  start: number,
+): void {
+  /** Szybko narasta i powoli gaśnie, jak uderzona struna. */
+  const strike = (
+    source: AudioScheduledSourceNode,
+    tone: AudioNode,
+    loud: number,
+    from: number,
+    until: number,
+  ) => {
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(SILENCE, from);
+    gain.gain.exponentialRampToValueAtTime(loud, from + ATTACK_SEC);
+    gain.gain.exponentialRampToValueAtTime(SILENCE, until);
+    tone.connect(gain).connect(out);
+    source.start(from);
+    source.stop(until);
+  };
+  for (const { at, hz, for: length, loud, tone = 'bell' } of SETS[style][sound]) {
+    const from = start + at;
+    if (tone === 'card') {
+      const [source, band] = rustle(ctx, hz, length);
+      strike(source, band, loud, from, from + length);
+      continue;
     }
+    for (const [times, share] of PARTIALS[tone]) {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = hz * times;
+      // Wyższe składowe gasną szybciej, jak w prawdziwym instrumencie.
+      strike(osc, osc, loud * share, from, from + length / Math.sqrt(times));
+    }
+  }
 }

@@ -76,7 +76,7 @@ export const text = {
 
   sound: {
     title: 'Dźwięk',
-    note: 'Ustawienie dotyczy tylko tego urządzenia.',
+    note: 'Każdy styl brzmi inaczej. Głośność dotyczy tylko tego urządzenia.',
     volume: (name: string) => `Dźwięk: ${name}`,
     volumes: {
       off: 'Brak',

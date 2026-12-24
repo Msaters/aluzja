@@ -39,7 +39,7 @@ Na stronie startowej jest „Zainstaluj na tym urządzeniu”. Aluzja dostaje wt
 
 ### Dźwięki
 
-Gra nie ma plików z dźwiękami. Nuty są w `apps/web/src/sound/synth.ts` i przeglądarka gra je sama, także bez internetu. O tym, co kiedy słychać, decyduje `cues.ts`. Bierze pod uwagę tylko to, co i tak widać na ekranie, żeby dźwięk nie zdradził rywalom, czy typ jest dobry. W pokoju na żywo wspólne dźwięki gra tylko urządzenie gospodarza, żeby telefony na stole się nie dublowały.
+Gra nie ma plików z dźwiękami. Nuty są w `apps/web/src/sound/synth.ts` i przeglądarka gra je sama, także bez internetu. Skupienie i Stół mają osobne zestawy: te same melodie, ale na Stole drewniane i z szelestem kart. O tym, co kiedy słychać, decyduje `cues.ts`. Bierze pod uwagę tylko to, co i tak widać na ekranie, żeby dźwięk nie zdradził rywalom, czy typ jest dobry. W pokoju na żywo wspólne dźwięki gra tylko urządzenie gospodarza, żeby telefony na stole się nie dublowały.
 
 ### Próba na emulatorach
 
