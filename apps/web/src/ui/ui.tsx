@@ -1,5 +1,5 @@
 import type { Rules, Score, Team } from '@przeciek/engine';
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
 import { teamName, text } from '../text';
 import s from './ui.module.css';
 
@@ -28,6 +28,27 @@ export function Button({ ghost, ...props }: ComponentProps<'button'> & { ghost?:
 
 export function LinkButton(props: ComponentProps<'button'>) {
   return <button type="button" className={s.link} {...props} />;
+}
+
+interface ConfirmLinkProps {
+  label: string;
+  ask: string;
+  onYes: () => void;
+}
+
+/** Wyjście, które pyta, zanim zadziała. */
+export function ConfirmLink({ label, ask, onYes }: ConfirmLinkProps) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) return <LinkButton onClick={() => setAsking(true)}>{label}</LinkButton>;
+  return (
+    <section className={s.confirm} aria-label={label}>
+      <p className={s.muted}>{ask}</p>
+      <Button onClick={() => setAsking(false)}>{text.stay}</Button>
+      <Button ghost onClick={onYes}>
+        {text.quit}
+      </Button>
+    </section>
+  );
 }
 
 export function TeamLabel({ team }: { team: Team }) {

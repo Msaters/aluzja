@@ -1,10 +1,35 @@
-import { isComplete, type Team, type View } from '@przeciek/engine';
+import { type Draft, isComplete, type Team, type View } from '@przeciek/engine';
 import type { Event } from '../game/session';
 import { text } from '../text';
 import { Button, Choice, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import s from './Guess.module.css';
 
 const NUMBERS = [1, 2, 3, 4];
+
+interface PickerProps {
+  draft: Draft;
+  onPick: (slot: number, value: number | null) => void;
+}
+
+/** Trzy tropy, a przy każdym cyfry do wyboru. */
+export function Picker({ draft, onPick }: PickerProps) {
+  return (
+    <div className={ui.card}>
+      {draft.map((chosen, slot) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: tropy mają stałe miejsca
+        <div key={slot} className={s.row}>
+          <span>{text.clue(slot + 1)}</span>
+          <Choice
+            options={NUMBERS}
+            value={chosen}
+            label={(n) => `${text.clue(slot + 1)}: ${n}`}
+            onPick={(n) => onPick(slot, chosen === n ? null : n)}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface GuessProps {
   /** Redakcja, która teraz typuje. */
@@ -36,20 +61,7 @@ export function Guess({ team, ready, view, send }: GuessProps) {
       <Heading title={text.codeOf(target)}>
         {team === target ? text.guessOwn : text.guessRival}
       </Heading>
-      <div className={ui.card}>
-        {draft.map((chosen, slot) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: tropy mają stałe miejsca
-          <div key={slot} className={s.row}>
-            <span>{text.clue(slot + 1)}</span>
-            <Choice
-              options={NUMBERS}
-              value={chosen}
-              label={(n) => `${text.clue(slot + 1)}: ${n}`}
-              onPick={(n) => send({ type: 'select', slot, value: chosen === n ? null : n })}
-            />
-          </div>
-        ))}
-      </div>
+      <Picker draft={draft} onPick={(slot, value) => send({ type: 'select', slot, value })} />
       <div className={ui.actions}>
         <Button disabled={!isComplete(draft)} onClick={() => send({ type: 'confirmGuess' })}>
           {text.confirmGuess}

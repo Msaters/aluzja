@@ -39,19 +39,16 @@ function Setting<T extends string | number | boolean>({
   );
 }
 
-interface SettingsProps {
-  initial: Rules;
-  onStart: (rules: Rules) => void;
-  onBack: () => void;
+interface RulesFormProps {
+  rules: Rules;
+  onChange: (rules: Rules) => void;
 }
 
 /** Zasady wybierane przed startem. Obowiązują całą partię i rewanże. */
-export function Settings({ initial, onStart, onBack }: SettingsProps) {
-  const [rules, setRules] = useState(initial);
-  const change = (patch: Partial<Rules>) => setRules({ ...rules, ...patch });
+export function RulesForm({ rules, onChange }: RulesFormProps) {
+  const change = (patch: Partial<Rules>) => onChange({ ...rules, ...patch });
   return (
-    <Screen>
-      <Heading title={text.settingsTitle} />
+    <>
       <Setting
         title={text.scoring}
         note={text.scoringNotes[rules.scoring]}
@@ -86,8 +83,25 @@ export function Settings({ initial, onStart, onBack }: SettingsProps) {
         value={rules.numbersOnly}
         onPick={(numbersOnly) => change({ numbersOnly })}
       />
+    </>
+  );
+}
+
+interface SettingsProps {
+  initial: Rules;
+  confirmLabel: string;
+  onConfirm: (rules: Rules) => void;
+  onBack: () => void;
+}
+
+export function Settings({ initial, confirmLabel, onConfirm, onBack }: SettingsProps) {
+  const [rules, setRules] = useState(initial);
+  return (
+    <Screen>
+      <Heading title={text.settingsTitle} />
+      <RulesForm rules={rules} onChange={setRules} />
       <div className={ui.actions}>
-        <Button onClick={() => onStart(rules)}>{text.startGame}</Button>
+        <Button onClick={() => onConfirm(rules)}>{confirmLabel}</Button>
         <LinkButton onClick={onBack}>{text.back}</LinkButton>
       </div>
     </Screen>

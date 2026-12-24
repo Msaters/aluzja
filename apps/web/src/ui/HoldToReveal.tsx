@@ -6,7 +6,7 @@ import { ui } from './ui';
  * Pokazuje sekret tylko podczas trzymania przycisku. Poza tym sekretu nie ma nawet w drzewie
  * strony. Znika też, gdy strona traci fokus albo gaśnie ekran.
  */
-export function HoldToReveal({ onSeen, children }: { onSeen: () => void; children: ReactNode }) {
+export function HoldToReveal({ onSeen, children }: { onSeen?: () => void; children: ReactNode }) {
   const [held, setHeld] = useState(false);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export function HoldToReveal({ onSeen, children }: { onSeen: () => void; childre
 
   const show = () => {
     setHeld(true);
-    onSeen();
+    onSeen?.();
   };
   const cover = () => setHeld(false);
   const isPressKey = (key: string) => key === ' ' || key === 'Enter';

@@ -5,12 +5,17 @@ import s from './Start.module.css';
 
 interface StartProps {
   saved: Session | null;
+  /** Kod pokoju, w którym czeka miejsce gracza. */
+  seatIn: string | null;
   onNew: () => void;
+  onReturn: () => void;
+  /** `null`, gdy strona działa bez serwera. */
+  onRoom: (() => void) | null;
   onResume: () => void;
   onHowTo: () => void;
 }
 
-export function Start({ saved, onNew, onResume, onHowTo }: StartProps) {
+export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onHowTo }: StartProps) {
   const unfinished = saved && saved.step.kind !== 'finished' ? saved : null;
   return (
     <Screen>
@@ -26,9 +31,15 @@ export function Start({ saved, onNew, onResume, onHowTo }: StartProps) {
             <Button onClick={onResume}>{text.resume}</Button>
           </>
         )}
-        <Button ghost={unfinished !== null} onClick={onNew}>
+        {seatIn && onRoom && <Button onClick={onReturn}>{text.room.comeBack(seatIn)}</Button>}
+        <Button ghost={unfinished !== null || seatIn !== null} onClick={onNew}>
           {text.newGame}
         </Button>
+        {onRoom && (
+          <Button ghost onClick={onRoom}>
+            {text.newRoom}
+          </Button>
+        )}
         <LinkButton onClick={onHowTo}>{text.howTo}</LinkButton>
       </div>
     </Screen>

@@ -3,6 +3,7 @@ import {
   type Context,
   createState,
   DEFAULT_RULES,
+  type Outcome,
   type Rules,
   reduce,
   rivalOf,
@@ -17,6 +18,7 @@ export type Step =
   | { kind: 'topics'; team: Team; peek: boolean }
   | { kind: 'code'; team: Team; peek: boolean }
   | { kind: 'table' }
+  | { kind: 'settings' }
   /** Typuje jedna redakcja. Zanim zacznie, rywale oddają jej urządzenie. */
   | { kind: 'guess'; team: Team; ready: boolean }
   | { kind: 'result' }
@@ -31,13 +33,15 @@ export interface Session {
 export type Event =
   | { type: 'handOver' }
   | { type: 'peek'; what: 'topics' | 'code'; team: Team }
+  | { type: 'openSettings' }
+  | { type: 'setRules'; rules: Rules }
   | { type: 'openGuesses' }
   | { type: 'startGuess' }
   | { type: 'confirmGuess' }
   | { type: 'toTable' }
   | { type: 'select'; slot: number; value: number | null }
   | { type: 'reveal' }
-  | { type: 'mark'; target: Team; field: 'own' | 'rival'; on: boolean }
+  | { type: 'mark'; target: Team; field: 'own' | 'rival'; value: Outcome }
   | { type: 'next' }
   | { type: 'finish' }
   | { type: 'guessTopics'; team: Team; topics: readonly string[] }
@@ -128,6 +132,13 @@ export function advance({ state, step }: Session, event: Event, ctx: Context): S
       return handOver({ state, step }, ctx);
     case 'peek':
       return { state, step: { kind: event.what, team: event.team, peek: true } };
+    case 'openSettings':
+      return { state, step: { kind: 'settings' } };
+    case 'setRules':
+      return {
+        state: apply(state, ctx, { type: 'setRules', id: 'morning', rules: event.rules }),
+        step: { kind: 'table' },
+      };
     case 'openGuesses':
       return askNextGuesser(state);
     case 'startGuess':
@@ -154,9 +165,7 @@ export function advance({ state, step }: Session, event: Event, ctx: Context): S
         step: { kind: 'result' },
       };
     case 'mark': {
-      const { target, field, on } = event;
-      // Wpadka to nietrafiony własny układ, a przeciek to trafiony cudzy.
-      const value = field === 'own' ? (on ? 'miss' : 'hit') : on ? 'hit' : 'miss';
+      const { target, field, value } = event;
       return {
         state: apply(state, ctx, { type: 'mark', id: 'morning', target, field, value }),
         step,

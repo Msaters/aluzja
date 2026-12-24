@@ -1,26 +1,30 @@
 import { MAX_CLUE_LENGTH, TEAMS, type Team, type View } from '@przeciek/engine';
-import type { Event } from '../game/session';
+import type { ReactNode } from 'react';
 import { text } from '../text';
 import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import s from './End.module.css';
 
 const FIELDS = [1, 2, 3, 4];
 
-export function Tiebreak({ team, send }: { team: Team; send: (event: Event) => void }) {
+interface TiebreakProps {
+  team: Team;
+  onSubmit: (topics: readonly string[]) => void;
+}
+
+export function Tiebreak({ team, onSubmit }: TiebreakProps) {
   return (
     <Screen team={team}>
       <Heading title={text.tiebreakTitle(team)}>{text.tiebreakLead}</Heading>
       <form
-        className={s.form}
+        className={ui.form}
         onSubmit={(e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
-          const topics = FIELDS.map((n) => String(data.get(`topic-${n}`) ?? ''));
-          send({ type: 'guessTopics', team, topics });
+          onSubmit(FIELDS.map((n) => String(data.get(`topic-${n}`) ?? '')));
         }}
       >
         {FIELDS.map((n) => (
-          <label key={n} className={s.field}>
+          <label key={n} className={ui.field}>
             {text.topic(n)}
             <input name={`topic-${n}`} maxLength={MAX_CLUE_LENGTH} autoComplete="off" />
           </label>
@@ -35,12 +39,13 @@ export function Tiebreak({ team, send }: { team: Team; send: (event: Event) => v
 
 interface FinishedProps {
   view: View;
-  views: Readonly<Record<Team, View>>;
-  send: (event: Event) => void;
-  onLeave: () => void;
+  /** Po grze tematy obu redakcji są jawne. */
+  topics: Readonly<Record<Team, readonly string[] | null>>;
+  /** Przyciski pod wynikiem. */
+  children: ReactNode;
 }
 
-export function Finished({ view, views, send, onLeave }: FinishedProps) {
+export function Finished({ view, topics, children }: FinishedProps) {
   const { winner } = view;
   const decided = winner === 'morning' || winner === 'evening';
   return (
@@ -62,7 +67,7 @@ export function Finished({ view, views, send, onLeave }: FinishedProps) {
             <div key={team} className={`${ui.card} ${s.topics}`}>
               <TeamLabel team={team} />
               <ol>
-                {views[team].ownTopics?.map((t) => (
+                {topics[team]?.map((t) => (
                   <li key={t}>{t}</li>
                 ))}
               </ol>
@@ -70,12 +75,7 @@ export function Finished({ view, views, send, onLeave }: FinishedProps) {
           ))}
         </div>
       </section>
-      <div className={ui.actions}>
-        <Button onClick={() => send({ type: 'rematch' })}>{text.rematch}</Button>
-        <Button ghost onClick={onLeave}>
-          {text.toStart}
-        </Button>
-      </div>
+      <div className={ui.actions}>{children}</div>
     </Screen>
   );
 }

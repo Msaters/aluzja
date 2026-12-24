@@ -1,0 +1,86 @@
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.code {
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+
+.link {
+  margin: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.team {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--team-tint);
+}
+
+.team ul {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team li {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.team li[data-away="true"] {
+  color: var(--muted);
+}
+
+.team small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.switch {
+  min-height: 44px;
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 15px var(--font);
+  cursor: pointer;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.guess {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lost {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 24px;
+  background: var(--ink);
+  color: var(--surface);
+  text-align: center;
+}

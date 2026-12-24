@@ -1,14 +1,13 @@
 import { type Result, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
-import { useState } from 'react';
 import type { Event } from '../game/session';
 import { teamName, text } from '../text';
-import { Button, Heading, LinkButton, ScoreCard, Screen, ui } from '../ui/ui';
+import { Button, ConfirmLink, Heading, ScoreCard, Screen, ui } from '../ui/ui';
 import s from './Table.module.css';
 
 /** Układ może podejrzeć tylko redakcja, której tura trwa. */
 const PEEKS = ['topics', 'code'] as const;
 
-function History({ results }: { results: readonly Result[] }) {
+export function History({ results }: { results: readonly Result[] }) {
   const rounds = [...new Set(results.map((r) => r.round))];
   const code = (round: number, team: string) =>
     results.find((r) => r.round === round && r.team === team)?.code.join('-');
@@ -49,7 +48,6 @@ interface TableProps {
 
 /** Ekran wspólny na czas rozmowy. Nie pokazuje żadnych sekretów. */
 export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
-  const [quitting, setQuitting] = useState(false);
   const ready = view.rules.scoring === 'guesses' && !waitsForGuess;
   return (
     <Screen>
@@ -81,22 +79,14 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
       </div>
       {view.results.length > 0 && <History results={view.results} />}
       <div className={ui.actions}>
-        {quitting ? (
-          <section className={s.quit} aria-label={text.quit}>
-            <p className={ui.muted}>{text.quitAsk}</p>
-            <Button onClick={() => setQuitting(false)}>{text.quitNo}</Button>
-            <Button ghost onClick={onQuit}>
-              {text.quitYes}
-            </Button>
-          </section>
-        ) : (
-          <>
-            <Button onClick={() => send({ type: waitsForGuess ? 'openGuesses' : 'reveal' })}>
-              {waitsForGuess ? text.openGuesses : text.reveal}
-            </Button>
-            <LinkButton onClick={() => setQuitting(true)}>{text.quit}</LinkButton>
-          </>
-        )}
+        {view.rules.scoring === 'marks' && <p className={ui.muted}>{text.marksHint}</p>}
+        <Button onClick={() => send({ type: waitsForGuess ? 'openGuesses' : 'reveal' })}>
+          {waitsForGuess ? text.openGuesses : text.reveal}
+        </Button>
+        <Button ghost onClick={() => send({ type: 'openSettings' })}>
+          {text.settingsTitle}
+        </Button>
+        <ConfirmLink label={text.quit} ask={text.quitAsk} onYes={onQuit} />
       </div>
     </Screen>
   );

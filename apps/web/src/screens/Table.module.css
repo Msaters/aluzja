@@ -42,9 +42,3 @@
 .history td {
   font-weight: 600;
 }
-
-.quit {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}

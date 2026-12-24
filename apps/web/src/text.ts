@@ -1,4 +1,4 @@
-import type { Team } from '@przeciek/engine';
+import type { Rules, Team } from '@przeciek/engine';
 
 /** Wszystkie teksty gry w jednym miejscu, żeby łatwo je poprawiać i kiedyś przetłumaczyć. */
 export const teamName: Record<Team, string> = { morning: 'Poranna', evening: 'Wieczorna' };
@@ -7,8 +7,9 @@ export const teamGenitive: Record<Team, string> = { morning: 'Porannej', evening
 export const text = {
   title: 'Przeciek',
   lead: 'Podpowiedz swoim tak, żeby rywale nie zrozumieli.',
-  startNote: 'Dwie redakcje, jedno urządzenie, kartki i długopisy.',
-  newGame: 'Nowa gra',
+  startNote: 'Dwie redakcje, kartki i długopisy.',
+  newGame: 'Gra na jednym urządzeniu',
+  newRoom: 'Gra na kilku telefonach',
   resume: 'Wróć do partii',
   resumeNote: (round: number) => `Zapisana partia, runda ${round}`,
   howTo: 'Jak grać?',
@@ -34,6 +35,7 @@ export const text = {
   numbersOnly: 'Same numery',
   numbersAndTopics: 'Numery i tematy',
   startGame: 'Zaczynamy',
+  saveSettings: 'Zapisz i graj dalej',
 
   covered: 'Zasłonięte',
   hold: 'Przytrzymaj, żeby zobaczyć',
@@ -54,6 +56,7 @@ export const text = {
     `Informator ${teamGenitive[t]} mówi na głos trzy tropy, a jego redakcja odgaduje układ. Rywale typują od drugiej rundy, gdy znają już wcześniejsze tropy.`,
   tableBoth: (t: Team) =>
     `Informator ${teamGenitive[t]} mówi na głos trzy tropy. Układ odgadują obie redakcje: najpierw rywale, potem swoi.`,
+  marksHint: 'Przeciek i wpadkę zaznaczycie zaraz po odsłonięciu układu.',
   tableReady: 'Typy są zatwierdzone. Możecie razem odsłonić układ.',
   peekTopics: 'Tematy',
   peekCode: 'Układ',
@@ -102,10 +105,84 @@ export const text = {
   rematch: 'Zagraj rewanż',
   toStart: 'Wróć na start',
 
-  quit: 'Przerwij partię',
-  quitAsk: 'Przerwać? Partia zostanie zapisana do czasu rozpoczęcia nowej.',
-  quitYes: 'Przerwij',
-  quitNo: 'Gramy dalej',
+  quit: 'Wyjdź',
+  quitAsk: 'Wyjść? Partia zostanie zapisana do czasu rozpoczęcia nowej.',
+  stay: 'Gramy dalej',
+
+  room: {
+    title: 'Gra na kilku telefonach',
+    lead: 'Załóż pokój i wyślij pozostałym zaproszenie. Wystarczy jeden telefon na redakcję.',
+    invited: 'Zaproszenie zawiera już kod pokoju. Wpisz tylko imię.',
+    name: 'Twoje imię',
+    create: 'Załóż pokój',
+    or: 'Masz już kod? Wpisz go tutaj.',
+    code: 'Kod pokoju',
+    join: 'Dołącz',
+    wrongCode: 'Kod ma 6 znaków, na przykład CDF347. Sprawdź, czy nie brakuje żadnego.',
+    comeBack: (code: string) => `Wróć do pokoju ${code}`,
+
+    connecting: 'Łączymy z pokojem',
+    lost: 'Brak połączenia. Próbujemy ponownie.',
+
+    lobby: 'Pokój',
+    lobbyLead: 'Pozostali dołączą z zaproszenia albo po wpisaniu tego kodu.',
+    invite: 'Wyślij zaproszenie',
+    copied: 'Link skopiowany',
+    team: (t: Team) => `Redakcja ${teamName[t]}`,
+    you: 'Ty',
+    host: 'gospodarz',
+    away: 'bez połączenia',
+    switchTeam: 'Przejdź tutaj',
+    done: 'Gotowe',
+    notReady: 'W każdej redakcji musi być przynajmniej jedna osoba.',
+    waitForStart: (host: string) => `Grę zacznie ${host}.`,
+    leave: 'Wyjdź z pokoju',
+    leaveLobbyAsk: 'Wyjść? Twoje miejsce się zwolni.',
+    leaveGameAsk: 'Wyjść? Miejsce poczeka, więc możesz wrócić do tej partii.',
+
+    topics: (t: Team) => `Tematy ${teamGenitive[t]}`,
+    topicsLead: 'Zapiszcie je tak, żeby rywale nie widzieli ekranu.',
+    toGame: 'Przejdź do gry',
+    ourTopics: 'Nasze tematy',
+
+    ownTurn: 'Wasza tura',
+    turnOf: (t: Team) => `Tura ${teamGenitive[t]}`,
+    needInformer: 'Kto teraz podpowiada? W każdej rundzie powinien to być ktoś inny.',
+    claim: 'Ja podpowiadam',
+    informerIs: (name: string) =>
+      `Podpowiada ${name}. Zapiszcie trzy tropy i ustalcie, których tematów dotyczą.`,
+    takeOver: 'Podpowiadaj za tę osobę, z nowym układem',
+    rivalsTurn: 'Zapiszcie tropy rywali i spróbujcie odgadnąć ich układ.',
+    rivalsTurnListen: 'Zapiszcie tropy rywali. Od drugiej rundy spróbujecie odgadnąć ich układ.',
+    confirm: 'Zatwierdź typ',
+    waitForRivals: 'Typ zatwierdzony. Czekamy na drugą redakcję.',
+    revealAnyway: 'Odsłoń bez czekania na typy',
+
+    waitForTiebreak: 'Odpowiedź wysłana. Czekamy na rywali.',
+    toLobby: 'Wróć do pokoju',
+    waitForRematch: (host: string) => `Rewanż może zacząć ${host}.`,
+
+    rules: ({ scoring, leaks, slips, rivalsFrom }: Rules) => {
+      const points =
+        scoring === 'none'
+          ? 'bez punktów'
+          : `punkty ${scoring === 'marks' ? 'ręcznie' : 'automatycznie'}, przecieki do wygranej: ${leaks}, wpadki do przegranej: ${slips}`;
+      return `Ustawienia: ${points}, rywale zgadują od rundy ${rivalsFrom}.`;
+    },
+
+    problems: {
+      offline: 'Serwer nie odpowiada. Sprawdź internet i spróbuj jeszcze raz.',
+      roomNotFound: 'Nie ma pokoju o tym kodzie. Mógł też wygasnąć po dobie bez gry.',
+      roomExpired: 'Pokój wygasł po dobie bez gry. Załóż nowy.',
+      room_full: 'W tym pokoju jest już osiem osób.',
+      wrong_phase: 'W tym pokoju trwa partia. Dołączysz, gdy wrócą do pokoju.',
+      name_taken: 'Ktoś w tym pokoju ma już takie imię. Wpisz inne.',
+      name_invalid: 'Imię może mieć od 1 do 20 znaków.',
+      unknown_token: 'Twoje miejsce w tym pokoju już się zwolniło. Dołącz jeszcze raz.',
+      tooManyConnections: 'Z tym pokojem łączy się za dużo urządzeń.',
+    } as Partial<Record<string, string>>,
+    otherProblem: 'Nie udało się wejść do pokoju. Spróbuj jeszcze raz.',
+  },
 } as const;
 
 export const rules: readonly { title: string; body: string }[] = [

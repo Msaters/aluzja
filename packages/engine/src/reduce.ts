@@ -155,15 +155,17 @@ function toGuess(state: State, team: Team, ctx: Context): State {
 function resolveTurn(state: State, team: Team): State {
   if (!state.turns) return state;
   const turn = state.turns[team];
-  const own: Outcome = isComplete(turn.ownDraft)
-    ? matches(turn.ownDraft, turn.code)
-      ? 'hit'
-      : 'miss'
-    : state.mode === 'online'
-      ? 'miss'
-      : null;
+  const counted = state.rules.scoring === 'guesses';
+  const own: Outcome =
+    counted && isComplete(turn.ownDraft)
+      ? matches(turn.ownDraft, turn.code)
+        ? 'hit'
+        : 'miss'
+      : state.mode === 'online'
+        ? 'miss'
+        : null;
   const rival: Outcome =
-    rivalsGuess(state) && isComplete(turn.rivalDraft)
+    counted && rivalsGuess(state) && isComplete(turn.rivalDraft)
       ? matches(turn.rivalDraft, turn.code)
         ? 'hit'
         : 'miss'
@@ -408,7 +410,8 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
       return ok({ ...state, timerSec: s });
     }
     case 'setRules': {
-      if (!lobby) return fail('wrong_phase');
+      // Na żywo zasady można zmienić także w trakcie partii, bo wszyscy siedzą razem.
+      if (!lobby && state.phase !== 'live') return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
       const { scoring, leaks, slips, rivalsFrom, numbersOnly } = action.rules;
       if (!areRulesValid(action.rules) || (state.mode === 'online' && scoring !== 'guesses'))

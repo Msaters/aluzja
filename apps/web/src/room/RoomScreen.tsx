@@ -1,0 +1,89 @@
+import { rivalOf, type View } from '@przeciek/engine';
+import type { ClientMessage } from '@przeciek/protocol';
+import { Finished, Tiebreak } from '../screens/End';
+import { Result } from '../screens/Result';
+import { text } from '../text';
+import { Button, ConfirmLink, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { LiveTurn } from './LiveTurn';
+import { Lobby } from './Lobby';
+import s from './room.module.css';
+import type { Room } from './useRoom';
+
+interface PhaseProps {
+  code: string;
+  view: View;
+  send: (message: ClientMessage) => void;
+  onLeave: () => void;
+}
+
+function Phase({ code, view, send, onLeave }: PhaseProps) {
+  switch (view.phase) {
+    case 'lobby':
+      return <Lobby code={code} view={view} send={send} onLeave={onLeave} />;
+    case 'live':
+      return view.turns?.[view.active].revealed ? (
+        <Result view={view} send={send} />
+      ) : (
+        <LiveTurn view={view} send={send} onLeave={onLeave} />
+      );
+    case 'tiebreak':
+      return view.topicGuess ? (
+        <Screen team={view.team}>
+          <Heading title={text.tiebreakTitle(view.team)}>{text.room.waitForTiebreak}</Heading>
+        </Screen>
+      ) : (
+        <Tiebreak
+          team={view.team}
+          onSubmit={(topics) => send({ type: 'guessTopics', topics: [...topics] })}
+        />
+      );
+    case 'finished': {
+      const host = view.players.find((p) => p.id === view.hostId)?.name ?? '';
+      const topics = { [view.team]: view.ownTopics, [rivalOf(view.team)]: view.rivalTopics };
+      return (
+        <Finished view={view} topics={topics as Parameters<typeof Finished>[0]['topics']}>
+          {view.hostId === view.you ? (
+            <>
+              <Button onClick={() => send({ type: 'rematch' })}>{text.rematch}</Button>
+              <Button ghost onClick={() => send({ type: 'toLobby' })}>
+                {text.room.toLobby}
+              </Button>
+            </>
+          ) : (
+            <p className={ui.muted}>{text.room.waitForRematch(host)}</p>
+          )}
+          <ConfirmLink label={text.room.leave} ask={text.room.leaveGameAsk} onYes={onLeave} />
+        </Finished>
+      );
+    }
+    default:
+      // Fazy trybu online dostaną ekrany w kolejnym etapie. Na razie nie da się go tu włączyć.
+      return null;
+  }
+}
+
+interface RoomScreenProps {
+  room: Room;
+  send: (message: ClientMessage) => void;
+  onLeave: () => void;
+}
+
+export function RoomScreen({ room: { code, status, view }, send, onLeave }: RoomScreenProps) {
+  if (!view)
+    return (
+      <Screen>
+        <Heading title={text.room.connecting}>{status === 'lost' && text.room.lost}</Heading>
+        <LinkButton onClick={onLeave}>{text.back}</LinkButton>
+      </Screen>
+    );
+  return (
+    <>
+      {status === 'lost' && (
+        <p className={s.lost} role="status">
+          {text.room.lost}
+        </p>
+      )}
+      <Phase code={code} view={view} send={send} onLeave={onLeave} />
+    </>
+  );
+}

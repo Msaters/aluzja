@@ -45,7 +45,7 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await button(page, 'Nowa gra').click();
+  await button(page, 'Gra na jednym urządzeniu').click();
   await expect(button(page, 'Przecieki do wygranej: 2')).toHaveAttribute('aria-pressed', 'true');
   await noSidewaysScroll(page);
   await button(page, 'Zaczynamy').click();
@@ -66,6 +66,15 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   for (const word of [...words(morning), ...words(evening)])
     await expect(page.getByText(word, { exact: true })).toHaveCount(0);
   await noSidewaysScroll(page);
+
+  // Ustawienia są pod ręką także w trakcie partii.
+  await button(page, 'Ustawienia gry').click();
+  await expect(button(page, 'Liczenie punktów: Ręcznie')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Informator widzi: Numery i tematy').click();
+  await button(page, 'Zapisz i graj dalej').click();
+  await button(page, 'Układ').click();
+  for (const row of await peekSecret(page)) expect(morning).toContain(row);
+  await button(page, 'Wróć do stołu').click();
 
   // Domyślnie wynik ustala się w rozmowie, więc typów nie ma gdzie wpisać.
   await expect(button(page, 'Wpiszcie typy')).toHaveCount(0);
@@ -120,7 +129,7 @@ test('cała partia na jednym telefonie', async ({ page }) => {
 
 test('jedna wpadka z ustawień kończy partię po turach obu redakcji', async ({ page }) => {
   await page.goto('/');
-  await button(page, 'Nowa gra').click();
+  await button(page, 'Gra na jednym urządzeniu').click();
   await button(page, 'Wpadki do przegranej: 1').click();
   await button(page, 'Przecieki do wygranej: 5').click();
   await button(page, 'Rywale zgadują od rundy: 1').click();
@@ -141,7 +150,7 @@ test('jedna wpadka z ustawień kończy partię po turach obu redakcji', async ({
   await button(page, 'Zakończ grę').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wygrywa Redakcja Wieczorna');
   await button(page, 'Wróć na start').click();
-  await button(page, 'Nowa gra').click();
+  await button(page, 'Gra na jednym urządzeniu').click();
   await expect(button(page, 'Wpadki do przegranej: 1')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -149,7 +158,7 @@ test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się 
   page,
 }) => {
   await page.goto('/');
-  await button(page, 'Nowa gra').click();
+  await button(page, 'Gra na jednym urządzeniu').click();
   await button(page, 'Liczenie punktów: Automatycznie').click();
   await button(page, 'Rywale zgadują od rundy: 1').click();
   await noSidewaysScroll(page);
@@ -193,7 +202,7 @@ test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się 
 
 test('bez punktów aplikacja prowadzi grę, a kończą ją gracze', async ({ page }) => {
   await page.goto('/');
-  await button(page, 'Nowa gra').click();
+  await button(page, 'Gra na jednym urządzeniu').click();
   await button(page, 'Liczenie punktów: Bez punktów').click();
   await expect(button(page, 'Przecieki do wygranej: 2')).toHaveCount(0);
   await button(page, 'Zaczynamy').click();
@@ -213,7 +222,7 @@ test('bez punktów aplikacja prowadzi grę, a kończą ją gracze', async ({ pag
 
 test('sekret zasłania się po utracie fokusu i działa z klawiatury', async ({ page }) => {
   await page.goto('/');
-  await button(page, 'Nowa gra').click();
+  await button(page, 'Gra na jednym urządzeniu').click();
   await button(page, 'Zaczynamy').click();
   const hold = page.getByRole('button', { name: 'Przytrzymaj, żeby zobaczyć' });
   await hold.focus();

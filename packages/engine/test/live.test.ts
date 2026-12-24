@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { type Action, DEFAULT_RULES, type Scoring, type State, type Team, viewFor } from '../src';
+import {
+  type Action,
+  DEFAULT_RULES,
+  type Rules,
+  type Scoring,
+  type State,
+  type Team,
+  viewFor,
+} from '../src';
 import { context, errorOf, lobby, play } from './helpers';
 
 const ctx = context(5);
@@ -147,7 +155,6 @@ describe('tryb na żywo', () => {
     expect(errorOf(l, ctx, limits(0, 2))).toBe('rules_invalid');
     expect(errorOf(l, ctx, limits(2, 6))).toBe('rules_invalid');
     expect(errorOf(l, ctx, limits(3, 3, 'b'))).toBe('not_allowed');
-    expect(errorOf(start(), ctx, limits(3, 3))).toBe('wrong_phase');
   });
 
   it('zatwierdzonego typu nie da się zmienić, a układ odsłaniają dopiero ludzie', () => {
@@ -188,6 +195,22 @@ describe('tryb na żywo', () => {
     expect(play(s, ctx, { type: 'setMode', id: 'a', mode: 'online' }).rules.scoring).toBe(
       'guesses',
     );
+  });
+
+  it('zasady można zmienić w trakcie partii bez utraty punktów', () => {
+    const change = (rules: Partial<Rules>, id = 'a'): Action => ({
+      type: 'setRules',
+      id,
+      rules: { ...DEFAULT_RULES, ...rules },
+    });
+    let s = play(start(), ctx, ...turn('morning', slip('morning')), claim('evening'));
+    s = play(s, ctx, ...pick(s, 'b', 'evening'));
+    expect(errorOf(s, ctx, change({ slips: 1 }, 'b'))).toBe('not_allowed');
+    s = play(s, ctx, change({ slips: 1, scoring: 'marks' }), reveal('evening'));
+    // Typ wpisany przed zmianą na ręczne liczenie już się nie liczy.
+    expect(s.results.at(-1)).toMatchObject({ team: 'evening', own: null });
+    expect(viewFor(s, 'a')?.score.morning.slips).toBe(1);
+    expect(play(s, ctx, next)).toMatchObject({ phase: 'finished', winner: 'evening' });
   });
 
   it('czat i pisanie tropów są wyłączone', () => {

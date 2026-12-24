@@ -1,13 +1,14 @@
 import {
   isComplete,
+  type Outcome,
   type Result as RoundResult,
   rivalOf,
   rivalsGuess,
   TEAMS,
+  type Team,
   type View,
   verdict,
 } from '@przeciek/engine';
-import type { Event } from '../game/session';
 import { text } from '../text';
 import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import s from './Result.module.css';
@@ -44,8 +45,14 @@ interface TeamResultProps {
   result: RoundResult;
   scored: boolean;
   withRival: boolean;
-  send: (event: Event) => void;
+  send: (action: ResultAction) => void;
 }
+
+/** Ruchy z tego ekranu. Te same w grze na jednym urządzeniu i przez sieć. */
+export type ResultAction =
+  | { type: 'mark'; target: Team; field: 'own' | 'rival'; value: Outcome }
+  | { type: 'next' }
+  | { type: 'finish' };
 
 function TeamResult({ result, scored, withRival, send }: TeamResultProps) {
   const { team, own, rival, ownGuess, rivalGuess } = result;
@@ -62,7 +69,14 @@ function TeamResult({ result, scored, withRival, send }: TeamResultProps) {
           on={own === 'miss'}
           label={text.slip(team)}
           note={note(text.slipNote, ownGuess)}
-          onToggle={() => send({ type: 'mark', target: team, field: 'own', on: own !== 'miss' })}
+          onToggle={() =>
+            send({
+              type: 'mark',
+              target: team,
+              field: 'own',
+              value: own === 'miss' ? 'hit' : 'miss',
+            })
+          }
         />
       )}
       {scored && withRival && (
@@ -70,14 +84,26 @@ function TeamResult({ result, scored, withRival, send }: TeamResultProps) {
           on={rival === 'hit'}
           label={text.leak(rivalOf(team))}
           note={note(text.leakNote, rivalGuess)}
-          onToggle={() => send({ type: 'mark', target: team, field: 'rival', on: rival !== 'hit' })}
+          onToggle={() =>
+            send({
+              type: 'mark',
+              target: team,
+              field: 'rival',
+              value: rival === 'hit' ? 'miss' : 'hit',
+            })
+          }
         />
       )}
     </section>
   );
 }
 
-export function Result({ view, send }: { view: View; send: (event: Event) => void }) {
+interface ResultProps {
+  view: View;
+  send: (action: ResultAction) => void;
+}
+
+export function Result({ view, send }: ResultProps) {
   const result = view.results.at(-1);
   const scored = view.rules.scoring !== 'none';
   const outcome = verdict(view.results, view.round, view.rules);

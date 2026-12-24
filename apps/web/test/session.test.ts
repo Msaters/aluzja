@@ -42,7 +42,12 @@ const guess = (code: readonly number[]): Event[] => [
 ];
 const withScoring = (scoring: Scoring, rules: Partial<Rules> = {}): Session =>
   newSession(ctx, { rules: { ...SHARED_DEVICE_RULES, scoring, ...rules } });
-const leak = (to: Team): Event => ({ type: 'mark', target: rivalOf(to), field: 'rival', on: true });
+const leak = (to: Team): Event => ({
+  type: 'mark',
+  target: rivalOf(to),
+  field: 'rival',
+  value: 'hit',
+});
 
 it('najpierw tematy obu redakcji, a potem cała tura Porannej i cała tura Wieczornej', () => {
   let s = newSession(ctx);
@@ -99,7 +104,7 @@ it('typy wpisuje jedna redakcja naraz, najpierw rywale, a potem liczą się same
   expect(score?.morning).toEqual({ leaks: 0, slips: 1 });
   expect(score?.evening).toEqual({ leaks: 1, slips: 0 });
   // Pomyłkę we wpisywaniu można poprawić.
-  s = go(s, { type: 'mark', target: 'morning', field: 'own', on: false });
+  s = go(s, { type: 'mark', target: 'morning', field: 'own', value: 'hit' });
   expect(viewFor(s.state, 'morning')?.score.morning.slips).toBe(0);
 });
 
@@ -115,8 +120,19 @@ it('przy ręcznym liczeniu nikt nie wpisuje typów, a wynik tylko się zaznacza'
   expect(go(s, { type: 'openGuesses' }).step.kind).toBe('table');
   s = go(s, { type: 'reveal' });
   expect(s.state.results.at(-1)).toMatchObject({ own: null, rival: null });
-  s = go(s, { type: 'mark', target: 'morning', field: 'own', on: true });
+  s = go(s, { type: 'mark', target: 'morning', field: 'own', value: 'miss' });
   expect(viewFor(s.state, 'morning')?.score.morning.slips).toBe(1);
+});
+
+it('ustawienia można zmienić w trakcie partii i wrócić do tej samej tury', () => {
+  const before = toTable(turn(newSession(ctx)));
+  const open = go(before, { type: 'openSettings' });
+  expect(go(open, { type: 'toTable' })).toEqual(before);
+  const rules = { ...before.state.rules, scoring: 'guesses' } as const;
+  const after = go(open, { type: 'setRules', rules });
+  expect(after.step.kind).toBe('table');
+  expect(after.state).toEqual({ ...before.state, rules });
+  expect(nextGuesser(after.state)).toBe('evening');
 });
 
 it('bez punktów gra toczy się, dopóki gracze sami jej nie zakończą', () => {
@@ -131,7 +147,7 @@ it('bez punktów gra toczy się, dopóki gracze sami jej nie zakończą', () => 
 });
 
 it('liczba wpadek i przecieków z ustawień kończy partię i zostaje na rewanż', () => {
-  const slip: Event = { type: 'mark', target: 'morning', field: 'own', on: true };
+  const slip: Event = { type: 'mark', target: 'morning', field: 'own', value: 'miss' };
   const rules = { ...SHARED_DEVICE_RULES, leaks: 4, slips: 3, rivalsFrom: 1 } as const;
   let s = newSession(ctx, { rules });
   for (let i = 0; i < 2; i++) s = turn(turn(s, slip));

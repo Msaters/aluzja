@@ -3,6 +3,10 @@ import { useEffect, useState } from 'react';
 import { type Event, nextGuesser, type Session, SHARED_DEVICE_RULES } from './game/session';
 import { useSession } from './game/useSession';
 import { useWakeLock } from './game/useWakeLock';
+import { Join } from './room/Join';
+import { RoomScreen } from './room/RoomScreen';
+import { invitedTo, loadSeat } from './room/seat';
+import { useRoom } from './room/useRoom';
 import { Finished, Tiebreak } from './screens/End';
 import { Guess } from './screens/Guess';
 import { PassDevice } from './screens/PassDevice';
@@ -10,6 +14,11 @@ import { Result } from './screens/Result';
 import { Settings } from './screens/Settings';
 import { HowTo, Start } from './screens/Start';
 import { Table } from './screens/Table';
+import { text } from './text';
+import { Button } from './ui/ui';
+
+/** Wersja w jednym pliku działa bez serwera, więc nie ma w niej pokoi. */
+const HAS_SERVER = import.meta.env.VITE_NO_SERVER !== 'true';
 
 interface GameProps {
   session: Session;
@@ -46,36 +55,93 @@ function Game({ session: { state, step }, send, onLeave }: GameProps) {
           onQuit={onLeave}
         />
       );
+    case 'settings':
+      return (
+        <Settings
+          initial={state.rules}
+          confirmLabel={text.saveSettings}
+          onConfirm={(rules) => send({ type: 'setRules', rules })}
+          onBack={() => send({ type: 'toTable' })}
+        />
+      );
     case 'guess':
       return <Guess team={step.team} ready={step.ready} view={views[step.team]} send={send} />;
     case 'result':
       return <Result view={morning} send={send} />;
     case 'tiebreak':
-      return <Tiebreak key={step.team} team={step.team} send={send} />;
+      return (
+        <Tiebreak
+          key={step.team}
+          team={step.team}
+          onSubmit={(topics) => send({ type: 'guessTopics', team: step.team, topics })}
+        />
+      );
     case 'finished':
-      return <Finished view={morning} views={views} send={send} onLeave={onLeave} />;
+      return (
+        <Finished
+          view={morning}
+          topics={{ morning: morning.ownTopics, evening: evening.ownTopics }}
+        >
+          <Button onClick={() => send({ type: 'rematch' })}>{text.rematch}</Button>
+          <Button ghost onClick={onLeave}>
+            {text.toStart}
+          </Button>
+        </Finished>
+      );
   }
 }
 
 export function App() {
   const { session, send, start } = useSession();
-  const [place, setPlace] = useState<'start' | 'howTo' | 'settings' | 'game'>('start');
-  useWakeLock(place === 'game');
+  const { room, problem, enter, create, send: sendToRoom, leave } = useRoom();
+  const [place, setPlace] = useState<'start' | 'howTo' | 'settings' | 'game' | 'join'>(() =>
+    invitedTo() ? 'join' : 'start',
+  );
+  useWakeLock(place === 'game' || room !== null);
 
   const step = session?.step;
-  const screen =
-    place === 'game' && step ? `${step.kind}-${'team' in step ? step.team : ''}` : place;
+  const view = room?.view;
+  const screen = view
+    ? `${view.phase}-${view.round}-${view.active}-${view.turns?.[view.active].revealed}`
+    : place === 'game' && step
+      ? `${step.kind}-${'team' in step ? step.team : ''}`
+      : place;
   // biome-ignore lint/correctness/useExhaustiveDependencies: przewijamy na górę przy zmianie ekranu
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [screen]);
 
+  if (room)
+    return (
+      <RoomScreen
+        room={room}
+        send={sendToRoom}
+        onLeave={() => {
+          leave();
+          setPlace('start');
+        }}
+      />
+    );
+  if (place === 'join') {
+    const invited = invitedTo();
+    return (
+      <Join
+        initialCode={problem?.code || invited || ''}
+        invited={invited !== null && problem?.reason !== 'roomNotFound'}
+        problem={problem && (text.room.problems[problem.reason] ?? text.room.otherProblem)}
+        onCreate={create}
+        onJoin={(code, name) => enter(code, { type: 'join', name })}
+        onBack={() => setPlace('start')}
+      />
+    );
+  }
   if (place === 'howTo') return <HowTo onBack={() => setPlace('start')} />;
   if (place === 'settings')
     return (
       <Settings
         initial={session?.state.rules ?? SHARED_DEVICE_RULES}
-        onStart={(rules) => {
+        confirmLabel={text.startGame}
+        onConfirm={(rules) => {
           start(rules);
           setPlace('game');
         }}
@@ -84,10 +150,17 @@ export function App() {
     );
   if (place === 'game' && session)
     return <Game session={session} send={send} onLeave={() => setPlace('start')} />;
+  const seat = loadSeat();
   return (
     <Start
       saved={session}
+      seatIn={seat?.code ?? null}
       onNew={() => setPlace('settings')}
+      onReturn={() => {
+        setPlace('join');
+        if (seat) enter(seat.code, { type: 'resume', token: seat.token });
+      }}
+      onRoom={HAS_SERVER ? () => setPlace('join') : null}
       onResume={() => setPlace('game')}
       onHowTo={() => setPlace('howTo')}
     />
