@@ -21,7 +21,7 @@ export const DEFAULT_RULES: Rules = {
   rivalsFrom: 2,
   numbersOnly: false,
   packs: ['klasyczna'],
-  theme: 'przeciek',
+  theme: 'zwykly',
 };
 export const MIN_LIMIT = 1;
 export const MAX_LIMIT = 5;

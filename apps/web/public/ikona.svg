@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <title>Przeciek</title>
+  <title>Aluzja</title>
   <rect width="512" height="512" fill="#1b1c20"/>
-  <path fill="#fafafb" d="M152 92h122c78 0 128 46 128 116s-50 116-128 116h-48v100h-74z"/>
-  <path fill="#e0935a" d="M272 138c28 36 44 57 44 82a44 44 0 0 1-88 0c0-25 16-46 44-82z"/>
+  <path fill="#fafafb" d="M212 100h88l116 312h-86l-74-212-74 212H96z"/>
+  <circle cx="256" cy="364" r="44" fill="#e0935a"/>
 </svg>

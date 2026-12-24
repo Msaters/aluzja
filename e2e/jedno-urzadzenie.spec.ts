@@ -29,7 +29,7 @@ const digits = (rows: string[]) => rows.map((r) => r[0] ?? '');
 
 /** Rozpoczyna turę i zostaje na ekranie wspólnym, gdzie zaznacza się wynik. */
 async function playTurn(page: Page, team: string): Promise<void> {
-  await handOver(page, `Podchodzi informator ${team}`);
+  await handOver(page, `Podchodzi podpowiadający ${team}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Tropy ${team}`);
 }
 
@@ -38,23 +38,23 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await button(page, 'Gra na jednym urządzeniu').click();
-  await expect(button(page, 'Przecieki do wygranej: 2')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Trafienia do wygranej: 2')).toHaveAttribute('aria-pressed', 'true');
   await checkScreen(page);
   await button(page, 'Zaczynamy').click();
 
-  const morning = await handOver(page, 'Podchodzi Redakcja Poranna');
-  const evening = await handOver(page, 'Podchodzi Redakcja Wieczorna');
+  const morning = await handOver(page, 'Podchodzi drużyna A');
+  const evening = await handOver(page, 'Podchodzi drużyna B');
   expect(new Set([...words(morning), ...words(evening)]).size).toBe(8);
 
   // Runda 1: informator widzi domyślnie same cyfry.
-  const code = await handOver(page, 'Podchodzi informator Porannej');
+  const code = await handOver(page, 'Podchodzi podpowiadający drużyny A');
   expect(code).toHaveLength(3);
   for (const row of code) expect(row).toMatch(/^[1-4]$/);
 
   await expect(page.getByText('Runda 1')).toBeVisible();
   // Wieczorna jeszcze nie losowała, więc podejrzeć można tylko układ Porannej.
   await expect(button(page, 'Układ')).toHaveCount(1);
-  await expect(button(page, 'Tematy')).toHaveCount(2);
+  await expect(button(page, 'Hasła')).toHaveCount(2);
   for (const word of [...words(morning), ...words(evening)])
     await expect(page.getByText(word, { exact: true })).toHaveCount(0);
   await checkScreen(page);
@@ -62,7 +62,7 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   // Ustawienia są pod ręką także w trakcie partii.
   await button(page, 'Ustawienia gry').click();
   await expect(button(page, 'Liczenie punktów: Ręcznie')).toHaveAttribute('aria-pressed', 'true');
-  await button(page, 'Informator widzi: Numery i tematy').click();
+  await button(page, 'Podpowiadający widzi: Numery i hasła').click();
   await button(page, 'Zapisz i graj dalej').click();
   await button(page, 'Układ').click();
   for (const row of await peekSecret(page)) expect(morning).toContain(row);
@@ -72,44 +72,44 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   // Nie ma też czego odsłaniać, bo układ podaje na głos informator.
   await expect(button(page, 'Wpiszcie typy')).toHaveCount(0);
   await expect(button(page, 'Odsłoń układ')).toHaveCount(0);
-  await page.getByRole('button', { name: /^Wpadka Porannej/ }).click();
-  await expect(page.getByRole('button', { name: /^Wpadka Porannej/ })).toHaveAttribute(
+  await page.getByRole('button', { name: /^Pomyłka drużyny A/ }).click();
+  await expect(page.getByRole('button', { name: /^Pomyłka drużyny A/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await expect(page.getByRole('button', { name: /^Przeciek/ })).toHaveCount(0);
-  const slips = page.getByRole('region', { name: 'Poranna' }).getByText(/^Wpadki/);
+  await expect(page.getByRole('button', { name: /^Trafienie/ })).toHaveCount(0);
+  const slips = page.getByRole('region', { name: 'Drużyna A' }).getByText(/^Pomyłki/);
   await expect(slips.locator('..')).toContainText('1');
-  await button(page, 'Teraz tura Wieczornej').click();
-  await playTurn(page, 'Wieczornej');
+  await button(page, 'Teraz tura drużyny B').click();
+  await playTurn(page, 'drużyny B');
   // Układ zakończonej tury trafia do tabeli.
   await expect(page.getByRole('cell', { name: digits(code).join('-') })).toBeVisible();
   await button(page, 'Następna runda').click();
 
   // Runda 2: odświeżenie strony nie gubi partii ani nie odsłania sekretu.
-  await playTurn(page, 'Porannej');
-  await button(page, 'Teraz tura Wieczornej').click();
+  await playTurn(page, 'drużyny A');
+  await button(page, 'Teraz tura drużyny B').click();
   await page.reload();
   await button(page, 'Wróć do partii').click();
-  await handOver(page, 'Podchodzi informator Wieczornej');
-  await button(page, 'Tematy').first().click();
+  await handOver(page, 'Podchodzi podpowiadający drużyny B');
+  await button(page, 'Hasła').first().click();
   expect(await peekSecret(page)).toEqual(morning);
   await button(page, 'Wróć do stołu').click();
-  await page.getByRole('button', { name: /^Przeciek dla Porannej/ }).click();
-  await expect(page.getByRole('button', { name: /^Przeciek dla Porannej/ })).toHaveAttribute(
+  await page.getByRole('button', { name: /^Trafienie dla drużyny A/ }).click();
+  await expect(page.getByRole('button', { name: /^Trafienie dla drużyny A/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
   await button(page, 'Następna runda').click();
 
   // Runda 3: drugi przeciek kończy partię.
-  await playTurn(page, 'Porannej');
-  await button(page, 'Teraz tura Wieczornej').click();
-  await playTurn(page, 'Wieczornej');
-  await page.getByRole('button', { name: /^Przeciek dla Porannej/ }).click();
+  await playTurn(page, 'drużyny A');
+  await button(page, 'Teraz tura drużyny B').click();
+  await playTurn(page, 'drużyny B');
+  await page.getByRole('button', { name: /^Trafienie dla drużyny A/ }).click();
   await checkScreen(page);
   await button(page, 'Zakończ grę').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wygrywa Redakcja Poranna');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wygrywa drużyna A');
   expect(await page.getByRole('listitem').allInnerTexts()).toEqual([
     ...words(morning),
     ...words(evening),
@@ -117,7 +117,7 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   await checkScreen(page);
 
   await button(page, 'Zagraj rewanż').click();
-  const fresh = await handOver(page, 'Podchodzi Redakcja Poranna');
+  const fresh = await handOver(page, 'Podchodzi drużyna A');
   expect(words(fresh).some((w) => words(morning).includes(w))).toBe(false);
   expect(errors).toEqual([]);
 });
@@ -125,27 +125,27 @@ test('cała partia na jednym telefonie', async ({ page }) => {
 test('jedna wpadka z ustawień kończy partię po turach obu redakcji', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Gra na jednym urządzeniu').click();
-  await button(page, 'Wpadki do przegranej: 1').click();
-  await button(page, 'Przecieki do wygranej: 5').click();
+  await button(page, 'Pomyłki do przegranej: 1').click();
+  await button(page, 'Trafienia do wygranej: 5').click();
   await button(page, 'Rywale zgadują od rundy: 1').click();
-  await button(page, 'Informator widzi: Numery i tematy').click();
+  await button(page, 'Podpowiadający widzi: Numery i hasła').click();
   await checkScreen(page);
   await button(page, 'Zaczynamy').click();
-  const topics = await handOver(page, 'Podchodzi Redakcja Poranna');
-  await handOver(page, 'Podchodzi Redakcja Wieczorna');
-  const code = await handOver(page, 'Podchodzi informator Porannej');
+  const topics = await handOver(page, 'Podchodzi drużyna A');
+  await handOver(page, 'Podchodzi drużyna B');
+  const code = await handOver(page, 'Podchodzi podpowiadający drużyny A');
   expect(code).toHaveLength(3);
   for (const row of code) expect(topics).toContain(row);
-  await page.getByRole('button', { name: /^Wpadka Porannej/ }).click();
-  await expect(page.getByRole('button', { name: /^Przeciek dla Wieczornej/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Pomyłka drużyny A/ }).click();
+  await expect(page.getByRole('button', { name: /^Trafienie dla drużyny B/ })).toBeVisible();
   await checkScreen(page);
-  await button(page, 'Teraz tura Wieczornej').click();
-  await playTurn(page, 'Wieczornej');
+  await button(page, 'Teraz tura drużyny B').click();
+  await playTurn(page, 'drużyny B');
   await button(page, 'Zakończ grę').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wygrywa Redakcja Wieczorna');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wygrywa drużyna B');
   await button(page, 'Wróć na start').click();
   await button(page, 'Gra na jednym urządzeniu').click();
-  await expect(button(page, 'Wpadki do przegranej: 1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Pomyłki do przegranej: 1')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się same', async ({
@@ -157,16 +157,16 @@ test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się 
   await button(page, 'Rywale zgadują od rundy: 1').click();
   await checkScreen(page);
   await button(page, 'Zaczynamy').click();
-  await handOver(page, 'Podchodzi Redakcja Poranna');
-  await handOver(page, 'Podchodzi Redakcja Wieczorna');
-  const code = digits(await handOver(page, 'Podchodzi informator Porannej'));
+  await handOver(page, 'Podchodzi drużyna A');
+  await handOver(page, 'Podchodzi drużyna B');
+  const code = digits(await handOver(page, 'Podchodzi podpowiadający drużyny A'));
   await expect(button(page, 'Odsłoń układ')).toHaveCount(0);
   await button(page, 'Wpiszcie typy').click();
 
   const title = page.getByRole('heading', { level: 1 });
   const chosen = page.getByRole('button', { pressed: true });
   const guess = async (team: string, numbers: string[]) => {
-    await expect(title).toHaveText(`Typuje Redakcja ${team}`);
+    await expect(title).toHaveText(`Typuje ${team}`);
     await expect(chosen).toHaveCount(0);
     await button(page, 'Zaczynamy typować').click();
     await expect(chosen).toHaveCount(0);
@@ -175,21 +175,21 @@ test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się 
     await expect(chosen).toHaveCount(3);
     await checkScreen(page);
   };
-  await guess('Wieczorna', code);
+  await guess('drużyna B', code);
   // Odświeżenie w trakcie wpisywania znów zasłania typy.
   await page.reload();
   await button(page, 'Wróć do partii').click();
-  await expect(title).toHaveText('Typuje Redakcja Wieczorna');
+  await expect(title).toHaveText('Typuje drużyna B');
   await expect(chosen).toHaveCount(0);
   await button(page, 'Zaczynamy typować').click();
   await button(page, 'Zatwierdź i zasłoń').click();
-  await guess('Poranna', [...code].reverse());
+  await guess('drużyna A', [...code].reverse());
   await button(page, 'Zatwierdź i zasłoń').click();
 
-  await expect(title).toHaveText('Tropy Porannej');
+  await expect(title).toHaveText('Tropy drużyny A');
   await expect(chosen).toHaveCount(0);
   await button(page, 'Odsłoń układ').click();
-  for (const name of [/^Wpadka Porannej/, /^Przeciek dla Wieczornej/])
+  for (const name of [/^Pomyłka drużyny A/, /^Trafienie dla drużyny B/])
     await expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
   await checkScreen(page);
 });
@@ -198,16 +198,16 @@ test('bez punktów aplikacja prowadzi grę, a kończą ją gracze', async ({ pag
   await page.goto('/');
   await button(page, 'Gra na jednym urządzeniu').click();
   await button(page, 'Liczenie punktów: Bez punktów').click();
-  await expect(button(page, 'Przecieki do wygranej: 2')).toHaveCount(0);
+  await expect(button(page, 'Trafienia do wygranej: 2')).toHaveCount(0);
   await button(page, 'Zaczynamy').click();
-  await handOver(page, 'Podchodzi Redakcja Poranna');
-  await handOver(page, 'Podchodzi Redakcja Wieczorna');
-  await handOver(page, 'Podchodzi informator Porannej');
-  await expect(page.getByText('Przecieki')).toHaveCount(0);
+  await handOver(page, 'Podchodzi drużyna A');
+  await handOver(page, 'Podchodzi drużyna B');
+  await handOver(page, 'Podchodzi podpowiadający drużyny A');
+  await expect(page.getByText('Trafienia')).toHaveCount(0);
   await expect(button(page, 'Odsłoń układ')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^(Wpadka|Przeciek)/ })).toHaveCount(0);
-  await button(page, 'Teraz tura Wieczornej').click();
-  await playTurn(page, 'Wieczornej');
+  await expect(page.getByRole('button', { name: /^(Pomyłka|Trafienie)/ })).toHaveCount(0);
+  await button(page, 'Teraz tura drużyny B').click();
+  await playTurn(page, 'drużyny B');
   await checkScreen(page);
   await button(page, 'Zakończ grę').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Koniec gry');
@@ -243,7 +243,7 @@ test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page 
   await handOver(page, 'Podchodzi drużyna Bardzo Długie Nazwy!');
   await playTurn(page, 'drużyny Nocne Marki');
   await expect(page.getByRole('region', { name: 'Bardzo Długie Nazwy!' })).toBeVisible();
-  await expect(page.getByText(/Porann|Wieczorn/)).toHaveCount(0);
+  await expect(page.getByText(/drużyn[ay] [AB]\b/i)).toHaveCount(0);
   await checkScreen(page);
 
   // Nazwę można poprawić w trakcie partii, a puste pole przywraca domyślną.
@@ -251,7 +251,7 @@ test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page 
   await expect(page.getByLabel('Pierwsza drużyna')).toHaveValue('Nocne Marki');
   await page.getByLabel('Pierwsza drużyna').fill('');
   await button(page, 'Zapisz i graj dalej').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tropy Porannej');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tropy drużyny A');
   await page.reload();
   await button(page, 'Wróć do partii').click();
   await expect(page.getByRole('region', { name: 'Bardzo Długie Nazwy!' })).toBeVisible();
@@ -260,8 +260,9 @@ test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page 
 test('partia w innym motywie mówi jego słowami od ustawień po wynik', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Gra na jednym urządzeniu').click();
-  await expect(button(page, 'Motyw: Przeciek')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Motyw: Bez motywu')).toHaveAttribute('aria-pressed', 'true');
   for (const theme of [
+    'Przeciek',
     'Trzy po trzy',
     'Cynk',
     'Podsłuch',
@@ -310,12 +311,12 @@ test('można wybrać paczki haseł, a po partii ocenić hasła', async ({ page }
   await checkScreen(page);
   await button(page, 'Zaczynamy').click();
 
-  const morning = words(await handOver(page, 'Podchodzi Redakcja Poranna'));
+  const morning = words(await handOver(page, 'Podchodzi drużyna A'));
   for (const topic of morning) expect(topic).toMatch(/^\S+ \S+$/);
-  const evening = words(await handOver(page, 'Podchodzi Redakcja Wieczorna'));
-  await handOver(page, 'Podchodzi informator Porannej');
-  await button(page, 'Teraz tura Wieczornej').click();
-  await playTurn(page, 'Wieczornej');
+  const evening = words(await handOver(page, 'Podchodzi drużyna B'));
+  await handOver(page, 'Podchodzi podpowiadający drużyny A');
+  await button(page, 'Teraz tura drużyny B').click();
+  await playTurn(page, 'drużyny B');
   await button(page, 'Zakończ grę').click();
 
   await button(page, 'Oceńcie hasła').click();

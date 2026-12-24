@@ -24,7 +24,7 @@ const button = (name: string) =>
   `//button[@aria-label="${name}" or (not(@aria-label) and normalize-space(.)="${name}")]`;
 const TITLE = '//h1';
 const CLUES = '//input[starts-with(@aria-label, "Trop do numeru")]';
-const TOPICS = '//label[starts-with(normalize-space(.), "Temat ")]//input';
+const TOPICS = '//label[starts-with(normalize-space(.), "Hasło ")]//input';
 const LOST = '//*[@role="status" and contains(., "Brak połączenia")]';
 const PICK = [1, 2, 3];
 

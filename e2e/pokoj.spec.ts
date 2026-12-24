@@ -61,25 +61,25 @@ test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser 
   await expect(jan.page.getByRole('alert')).toContainText('ma już takie imię');
   await jan.page.getByLabel('Twoje imię').fill('Jan');
   await button(jan.page, 'Dołącz').click();
-  const evening = (page: Page) => page.getByRole('region', { name: 'Redakcja Wieczorna' });
+  const evening = (page: Page) => page.getByRole('region', { name: 'drużyna B' });
   await expect(evening(ola.page)).toContainText('Jan');
   await expect(evening(jan.page)).toContainText('Ty');
   await expect(jan.page.getByText('Grę zacznie Ola.')).toBeVisible();
 
   // Ustawienia gospodarza od razu widzi drugi telefon.
   await button(ola.page, 'Ustawienia gry').click();
-  await button(ola.page, 'Wpadki do przegranej: 1').click();
+  await button(ola.page, 'Pomyłki do przegranej: 1').click();
   await button(ola.page, /^Polska/).click();
   await expect(button(ola.page, /^Polska/)).toHaveAttribute('aria-pressed', 'true');
   await checkScreen(ola.page);
   await button(ola.page, 'Gotowe').click();
-  await expect(jan.page.getByText(/wpadki do przegranej: 1/)).toContainText(
+  await expect(jan.page.getByText(/pomyłki do przegranej: 1/)).toContainText(
     'Hasła: Klasyczna, Polska.',
   );
   await button(ola.page, 'Zaczynamy').click();
 
-  await expect(title(ola.page)).toHaveText('Tematy Porannej');
-  await expect(title(jan.page)).toHaveText('Tematy Wieczornej');
+  await expect(title(ola.page)).toHaveText('Hasła drużyny A');
+  await expect(title(jan.page)).toHaveText('Hasła drużyny B');
   const morning = await peek(ola.page);
   const rivals = await peek(jan.page);
   expect(new Set([...morning, ...rivals]).size).toBe(8);
@@ -88,36 +88,36 @@ test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser 
 
   // Tura Porannej: układ widzi tylko informator i tylko on kończy turę.
   await expect(title(ola.page)).toHaveText('Wasza tura');
-  await expect(title(jan.page)).toHaveText('Tura Porannej');
+  await expect(title(jan.page)).toHaveText('Tura drużyny A');
   await expect(button(jan.page, 'Ja podpowiadam')).toHaveCount(0);
   await button(ola.page, 'Ja podpowiadam').click();
   const code = await peek(ola.page);
   expect(code).toHaveLength(3);
   for (const row of code) expect(morning).toContain(row);
   await expect(button(jan.page, 'Przytrzymaj, żeby zobaczyć')).toHaveCount(0);
-  await expect(button(jan.page, 'Teraz tura Wieczornej')).toHaveCount(0);
+  await expect(button(jan.page, 'Teraz tura drużyny B')).toHaveCount(0);
   await expect(button(ola.page, 'Odsłoń układ')).toHaveCount(0);
   await checkScreen(ola.page);
   await checkScreen(jan.page);
-  await button(ola.page, 'Teraz tura Wieczornej').click();
+  await button(ola.page, 'Teraz tura drużyny B').click();
 
   // Układ zakończonej tury jest już jawny, a tematy można podejrzeć ponownie.
   await expect(title(jan.page)).toHaveText('Wasza tura');
   await expect(
     jan.page.getByRole('cell', { name: digits(code).join('-'), exact: true }),
   ).toBeVisible();
-  await button(jan.page, 'Nasze tematy').click();
+  await button(jan.page, 'Nasze hasła').click();
   expect(await peek(jan.page)).toEqual(rivals);
   await button(jan.page, 'Przejdź do gry').click();
 
   await button(jan.page, 'Ja podpowiadam').click();
-  await button(jan.page, /^Wpadka Wieczornej/).click();
+  await button(jan.page, /^Pomyłka drużyny B/).click();
   // Zaznaczony punkt widać od razu na drugim telefonie.
-  await expect(ola.page.getByRole('region', { name: 'Wieczorna' })).toContainText('Wpadki1');
+  await expect(ola.page.getByRole('region', { name: 'Drużyna B' })).toContainText('Pomyłki1');
   await button(jan.page, 'Zakończ grę').click();
 
   for (const { page, errors } of [ola, jan]) {
-    await expect(title(page)).toHaveText('Wygrywa Redakcja Poranna');
+    await expect(title(page)).toHaveText('Wygrywa drużyna A');
     expect((await page.getByRole('listitem').allInnerTexts()).sort()).toEqual(
       [...words(morning), ...words(rivals)].sort(),
     );
@@ -128,7 +128,7 @@ test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser 
   // Rewanż zaczyna gospodarz, a każdy telefon zaczyna go od nowych tematów.
   await expect(button(jan.page, 'Zagraj rewanż')).toHaveCount(0);
   await button(ola.page, 'Zagraj rewanż').click();
-  await expect(title(jan.page)).toHaveText('Tematy Wieczornej');
+  await expect(title(jan.page)).toHaveText('Hasła drużyny B');
   expect((await peek(jan.page)).some((row) => rivals.includes(row))).toBe(false);
 });
 
@@ -154,7 +154,7 @@ test('przy automatycznym liczeniu każda redakcja typuje po kryjomu na swoim tel
   await button(ola.page, 'Odsłoń układ').click();
   for (const { page } of [ola, jan]) {
     await expect(title(page)).toHaveText('Układ odsłonięty');
-    for (const name of [/^Wpadka Porannej/, /^Przeciek dla Wieczornej/])
+    for (const name of [/^Pomyłka drużyny A/, /^Trafienie dla drużyny B/])
       await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true');
     await checkScreen(page);
   }
@@ -165,8 +165,8 @@ test('telefon po zerwaniu połączenia i odświeżeniu wraca na swoje miejsce', 
   await jan.offline();
   await expect(lost(jan.page)).toBeVisible();
   await button(ola.page, 'Ja podpowiadam').click();
-  await button(ola.page, 'Teraz tura Wieczornej').click();
-  await expect(title(jan.page)).toHaveText('Tura Porannej');
+  await button(ola.page, 'Teraz tura drużyny B').click();
+  await expect(title(jan.page)).toHaveText('Tura drużyny A');
 
   // Po powrocie telefon sam dogania partię.
   jan.online();
@@ -196,7 +196,7 @@ test('szybkie zmiany ustawień nie giną, gdy serwer odpowiada wolno', async ({ 
   await createRoom(page, 'Ola');
   await button(page, 'Motyw: Cynk').click();
   await button(page, 'Ustawienia gry').click();
-  await page.getByRole('button', { name: /^(Wpadki|Niewypały) do przegranej: 1$/ }).click();
+  await page.getByRole('button', { name: /^(Pomyłki|Niewypały) do przegranej: 1$/ }).click();
   await button(page, /^Polska/).click();
   await button(page, /^Dwa słowa/).click();
   await button(page, /^Klasyczna/).click();
@@ -212,7 +212,7 @@ test('zmiana ustawień w trakcie partii dociera do wszystkich', async ({ browser
   await button(ola.page, 'Ustawienia gry').click();
   await button(ola.page, 'Liczenie punktów: Bez punktów').click();
   await button(ola.page, 'Gotowe').click();
-  await expect(jan.page.getByText('Przecieki')).toHaveCount(0);
+  await expect(jan.page.getByText('Trafienia')).toHaveCount(0);
   await button(ola.page, 'Ja podpowiadam').click();
   await button(ola.page, 'Zakończ grę').click();
   await expect(title(jan.page)).toHaveText('Koniec gry');
@@ -243,7 +243,7 @@ test('w lobby można zmienić redakcję, wyjść i przekazać pokój', async ({ 
   const link = await createRoom(ola.page, 'Ola');
   await joinByLink(jan.page, link, 'Jan');
   await button(jan.page, 'Przejdź tutaj').click();
-  const morning = ola.page.getByRole('region', { name: 'Redakcja Poranna' });
+  const morning = ola.page.getByRole('region', { name: 'drużyna A' });
   await expect(morning).toContainText('Jan');
   await expect(button(ola.page, 'Zaczynamy')).toBeDisabled();
 
@@ -277,10 +277,10 @@ test('drużyna wymyśla własną nazwę i widzą ją obie strony', async ({ brow
   await checkScreen(ola.page);
 
   await button(ola.page, 'Zaczynamy').click();
-  await expect(title(ola.page)).toHaveText('Tematy drużyny Bardzo Długie Nazwy!');
+  await expect(title(ola.page)).toHaveText('Hasła drużyny Bardzo Długie Nazwy!');
   await button(jan.page, 'Przejdź do gry').click();
   await expect(title(jan.page)).toHaveText('Tura drużyny Bardzo Długie Nazwy!');
-  await expect(jan.page.getByText(/Porann|Wieczorn/)).toHaveCount(0);
+  await expect(jan.page.getByText(/drużyn[ay] [AB]\b/i)).toHaveCount(0);
   await checkScreen(jan.page);
 });
 
@@ -288,7 +288,7 @@ test('motyw wybiera gospodarz, a widzi go cały pokój', async ({ browser }) => 
   const [ola, jan] = [await phone(browser), await phone(browser)];
   const link = await createRoom(ola.page, 'Ola');
   await joinByLink(jan.page, link, 'Jan');
-  await expect(jan.page.getByRole('region', { name: 'Redakcja Poranna' })).toBeVisible();
+  await expect(jan.page.getByRole('region', { name: 'drużyna A' })).toBeVisible();
   await expect(jan.page.getByRole('button', { name: /^Motyw/ })).toHaveCount(0);
   await button(ola.page, 'Motyw: Zmowa').click();
   for (const { page } of [ola, jan]) {
@@ -307,7 +307,7 @@ test('motyw wybiera gospodarz, a widzi go cały pokój', async ({ browser }) => 
   await button(jan.page, 'Zamknij').click();
 
   await button(ola.page, 'Zaczynamy').click();
-  await expect(title(ola.page)).toHaveText('Tematy Lisów');
+  await expect(title(ola.page)).toHaveText('Hasła Lisów');
   await button(jan.page, 'Przejdź do gry').click();
   await expect(title(jan.page)).toHaveText('Tura Lisów');
   await checkScreen(jan.page);

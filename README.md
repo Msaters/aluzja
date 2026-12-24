@@ -1,6 +1,6 @@
-# Przeciek
+# Aluzja
 
-Drużynowa gra słowna po polsku dla 4–8 osób. Dwie redakcje podpowiadają swoim, które tematy idą na pierwszą stronę, i próbują wyłapać przeciek u rywali.
+Drużynowa gra słowna po polsku dla 4–8 osób. Dwie drużyny podpowiadają swoim, o które tajne hasła chodzi, i próbują rozszyfrować aluzje rywali.
 
 Gra ma dwa tryby: **online** oraz **na żywo**, w którym aplikacja głównie losuje, a ludzie grają na głos i na kartkach.
 
@@ -21,7 +21,7 @@ Strona i serwer działają pod jednym adresem, który wypisze terminal (zwykle `
 
 Można grać na trzy sposoby:
 
-- **Na jednym urządzeniu:** gracze podchodzą po kolei po tematy i układy, a partia zapisuje się w przeglądarce.
+- **Na jednym urządzeniu:** gracze podchodzą po kolei po hasła i układy, a partia zapisuje się w przeglądarce.
 - **Na żywo na kilku telefonach:** jedna osoba zakłada pokój, a pozostali dołączają kodem albo linkiem.
 - **Przez internet:** ten sam pokój, ale tropy i narady są w aplikacji. Tryb wybiera gospodarz w lobby.
 
@@ -35,7 +35,7 @@ Na jednym komputerze wystarczą dwa okna przeglądarki, każde z innym imieniem.
 
 ### Instalacja jak aplikacja
 
-Na stronie startowej jest „Zainstaluj na tym urządzeniu”. Przeciek dostaje wtedy ikonę i własne okno, a gra na jednym urządzeniu działa bez internetu. Zajmuje się tym `apps/web/src/sw.js`, który istnieje tylko w zbudowanej grze: `npm run build`, a potem `npm run preview -w @przeciek/web`.
+Na stronie startowej jest „Zainstaluj na tym urządzeniu”. Aluzja dostaje wtedy ikonę i własne okno, a gra na jednym urządzeniu działa bez internetu. Zajmuje się tym `apps/web/src/sw.js`, który istnieje tylko w zbudowanej grze: `npm run build`, a potem `npm run preview -w @przeciek/web`.
 
 ### Próba na emulatorach
 
@@ -86,6 +86,8 @@ Bez łączenia repo można wgrać grę z własnego komputera: `npx wrangler logi
 Do zmiany zależności używaj npm 11 (`npx npm@11 install`). npm 10 przerywa ich wyliczanie błędem `edgesOut`, ale `npm ci` działa w nim poprawnie.
 
 ## Układ kodu
+
+Gra nazywała się wcześniej Przeciek. Ta nazwa została w adresie, w nazwach paczek i w zapisie w przeglądarce, żeby działały dawne linki i zapisane partie.
 
 | Folder              | Zawartość                                                                                                 |
 | ------------------- | --------------------------------------------------------------------------------------------------------- |
