@@ -1,8 +1,8 @@
 import { type Rules, type Score, TEAMS, type Team } from '@przeciek/engine';
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
 import { text } from '../text';
-import { Icon } from './Icon';
-import { useTeamNames } from './teamNames';
+import { Icon, type IconName } from './Icon';
+import { useTeamNames, useWording } from './theme';
 import s from './ui.module.css';
 
 export { s as ui };
@@ -123,14 +123,15 @@ export function TeamLabel({ team }: { team: Team }) {
 
 /** Znak drużyny. Różni się kształtem, a nie tylko kolorem. */
 export function Crest({ team }: { team: Team }) {
+  const words = useWording();
   return (
     <span className={s.crest} data-team={team} aria-hidden="true">
-      <Icon name={team === 'morning' ? 'sun' : 'moon'} />
+      <Icon name={words.crests[team]} />
     </span>
   );
 }
 
-function Pips({ icon, value, limit }: { icon: 'drop' | 'cross'; value: number; limit: number }) {
+function Pips({ icon, value, limit }: { icon: IconName; value: number; limit: number }) {
   // Przy wysokich limitach znaczki nie zmieściłyby się w pasku telefonu.
   if (limit > 2)
     return (
@@ -158,6 +159,7 @@ interface ScoreView {
 
 /** Wynik obu drużyn w pasku nad grą. */
 export function ScoreLine({ view: { score, rules } }: { view: ScoreView }) {
+  const words = useWording();
   const names = useTeamNames();
   return (
     <div className={s.scoreLine}>
@@ -167,14 +169,14 @@ export function ScoreLine({ view: { score, rules } }: { view: ScoreView }) {
           <span
             key={team}
             role="img"
-            aria-label={text.scoreLine(
+            aria-label={words.scoreLine(
               names[team].name,
               text.ofLimit(leaks, rules.leaks),
               text.ofLimit(slips, rules.slips),
             )}
           >
             <Crest team={team} />
-            <Pips icon="drop" value={leaks} limit={rules.leaks} />
+            <Pips icon={words.plusIcon} value={leaks} limit={rules.leaks} />
             <Pips icon="cross" value={slips} limit={rules.slips} />
           </span>
         );
@@ -245,6 +247,7 @@ export function ScoreCard({
   view: ScoreView;
   children?: ReactNode;
 }) {
+  const words = useWording();
   const score = view.score[team];
   const { name } = useTeamNames()[team];
   return (
@@ -252,8 +255,8 @@ export function ScoreCard({
       <TeamLabel team={team} />
       {view.rules.scoring !== 'none' && (
         <>
-          <ScoreRow label={text.leaks} value={score.leaks} limit={view.rules.leaks} />
-          <ScoreRow label={text.slips} value={score.slips} limit={view.rules.slips} />
+          <ScoreRow label={words.leaks} value={score.leaks} limit={view.rules.leaks} />
+          <ScoreRow label={words.slips} value={score.slips} limit={view.rules.slips} />
         </>
       )}
       {children}

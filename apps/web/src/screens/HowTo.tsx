@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { rules, shortRules, text } from '../text';
+import { text } from '../text';
+import { useWording } from '../ui/theme';
 import { LinkButton, Sheet } from '../ui/ui';
 import { Entries } from './Entries';
 import s from './HowTo.module.css';
 
 /** Przycisk z zasadami dla nowych graczy. Na stronie startowej duży, gdzie indziej jako link. */
 export function HowTo({ big }: { big?: boolean }) {
+  const words = useWording();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -19,12 +21,12 @@ export function HowTo({ big }: { big?: boolean }) {
       {open && (
         <Sheet title={text.howTo} onClose={() => setOpen(false)}>
           <ol className={s.steps}>
-            {shortRules.map((step) => (
+            {words.shortRules.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
           <h3 className={s.details}>{text.details}</h3>
-          <Entries entries={rules} />
+          <Entries entries={words.rules} />
         </Sheet>
       )}
     </>

@@ -1,0 +1,13 @@
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0.5rem 0 0;
+}
+
+.preview > span:not([data-team]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

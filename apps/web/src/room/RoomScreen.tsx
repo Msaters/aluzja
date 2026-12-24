@@ -2,8 +2,8 @@ import { rivalOf, type View } from '@przeciek/engine';
 import type { ChatMessage, ClientMessage } from '@przeciek/protocol';
 import { Finished, Tiebreak } from '../screens/End';
 import { Result } from '../screens/Result';
-import { teamNamesOf, text } from '../text';
-import { TeamNamesContext } from '../ui/teamNames';
+import { text } from '../text';
+import { GameTheme, useTeamNames } from '../ui/theme';
 import { Button, ConfirmLink, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { Archive } from './Archive';
 import { Chat } from './Chat';
@@ -25,6 +25,7 @@ interface PhaseProps {
 }
 
 function Phase({ code, view, chat, timing, send, onLeave }: PhaseProps) {
+  const names = useTeamNames();
   const online = view.mode === 'online';
   switch (view.phase) {
     case 'lobby':
@@ -54,7 +55,7 @@ function Phase({ code, view, chat, timing, send, onLeave }: PhaseProps) {
       );
       return view.topicGuess ? (
         <Screen team={view.team}>
-          <Heading title={text.tiebreakTitle(teamNamesOf(view.teamNames)[view.team])}>
+          <Heading title={text.tiebreakTitle(names[view.team])}>
             {text.room.waitForTiebreak}
           </Heading>
           {aside}
@@ -112,7 +113,7 @@ export function RoomScreen({ room, send, onLeave }: RoomScreenProps) {
       </Screen>
     );
   return (
-    <TeamNamesContext value={teamNamesOf(view.teamNames)}>
+    <GameTheme theme={view.rules.theme} teamNames={view.teamNames}>
       {status === 'lost' && (
         <p className={s.lost} role="status">
           {text.room.lost}
@@ -126,6 +127,6 @@ export function RoomScreen({ room, send, onLeave }: RoomScreenProps) {
         send={send}
         onLeave={onLeave}
       />
-    </TeamNamesContext>
+    </GameTheme>
   );
 }

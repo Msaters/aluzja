@@ -2,7 +2,7 @@ import { MAX_CLUE_LENGTH, TEAMS, type Team, type View } from '@przeciek/engine';
 import type { ReactNode } from 'react';
 import { HAS_SERVER } from '../server';
 import { text } from '../text';
-import { useTeamNames } from '../ui/teamNames';
+import { useTeamNames, useWording } from '../ui/theme';
 import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import s from './End.module.css';
 import { RateWords } from './RateWords';
@@ -52,12 +52,14 @@ interface FinishedProps {
 }
 
 export function Finished({ view, topics, children }: FinishedProps) {
+  const words = useWording();
   const names = useTeamNames();
   const { winner } = view;
   const decided = winner === 'morning' || winner === 'evening';
   return (
     <Screen team={decided ? winner : undefined}>
       <Heading title={decided ? text.won(names[winner]) : winner ? text.draw : text.over}>
+        {decided && `${words.wonStory} `}
         {text.afterRounds(view.round)}
       </Heading>
       {view.rules.scoring !== 'none' && (

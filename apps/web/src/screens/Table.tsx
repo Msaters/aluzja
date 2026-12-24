@@ -1,7 +1,7 @@
 import { type Result, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
 import type { Event } from '../game/session';
 import { text } from '../text';
-import { useTeamNames } from '../ui/teamNames';
+import { useTeamNames, useWording } from '../ui/theme';
 import { Button, ConfirmLink, Heading, ScoreCard, Screen, ui } from '../ui/ui';
 import s from './Table.module.css';
 import { TurnEnd } from './TurnEnd';
@@ -51,6 +51,7 @@ interface TableProps {
 
 /** Ekran wspólny na czas rozmowy. Nie pokazuje żadnych sekretów. */
 export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
+  const words = useWording();
   const names = useTeamNames();
   const counted = view.rules.scoring === 'guesses';
   return (
@@ -60,8 +61,8 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
         {counted && !waitsForGuess
           ? text.tableReady
           : rivalsGuess(view)
-            ? text.tableBoth(names[view.active])
-            : text.tableAlone(names[view.active])}
+            ? words.tableBoth(names[view.active])
+            : words.tableAlone(names[view.active])}
       </Heading>
       <div className={ui.pair}>
         {TEAMS.map((team) => (

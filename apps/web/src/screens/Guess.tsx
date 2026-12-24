@@ -1,7 +1,7 @@
 import { isComplete, type Team, type View } from '@przeciek/engine';
 import type { Event } from '../game/session';
 import { text } from '../text';
-import { useTeamNames } from '../ui/teamNames';
+import { useTeamNames, useWording } from '../ui/theme';
 import { Button, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { Board } from './Board';
 
@@ -16,6 +16,7 @@ interface GuessProps {
 
 /** Typy wpisuje jedna redakcja naraz, a rywale zobaczą je dopiero po odsłonięciu układu. */
 export function Guess({ team, ready, view, send }: GuessProps) {
+  const words = useWording();
   const names = useTeamNames();
   const target = view.active;
   const draft = view.turns?.[target].draft ?? [];
@@ -34,7 +35,7 @@ export function Guess({ team, ready, view, send }: GuessProps) {
   return (
     <Screen team={team}>
       <Heading title={text.codeOf(names[target])}>
-        {team === target ? text.guessOwn : text.guessRival}
+        {team === target ? words.guessOwn : text.guessRival}
       </Heading>
       <Board draft={draft} onPick={(slot, value) => send({ type: 'select', slot, value })}>
         <Button disabled={!isComplete(draft)} onClick={() => send({ type: 'confirmGuess' })}>

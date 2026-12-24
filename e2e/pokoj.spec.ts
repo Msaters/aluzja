@@ -269,6 +269,35 @@ test('drużyna wymyśla własną nazwę i widzą ją obie strony', async ({ brow
   await checkScreen(jan.page);
 });
 
+test('motyw wybiera gospodarz, a widzi go cały pokój', async ({ browser }) => {
+  const [ola, jan] = [await phone(browser), await phone(browser)];
+  const link = await createRoom(ola.page, 'Ola');
+  await joinByLink(jan.page, link, 'Jan');
+  await expect(jan.page.getByRole('region', { name: 'Redakcja Poranna' })).toBeVisible();
+  await expect(jan.page.getByRole('button', { name: /^Motyw/ })).toHaveCount(0);
+  await button(ola.page, 'Motyw: Zmowa').click();
+  for (const { page } of [ola, jan]) {
+    await expect(page.getByRole('region', { name: 'szajka Lisy' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'szajka Kruki' })).toBeVisible();
+    await expect(page.getByText('Motyw: Zmowa.')).toBeVisible();
+    await checkScreen(page);
+  }
+  // Własna nazwa wygrywa z nazwą z motywu.
+  await button(jan.page, 'Zmień nazwę').click();
+  await jan.page.getByLabel('Nazwa Waszej drużyny').fill('Żbiki');
+  await button(jan.page, 'Zapisz').click();
+  await expect(ola.page.getByRole('region', { name: 'drużyna Żbiki' })).toBeVisible();
+  await button(jan.page, 'Zasady w skrócie').click();
+  await expect(jan.page.getByText('jedna osoba zostaje hersztem')).toBeVisible();
+  await button(jan.page, 'Zamknij').click();
+
+  await button(ola.page, 'Zaczynamy').click();
+  await expect(title(ola.page)).toHaveText('Tematy Lisów');
+  await button(jan.page, 'Przejdź do gry').click();
+  await expect(title(jan.page)).toHaveText('Tura Lisów');
+  await checkScreen(jan.page);
+});
+
 test('start, zasady i dołączanie są czytelne na każdej szerokości', async ({ page }) => {
   await page.goto('/');
   // Przetłumaczone hasła i tropy każdy widziałby inaczej.

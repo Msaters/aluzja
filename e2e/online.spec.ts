@@ -29,6 +29,7 @@ async function onlineGame(
   browser: Browser,
   settings: string[] = [],
   time = '1:30',
+  theme = 'Przeciek',
 ): Promise<Phones> {
   const list = await Promise.all(NAMES.map(() => phone(browser)));
   const phones = Object.fromEntries(NAMES.map((n, i) => [n, list[i]])) as Phones;
@@ -40,6 +41,8 @@ async function onlineGame(
   await expect(button(host, 'Czas na ruch: 1:30')).toHaveAttribute('aria-pressed', 'true');
   await button(host, `Czas na ruch: ${time}`).click();
   await expect(button(host, `Czas na ruch: ${time}`)).toHaveAttribute('aria-pressed', 'true');
+  await button(host, `Motyw: ${theme}`).click();
+  await expect(button(host, `Motyw: ${theme}`)).toHaveAttribute('aria-pressed', 'true');
   await button(host, 'Ustawienia gry').click();
   await expect(button(host, 'Liczenie punktów: Ręcznie')).toHaveCount(0);
   for (const name of settings) {
@@ -278,6 +281,43 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   await expect(page('Ewa').getByText('Runda 1')).toBeVisible();
   await expect(chatLog(page('Ewa'))).toHaveCount(0);
   expect((await ownTopics(page('Ola'), 'Porannej')).some((t) => topics.includes(t))).toBe(false);
+});
+
+test('motyw gospodarza zmienia słowa i znaki u wszystkich graczy', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const phones = await onlineGame(browser, ['Zakłócenia do przegranej: 1'], '1:30', 'Podsłuch');
+  const page = (name: Name) => phones[name].page;
+  const [m1, m2] = await informerOf(phones, ['Ola', 'Ewa']);
+  const [e1, e2] = await informerOf(phones, ['Jan', 'Adam']);
+  await expect(page(m2).getByLabel('Napisz do stacji')).toBeVisible();
+  await expect(
+    page(m2).getByRole('img', { name: 'Szepty: podsłuchy 0 z 2, zakłócenia 0 z 1' }),
+  ).toBeVisible();
+  const morning = await sendClues(page(m1), 'cicho');
+  await expect(page(m1).getByText('Czekamy, aż nadawca rywali wyśle swoje.')).toBeVisible();
+  const evening = await sendClues(page(e1), 'głośno');
+  await expect(title(page(m1))).toHaveText('Stacja odgaduje Twój układ');
+
+  await guess(page(m2), wrong(morning));
+  for (const { page: p } of all(phones)) {
+    await expect(p.getByText(/^Zakłócenie Szeptów, typ/)).toBeVisible();
+    await expect(p.getByText('Same trzaski. Swoi nie zrozumieli nadawcy.')).toBeVisible();
+    await checkScreen(p);
+  }
+  const book = await notebook(page(m2), 'Nasze tropy');
+  await expect(book.getByRole('row', { name: 'Runda 1' })).toContainText('− nasze zakłócenie');
+  await closeNotebook(page(m2));
+  await button(page('Ola'), 'Dalej').click();
+  await guess(page(e2), evening);
+  await expect(page(e2).getByText('Stacja Echa odgadła swój układ')).toBeVisible();
+  await button(page('Ola'), 'Dalej').click();
+  for (const { page: p, errors } of all(phones)) {
+    await expect(title(p)).toHaveText('Wygrywa stacja Echa');
+    await expect(p.getByText('Ich fale niosły najdalej.')).toBeVisible();
+    await expect(p.getByText(/redakcj|informator|wpadk|przeciek/i)).toHaveCount(0);
+    await checkScreen(p);
+    expect(errors).toEqual([]);
+  }
 });
 
 test('dogrywka rozstrzyga remis po odgadnięciu tematów rywali', async ({ browser }) => {
