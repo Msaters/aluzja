@@ -1,4 +1,6 @@
 import { execFile, execFileSync, spawn } from 'node:child_process';
+import { request } from 'node:http';
+import { json } from 'node:stream/consumers';
 import type { Device } from './gracz.ts';
 
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
@@ -12,19 +14,31 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
   async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const start = Date.now();
     const what = path.split('/').slice(3).join('/');
-    const response = await fetch(`http://127.0.0.1:${port}${path}`, {
-      method,
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      signal: AbortSignal.timeout(path === '/session' ? 180_000 : 45_000),
-    }).catch((error) => {
-      throw new Error(`Safari: ${what || path} ${error}`);
-    });
-    const { value } = (await response.json()) as {
+    const { ok, value } = await new Promise<{
+      ok: boolean;
       value: T & { error?: string; message?: string };
-    };
+    }>((resolve, reject) => {
+      // Osobne połączenie na każde polecenie, bo sterownik sam zamyka bezczynne.
+      const asked = request(
+        { port, path, method, agent: false, timeout: path === '/session' ? 180_000 : 45_000 },
+        async (response) => {
+          try {
+            const { value } = (await json(response)) as {
+              value: T & { error?: string; message?: string };
+            };
+            resolve({ ok: response.statusCode === 200, value });
+          } catch (error) {
+            reject(error);
+          }
+        },
+      );
+      asked.on('timeout', () => asked.destroy(new Error('brak odpowiedzi')));
+      asked.on('error', (error) => reject(new Error(`Safari: ${what || path} ${error}`)));
+      asked.end(body === undefined ? undefined : JSON.stringify(body));
+    });
     const seconds = Math.round((Date.now() - start) / 1000);
     if (seconds > 5) console.log(`${where}: ${seconds} s czekania na ${what || path}`);
-    if (!response.ok) throw new Error(`Safari: ${value?.error} ${value?.message}`);
+    if (!ok) throw new Error(`Safari: ${value?.error} ${value?.message}`);
     return value;
   }
   // Zaraz po starcie symulatora Mac jest zajęty i sterownik wstaje dopiero po chwili.

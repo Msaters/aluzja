@@ -201,6 +201,8 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 - [x] Playwright: pełna partia na jednym urządzeniu oraz w obu trybach sieciowych, w 4 przeglądarkach naraz, w Chromium, Firefoksie i WebKicie
 - [x] Automatyczna kontrola kontrastu i dostępności na każdym ekranie, wysyłanie z klawiatury
 - [x] Szerokości od 360 px do dużego monitora, na szerokim ekranie dwie kolumny
+- [x] Całe partie na emulatorze Androida, w Safari na Macu oraz w Edge i Firefoksie na Windowsie
+- [ ] Cała partia w Safari na symulatorze iPhone'a
 - [ ] Próba z prawdziwym czytnikiem ekranu
 
 **Gotowe, gdy** testy przechodzą na GitHubie i nie ma znanych błędów blokujących grę.

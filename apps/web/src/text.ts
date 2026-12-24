@@ -1,4 +1,5 @@
 import type { ErrorCode, Mode, Pack, Rules, Team, TeamNames } from '@przeciek/engine';
+import type { Mode as LookMode, Style } from './ui/look';
 
 /** Wszystkie teksty gry w jednym miejscu, żeby łatwo je poprawiać i kiedyś przetłumaczyć. */
 
@@ -30,6 +31,9 @@ export const teamNamesOf = ({ morning, evening }: TeamNames): Readonly<Record<Te
     : { name: 'Wieczorna', of: 'Wieczornej', full: 'Redakcja Wieczorna', subject: 'Wieczorna' },
 });
 
+/** Układ, który nie łamie się w połowie na dwa wiersze. */
+export const codeText = (code: readonly (number | null)[]) => code.join('-\u2060');
+
 export const text = {
   title: 'Przeciek',
   lead: 'Podpowiedz swoim tak, żeby rywale nie zrozumieli.',
@@ -44,6 +48,34 @@ export const text = {
   close: 'Zamknij',
   install: 'Zainstaluj na tym urządzeniu',
   back: 'Wróć',
+
+  look: {
+    title: 'Wygląd',
+    change: 'Zmień wygląd',
+    note: 'Każdy wybiera dla swojego ekranu i może go zmienić w każdej chwili.',
+    styles: { skupienie: 'Skupienie', stol: 'Stół' } satisfies Record<Style, string>,
+    styleNotes: {
+      skupienie: 'Jeden duży trop i cztery kolory',
+      stol: 'Karty na stole i w ręce',
+    } satisfies Record<Style, string>,
+    mode: (name: string) => `Kolory: ${name}`,
+    modes: { system: 'Jak w systemie', light: 'Jasne', dark: 'Ciemne' } satisfies Record<
+      LookMode,
+      string
+    >,
+  },
+
+  board: {
+    clues: 'Tropy',
+    numbers: 'Numery',
+    unknown: 'Temat nieznany',
+    clue: (slot: number, clue: string | null, n: number | null) =>
+      `Weź trop ${slot}${clue ? `, ${clue}` : ''}, ${n === null ? 'bez numeru' : `numer ${n}`}`,
+  },
+
+  scoreLine: (name: string, leaks: string, slips: string) =>
+    `${name}: przecieki ${leaks}, wpadki ${slips}`,
+  ofLimit: (value: number, limit: number) => `${value} z ${limit}`,
 
   settingsTitle: 'Ustawienia gry',
   teamNames: 'Nazwy drużyn',
@@ -234,6 +266,7 @@ export const text = {
     turnOf: (t: TeamName) => `Tura ${t.of}`,
     needInformer: 'Kto teraz podpowiada? W każdej rundzie powinien to być ktoś inny.',
     claim: 'Ja podpowiadam',
+    informs: 'podpowiada',
     informerIs: (name: string) =>
       `Podpowiada ${name}. Zapiszcie trzy tropy i ustalcie, których tematów dotyczą.`,
     takeOver: 'Podpowiadaj za tę osobę, z nowym układem',
@@ -318,11 +351,9 @@ export const text = {
     teamGuesses: 'Redakcja odgaduje Twój układ',
     teamGuessesLead: 'Czytasz czat, ale napiszesz dopiero po odsłonięciu układu.',
     guessOwn: 'Odgadnijcie swój układ',
-    guessOwnLead:
-      'Dopasujcie numer tematu do każdego tropu. Zatwierdzić może każda osoba z redakcji.',
+    guessOwnLead: 'Stuknij numer, do którego pasuje trop.',
     intercept: (t: TeamName) => `Przechwyćcie układ ${t.of}`,
-    interceptLead:
-      'Porównajcie nowe tropy z archiwum rywali i zgadnijcie, do których numerów pasują.',
+    interceptLead: 'Stuknij numer, pod którym są podobne tropy.',
     onlyRead: (from: number) =>
       from === 2
         ? 'Zapamiętajcie te tropy. Od drugiej rundy spróbujecie przechwycić układ rywali.'
@@ -349,6 +380,7 @@ export const text = {
 
     chat: 'Czat redakcji',
     messages: 'Wiadomości',
+    toChat: (last: string) => `Przejdź do czatu. ${last}`,
     chatEmpty: 'Rywale nie widzą tego, co tu napiszecie.',
     chatMuted: 'Napiszesz, gdy Twój układ zostanie odsłonięty.',
     write: 'Napisz do redakcji',

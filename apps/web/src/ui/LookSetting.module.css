@@ -1,0 +1,141 @@
+.styles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.style {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px 14px;
+  border: 2px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: 16px / 1.3 var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+
+.style[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.style strong {
+  margin-top: 8px;
+  padding: 0 4px;
+  font-size: 18px;
+}
+
+.style small {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Miniatura układu. Ma własne kolory, bo pokazuje oba style naraz. */
+.sample {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  height: 104px;
+  border-radius: calc(var(--radius) - 6px);
+}
+
+.sample[data-sample="skupienie"] {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1.3fr 1fr 1fr;
+  background: #efeeec;
+}
+
+.sample[data-sample="skupienie"] i:first-child {
+  grid-column: 1 / -1;
+  align-self: center;
+  width: 62%;
+  height: 12px;
+  margin-left: 10px;
+  border-radius: 4px;
+  background: #1c1b1a;
+}
+
+.sample[data-sample="skupienie"] i:nth-child(2) {
+  background: #d9b25f;
+}
+
+.sample[data-sample="skupienie"] i:nth-child(3) {
+  background: #7fb0a6;
+}
+
+.sample[data-sample="skupienie"] i:nth-child(4) {
+  background: #b79ac0;
+}
+
+.sample[data-sample="skupienie"] i:nth-child(5) {
+  background: #d98d72;
+}
+
+.sample[data-sample="stol"] {
+  background: #a9b3a6;
+}
+
+.sample[data-sample="stol"] i {
+  position: absolute;
+  bottom: -14px;
+  width: 24%;
+  height: 44px;
+  border-radius: 5px;
+  background: #fdfcf8;
+  box-shadow: 0 1px 5px #0006;
+}
+
+.sample[data-sample="stol"] i:first-child {
+  inset: 8px -12% 22px;
+  width: auto;
+  height: auto;
+  border: 4px solid #8c9988;
+  border-radius: 50%;
+  background: #bfc8bb;
+  box-shadow: none;
+}
+
+.sample[data-sample="stol"] i:nth-child(2) {
+  left: 5%;
+  rotate: -8deg;
+}
+
+.sample[data-sample="stol"] i:nth-child(3) {
+  left: 27%;
+  bottom: -9px;
+  rotate: -2deg;
+}
+
+.sample[data-sample="stol"] i:nth-child(4) {
+  left: 49%;
+  bottom: -9px;
+  rotate: 2deg;
+}
+
+.sample[data-sample="stol"] i:nth-child(5) {
+  left: 71%;
+  rotate: 8deg;
+}
+
+:global([data-mode="dark"]) .sample[data-sample="skupienie"] {
+  background: #191817;
+}
+
+:global([data-mode="dark"]) .sample[data-sample="skupienie"] i:first-child {
+  background: #f4f1ed;
+}
+
+:global([data-mode="dark"]) .sample[data-sample="stol"] {
+  background: #12201c;
+}
+
+:global([data-mode="dark"]) .sample[data-sample="stol"] i:first-child {
+  border-color: #2f5046;
+  background: #1d352e;
+}

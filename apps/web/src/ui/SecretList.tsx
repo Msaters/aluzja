@@ -14,9 +14,9 @@ export function SecretList({ what, team, view }: SecretListProps) {
   const numbersOnly = what === 'code' && view.rules.numbersOnly;
   const numbers = what === 'topics' ? [1, 2, 3, 4] : (view.turns?.[team].code ?? []);
   return (
-    <ol className={`${ui.card} ${ui.list} ${ui.fill}`} data-numbers-only={numbersOnly}>
+    <ol className={ui.list} data-what={what} data-numbers-only={numbersOnly}>
       {numbers.map((n) => (
-        <li key={n}>
+        <li key={n} data-n={n}>
           <span className={ui.number}>{n}</span>
           {!numbersOnly && <span className={ui.word}>{topics[n - 1]}</span>}
         </li>

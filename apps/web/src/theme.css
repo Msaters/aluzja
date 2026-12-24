@@ -1,28 +1,175 @@
-/* Jedyne miejsce z kolorami i czcionką. Ostateczny wygląd zmieniamy tutaj. */
+/* Jedyne miejsce z kolorami i czcionkami. Bierzemy tylko litery łacińskie, w tym polskie. */
+@font-face {
+  font-family: "Gabarito Variable";
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("@fontsource-variable/gabarito/files/gabarito-latin-ext-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Gabarito Variable";
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Rubik Variable";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("@fontsource-variable/rubik/files/rubik-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Rubik Variable";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Skupienie, jasne. To też wygląd domyślny. */
 :root {
-  --ground: #fafafb;
-  --surface: #ffffff;
-  --ink: #1b1c20;
-  --muted: #676a73;
-  --line: #e6e7ea;
-  --control-line: #c9cbd1;
-  --pip: #d5d7dc;
-  --focus: #4b5b92;
-  --team: var(--ink);
-  --team-tint: var(--surface);
-  --radius: 14px;
-  --font: "Figtree Variable", system-ui, sans-serif;
+  --font: "Gabarito Variable", system-ui, sans-serif;
+  --radius: 16px;
+  --ground: #efeeec;
+  --surface: #fbfaf8;
+  --ink: #1c1b1a;
+  --muted: #5d5a56;
+  --line: #d9d6d1;
+  --control-line: #8d8881;
+  --quiet: #dcdad6;
+  --focus: #2f4a80;
+  --morning: #8a3f22;
+  --on-morning: #ffffff;
+  --morning-tint: #f4e4dc;
+  --evening: #2f4a80;
+  --on-evening: #ffffff;
+  --evening-tint: #dfe6f3;
+  /* Kolory czterech numerów i tekst na nich. */
+  --k1: #d9b25f;
+  --k2: #7fb0a6;
+  --k3: #b79ac0;
+  --k4: #d98d72;
+  --on-k: #201a14;
   color-scheme: light;
 }
 
-[data-team="morning"] {
-  --team: #a8642a;
-  --team-tint: #fbf4ec;
+[data-mode="dark"] {
+  --ground: #191817;
+  --surface: #262422;
+  --ink: #f4f1ed;
+  --muted: #b0aba5;
+  --line: #3a3734;
+  --control-line: #7d7770;
+  --quiet: #33302d;
+  --focus: #a5bdf0;
+  --morning: #f0a486;
+  --on-morning: #2c0f05;
+  --morning-tint: #3a2820;
+  --evening: #a5bdf0;
+  --on-evening: #0d1a38;
+  --evening-tint: #232c40;
+  --k1: #76592a;
+  --k2: #2f5f58;
+  --k3: #5f4669;
+  --k4: #83432f;
+  --on-k: #fbf5ee;
+  color-scheme: dark;
 }
 
-[data-team="evening"] {
-  --team: #4b5b92;
-  --team-tint: #f0f2f8;
+[data-style="stol"] {
+  --font: "Rubik Variable", system-ui, sans-serif;
+  --radius: 12px;
+  --ground: #b3bcb0;
+  --surface: #fdfcf8;
+  --ink: #1d2620;
+  --muted: #3f4c42;
+  --line: #c9cfc5;
+  --control-line: #6b7868;
+  --quiet: #9ca898;
+  --focus: #1d3a68;
+  --morning: #7d3515;
+  --on-morning: #ffffff;
+  --morning-tint: #f3e6da;
+  --evening: #24416f;
+  --on-evening: #ffffff;
+  --evening-tint: #dfe6ee;
+  /* Sukno, jego brzeg i karty. Karty są jasne w obu trybach. */
+  --felt: #c5cdc1;
+  --rim: #8c9988;
+  --card: #fdfcf8;
+  --on-card: #22261f;
+  --card-muted: #5a5e56;
+}
+
+[data-style="stol"][data-mode="dark"] {
+  --ground: #12201c;
+  --surface: #1b2f29;
+  --ink: #ecf2ea;
+  --muted: #a9bcb0;
+  --line: #2f463d;
+  --control-line: #66857a;
+  --quiet: #2a433a;
+  --focus: #f0ab85;
+  --morning: #f0ab85;
+  --on-morning: #331507;
+  --morning-tint: #33291f;
+  --evening: #a8c3f2;
+  --on-evening: #0c1c38;
+  --evening-tint: #1e2f42;
+  --felt: #1d352e;
+  --rim: #2f5046;
+  --card: #f0ece0;
+}
+
+:root,
+[data-style] {
+  --team: var(--ink);
+  --on-team: var(--ground);
+  --team-tint: var(--surface);
+  /* Żeton drużyny na jasnej karcie. */
+  --token: var(--on-card);
+}
+
+[data-team="morning"],
+[data-target="morning"] [data-part] {
+  --team: var(--morning);
+  --on-team: var(--on-morning);
+  --team-tint: var(--morning-tint);
+  --token: #8f3f1c;
+}
+
+[data-team="evening"],
+[data-target="evening"] [data-part] {
+  --team: var(--evening);
+  --on-team: var(--on-evening);
+  --team-tint: var(--evening-tint);
+  --token: #2a4a7c;
+}
+
+[data-n="1"] {
+  --k: var(--k1);
+}
+
+[data-n="2"] {
+  --k: var(--k2);
+}
+
+[data-n="3"] {
+  --k: var(--k3);
+}
+
+[data-n="4"] {
+  --k: var(--k4);
 }
 
 * {
@@ -37,7 +184,17 @@ body {
   font: 16px / 1.45 var(--font);
 }
 
+svg {
+  flex: none;
+}
+
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition: translate 0.15s;
+  }
 }

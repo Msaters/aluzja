@@ -1,6 +1,6 @@
 name: Urządzenia
-# Emulatory dołączają do istniejącego pokoju i grają do końca partii. Bez kodu w linku iPhone, Mac
-# i dwa Chrome'y zakładają własny pokój na jednej maszynie. Tylko na żądanie, bo zużywają
+# Emulatory dołączają do istniejącego pokoju i grają do końca partii. Bez kodu w linku iPhone
+# i trzy Chrome'y zakładają własny pokój na jednej maszynie. Tylko na żądanie, bo zużywają
 # darmową pulę minut: jedna próba na wszystkich to około 1 USD z 12 USD miesięcznie.
 on:
   workflow_dispatch:
@@ -69,7 +69,7 @@ jobs:
   iphone:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'iphone'
     runs-on: macos-26
-    timeout-minutes: 28
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v5
       - if: "!contains(inputs.link, '#')"
@@ -85,10 +85,13 @@ jobs:
           id=$(echo "$phone" | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$id"
           xcrun simctl bootstatus "$id" -b | tail -3
+          # Safaridriver łączy się z symulatorem tylko przez otwarty program Simulator.
+          open -a Simulator
+          sleep 45
       - run: |
           case "$LINK" in
             *'#'*) node e2e/urzadzenia/graj.ts "$LINK" iphone ;;
-            *) node e2e/urzadzenia/graj.ts "$LINK" chrome:Ola iphone mac chrome:Kot ;;
+            *) node e2e/urzadzenia/graj.ts "$LINK" chrome:Ola iphone chrome:Kot chrome:Max ;;
           esac
       - if: always()
         run: sips -Z 1200 zdjecia/*/*.png > /dev/null

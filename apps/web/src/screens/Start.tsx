@@ -1,5 +1,6 @@
 import type { Session } from '../game/session';
 import { type GuideEntry, text } from '../text';
+import { LookLink } from '../ui/LookSetting';
 import { Button, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { Entries } from './Entries';
 import { HowTo } from './HowTo';
@@ -36,14 +37,17 @@ export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onInst
           </>
         )}
         {seatIn && onRoom && <Button onClick={onReturn}>{text.room.comeBack(seatIn)}</Button>}
-        <Button ghost={unfinished !== null || seatIn !== null} onClick={onNew}>
-          {text.newGame}
-        </Button>
-        {onRoom && (
-          <Button ghost onClick={onRoom}>
-            {text.newRoom}
-          </Button>
-        )}
+        <div className={s.doors}>
+          <button type="button" onClick={onNew}>
+            {text.newGame}
+          </button>
+          {onRoom && (
+            <button type="button" onClick={onRoom}>
+              {text.newRoom}
+            </button>
+          )}
+        </div>
+        <LookLink />
         {onInstall && <LinkButton onClick={onInstall}>{text.install}</LinkButton>}
       </div>
     </Screen>

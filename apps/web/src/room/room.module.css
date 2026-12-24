@@ -81,7 +81,7 @@
   margin: 0;
   padding: 10px 24px;
   background: var(--ink);
-  color: var(--surface);
+  color: var(--ground);
   text-align: center;
 }
 
@@ -103,7 +103,10 @@
 }
 
 .clock {
-  font-size: 19px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 20px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -112,7 +115,7 @@
   padding: 2px 10px;
   border-radius: 8px;
   background: var(--ink);
-  color: var(--surface);
+  color: var(--ground);
 }
 
 .digit {
@@ -125,65 +128,68 @@
   font-variant-numeric: tabular-nums;
 }
 
-.clue {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  align-items: baseline;
-  gap: 8px 12px;
+/* Tropy informatora: trzy pasy w kolorach numerów. */
+.writing {
+  gap: 10px;
 }
 
-.clue strong {
-  font-size: 19px;
-  font-weight: 600;
+.clue {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 14px 14px;
+  border-radius: var(--radius);
+  background: var(--k);
+  color: var(--on-k);
+}
+
+.clue .digit {
+  width: auto;
+  min-width: 28px;
+  color: inherit;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 0.9;
+}
+
+.topic {
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.topic strong {
+  display: block;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.topic small {
+  font-size: 15px;
 }
 
 .clue input {
   grid-column: 1 / -1;
   width: 100%;
-  height: 52px;
-  padding: 0 16px;
-  border: 1px solid var(--control-line);
-  border-radius: 12px;
+  height: 50px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: calc(var(--radius) - 5px);
   background: var(--surface);
   color: var(--ink);
-  font: 500 17px var(--font);
+  font: 600 19px var(--font);
 }
 
-.clues,
-.outcomes,
+.clue input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .archive ol {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.clues li {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 12px 16px;
-  font-size: 19px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.outcomes {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.outcomes li {
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-}
-
-.outcomes li[data-scored="true"] {
-  border-color: var(--ink);
-  font-weight: 600;
 }
 
 .archive header {
@@ -195,16 +201,45 @@
   padding: 14px 16px 6px;
 }
 
-.archive li {
+/* Archiwum to te same cztery pola, w które stuka się przy zgadywaniu. */
+.archive {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 10px 16px;
+  flex-direction: column;
+  border: 0;
+  background: none;
 }
 
-.clues li:not(:first-child),
-.archive li:not(:first-child) {
-  border-top: 1px solid var(--line);
+.archive header {
+  padding: 0 0 8px;
+}
+
+.archive ol {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+
+.archive li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 96px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--k);
+  color: var(--on-k);
+  line-height: 1.15;
+}
+
+.archive .digit {
+  width: auto;
+  color: inherit;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .archive li > span:last-child {
@@ -214,12 +249,43 @@
 
 .archive strong {
   display: block;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .archive small {
-  color: var(--muted);
   font-size: 15px;
+}
+
+:global([data-style="stol"]) .archive li {
+  background: var(--card);
+  color: var(--on-card);
+  box-shadow: 0 4px 12px -6px #0008;
+}
+
+:global([data-style="stol"]) :is(.archive, .clue) .digit {
+  color: var(--token);
+  font-weight: 600;
+}
+
+:global([data-style="stol"]) .clue {
+  background: var(--card);
+  color: var(--on-card);
+  box-shadow: 0 4px 12px -6px #0008;
+}
+
+:global([data-style="stol"]) .clue input {
+  border: 1.5px solid var(--card-muted);
+  background: #fff;
+  color: var(--on-card);
+}
+
+:global([data-style="stol"]) .clue input::placeholder {
+  color: var(--card-muted);
+}
+
+:global([data-style="stol"]) :is(.archive strong, .topic strong) {
+  font-weight: 600;
 }
 
 .chat {
@@ -271,32 +337,45 @@
   border: 1px solid var(--ink);
   border-radius: 12px;
   background: var(--ink);
-  color: var(--surface);
+  color: var(--ground);
   font: 600 16px var(--font);
   cursor: pointer;
 }
 
-.columns,
-.columns > div {
+.peek {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 16px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 15px var(--font);
+  text-align: start;
+  cursor: pointer;
 }
 
-@media (min-width: 900px) {
-  .columns {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
-    align-items: start;
-    gap: 40px;
+.peek span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 1000px) {
+  .peek {
+    display: none;
   }
-}
 
-.top > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  /* Czat wypełnia wolne miejsce, ale go nie rozpycha. */
+  main > div > .chat [role="log"] {
+    flex: 1;
+    height: 0;
+    min-height: 72px;
+    max-height: none;
+  }
 }
 
 .rename,

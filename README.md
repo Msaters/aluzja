@@ -47,7 +47,7 @@ Pokój trzeba założyć wcześniej, ustawić w nim „Przez internet” i zacz�
 PLAYERS=6 node e2e/urzadzenia/graj.ts https://przeciek.przeciek.workers.dev/ chrome
 ```
 
-Sam link do gry, bez kodu pokoju, wystarczy przy wyborze „iphone”. Wtedy iPhone, Mac i dwa Chrome'y zakładają własny pokój na jednej maszynie.
+Sam link do gry, bez kodu pokoju, wystarczy przy wyborze „iphone”. Wtedy iPhone i trzy Chrome'y zakładają własny pokój na jednej maszynie.
 
 Jedna próba na wszystkich urządzeniach zużywa około 1 USD z 12 USD, które GitHub daje co miesiąc za darmo, dlatego nie uruchamia się sama.
 

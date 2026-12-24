@@ -12,6 +12,7 @@ import {
 } from '@przeciek/engine';
 import { useState } from 'react';
 import { teamNamesOf, text } from '../text';
+import { LookSetting } from '../ui/LookSetting';
 import { Button, Choice, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { PackSetting } from './PackSetting';
 import s from './Settings.module.css';
@@ -133,6 +134,7 @@ export function Settings({
   return (
     <Screen>
       <Heading title={text.settingsTitle} />
+      <LookSetting />
       <section className={ui.setting} aria-label={text.teamNames}>
         <h2>{text.teamNames}</h2>
         <p className={ui.muted}>{text.teamNamesNote}</p>

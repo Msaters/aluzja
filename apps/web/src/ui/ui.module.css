@@ -23,9 +23,9 @@
 
 .title {
   margin: 0;
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.18;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -52,14 +52,14 @@
   border: 1px solid var(--ink);
   border-radius: var(--radius);
   background: var(--ink);
-  color: var(--surface);
+  color: var(--ground);
   font: 600 17px var(--font);
   cursor: pointer;
 }
 
 .button:disabled {
-  border-color: var(--line);
-  background: var(--line);
+  border-color: var(--quiet);
+  background: var(--quiet);
   color: var(--muted);
   cursor: default;
 }
@@ -94,13 +94,101 @@
   font-weight: 600;
 }
 
-.team::before {
+.team > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.crest {
+  display: grid;
   flex: none;
-  width: 10px;
-  height: 10px;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
   border-radius: 50%;
   background: var(--team);
-  content: "";
+  color: var(--on-team);
+}
+
+:global([data-style="stol"]) .crest {
+  border-radius: 30%;
+  rotate: 45deg;
+  scale: 0.86;
+}
+
+:global([data-style="stol"]) .crest > svg {
+  rotate: -45deg;
+}
+
+.scoreLine {
+  display: grid;
+  gap: 3px;
+}
+
+.scoreLine > span,
+.scoreLine > span > span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.scoreLine > span {
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreLine .crest {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+
+.scoreLine i {
+  display: grid;
+  color: var(--ink);
+}
+
+.scoreLine i svg,
+.scoreLine > span > span:not(.crest) > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.scoreLine i[data-on="false"] {
+  opacity: 0.25;
+}
+
+.barButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+
+.barButton > span {
+  display: none;
+}
+
+.barButton > svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (min-width: 700px) {
+  .barButton {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    padding: 0 16px;
+  }
+
+  .barButton > span {
+    display: inline;
+  }
 }
 
 .hold {
@@ -121,7 +209,7 @@
 .covered {
   display: grid;
   place-items: center;
-  border: 1px dashed var(--control-line);
+  border: 2px dashed var(--control-line);
   border-radius: 16px;
   color: var(--muted);
 }
@@ -138,10 +226,13 @@
 
 .holdButton[aria-pressed="true"] {
   background: var(--team);
-  color: var(--surface);
+  color: var(--on-team);
 }
 
 .list {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -151,18 +242,17 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 0 20px;
-}
-
-.list > li + li {
-  border-top: 1px solid var(--line);
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  background: var(--k);
+  color: var(--on-k);
 }
 
 .number {
-  width: 28px;
-  color: var(--team);
-  font-size: 32px;
-  font-weight: 600;
+  min-width: 34px;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
@@ -171,20 +261,49 @@
 }
 
 .list[data-numbers-only="true"] .number {
-  width: auto;
-  font-size: 64px;
-  line-height: 1;
+  min-width: 0;
+  font-size: 72px;
 }
 
 .word {
-  font-size: 22px;
-  font-weight: 600;
+  min-width: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
-.fill {
-  display: grid;
-  grid-auto-rows: 1fr;
+/* Skupienie: tematy to te same cztery pola, w które potem się stuka. */
+:global([data-style="skupienie"]) .list[data-what="topics"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:global([data-style="skupienie"]) .list[data-what="topics"] > li {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px;
+}
+
+:global([data-style="skupienie"]) .list[data-what="topics"] .word {
+  font-size: 22px;
+}
+
+/* Stół: karty w ręce. */
+:global([data-style="stol"]) .list > li {
+  background: var(--card);
+  color: var(--on-card);
+  box-shadow: 0 4px 12px -6px #0008;
+}
+
+:global([data-style="stol"]) .number {
+  color: var(--token);
+  font-weight: 600;
+}
+
+:global([data-style="stol"]) .word {
+  font-weight: 600;
 }
 
 .score {
@@ -213,7 +332,7 @@
   flex: 1;
   height: 6px;
   border-radius: 3px;
-  background: var(--pip);
+  background: var(--quiet);
 }
 
 .pips > i[data-on="true"] {
@@ -252,9 +371,9 @@
 }
 
 .choice[aria-pressed="true"] {
-  border-color: var(--team, var(--ink));
-  background: var(--team, var(--ink));
-  color: var(--surface);
+  border-color: var(--team);
+  background: var(--team);
+  color: var(--on-team);
 }
 
 .setting {
@@ -362,7 +481,7 @@
   }
 
   .sheet::backdrop {
-    background: rgb(27 28 32 / 45%);
+    background: rgb(10 12 11 / 55%);
   }
 
   .sheet[data-wide="true"] {

@@ -33,16 +33,41 @@ const players = Number(process.env.PLAYERS ?? kinds.length);
 let onRoom: (link: string) => void = () => {};
 /** Pozostali czekają na link, gdy pokój zakłada dopiero pierwsze urządzenie. */
 const room = link.includes('#') ? link : new Promise<string>((resolve) => (onRoom = resolve));
+
+interface Seat {
+  readonly name: string;
+  readonly device?: Device;
+  readonly failed?: Report;
+}
+const failed = (name: string, error: unknown): Report => ({
+  name,
+  browser: '',
+  result: '',
+  seen: [],
+  problems: [`${error} ${error instanceof Error ? (error.cause ?? '') : ''}`.trim()],
+});
+// Po kolei, bo symulator iPhone'a potrzebuje całej maszyny dla siebie.
+const seats: Seat[] = [];
+for (const player of kinds) {
+  const kind = kindOf(player);
+  const name = player.split(':')[1] ?? (NAMES[kind] as string);
+  const photos = `zdjecia/${name}`;
+  mkdirSync(photos, { recursive: true });
+  try {
+    seats.push({ name, device: await connect(kind, photos) });
+  } catch (error) {
+    seats.push({ name, failed: failed(name, error) });
+    // Własny pokój bez kompletu nie ruszy, więc nie ma na co czekać.
+    if (!link.includes('#')) break;
+  }
+}
+const complete = link.includes('#') || seats.every((seat) => seat.device);
 const reports = await Promise.all(
-  kinds.map(async (player, i): Promise<Report> => {
-    const kind = kindOf(player);
-    const name = player.split(':')[1] ?? (NAMES[kind] as string);
-    const photos = `zdjecia/${name}`;
-    mkdirSync(photos, { recursive: true });
-    let device: Device | undefined;
+  seats.map(async ({ name, device, failed: report }, i): Promise<Report> => {
     try {
-      device = await connect(kind, photos);
-      const report = await play(device, {
+      if (report || !device) return report ?? failed(name, 'brak urządzenia');
+      if (!complete) return failed(name, 'partia odwołana, bo zabrakło urządzenia');
+      const played = await play(device, {
         link: i === 0 ? link : await room,
         name,
         minutes,
@@ -50,16 +75,10 @@ const reports = await Promise.all(
         wait: Number(process.env.WAIT ?? 10),
         onRoom,
       });
-      report.problems.push(...(await holdSecret(device, link)));
-      return report;
+      played.problems.push(...(await holdSecret(device, link)));
+      return played;
     } catch (error) {
-      return {
-        name,
-        browser: '',
-        result: '',
-        seen: [],
-        problems: [`${error} ${error instanceof Error ? (error.cause ?? '') : ''}`.trim()],
-      };
+      return failed(name, error);
     } finally {
       await device?.close().catch(() => {});
     }
