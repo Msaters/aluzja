@@ -68,8 +68,9 @@ const reports = await Promise.all(
     try {
       if (report || !device) return report ?? failed(name, 'brak urządzenia');
       if (!complete) return failed(name, 'partia odwołana, bo zabrakło urządzenia');
+      // Przed partią, bo po powrocie z innej aplikacji Android nie podaje już miejsca przycisku.
+      const problems = await holdSecret(device, link).catch((error) => [`${error}`]);
       if (process.env.BEZ_PARTII) {
-        const problems = await holdSecret(device, link);
         return { name, browser: '', result: 'tylko przycisk z sekretem', seen: [], problems };
       }
       const played = await play(device, {
@@ -80,7 +81,7 @@ const reports = await Promise.all(
         wait: Number(process.env.WAIT ?? 10),
         onRoom,
       });
-      played.problems.push(...(await holdSecret(device, link)));
+      played.problems.push(...problems);
       return played;
     } catch (error) {
       return failed(name, error);
