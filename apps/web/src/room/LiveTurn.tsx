@@ -99,7 +99,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
 
   return (
     <Screen team={team} wide>
-      <div className={ui.columns}>
+      <div className={`${ui.columns} ${ui.roomy}`}>
         <div className={ui.column}>
           <div className={s.top}>
             <span>{text.round(view.round)}</span>

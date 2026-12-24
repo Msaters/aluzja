@@ -20,7 +20,7 @@ export function Result({ view, send }: ResultProps) {
   const result = view.results.at(-1);
   return (
     <Screen wide>
-      <div className={ui.columns}>
+      <div className={`${ui.columns} ${ui.roomy}`}>
         <div className={ui.column}>
           <span className={ui.muted}>{text.round(view.round)}</span>
           <Heading title={text.resultTitle}>{text.resultLead}</Heading>
