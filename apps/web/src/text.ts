@@ -321,6 +321,10 @@ export const installing: readonly GuideEntry[] = [
     body: 'Otwórz menu z trzema kropkami, a w nim „Przesyłaj, zapisuj i udostępniaj”. Wybierz „Zainstaluj stronę jako aplikację”.',
   },
   {
+    title: 'Windows, Brave',
+    body: 'Wybierz ikonę instalacji po prawej stronie paska adresu. Jeśli jej nie widać, otwórz menu z trzema kreskami i znajdź instalację tam, gdzie zapisuje się i udostępnia strony.',
+  },
+  {
     title: 'Windows, Edge',
     body: 'Otwórz menu z trzema kropkami, a w nim „Więcej narzędzi” i „Aplikacje”. Wybierz „Zainstaluj tę witrynę jako aplikację”.',
   },
