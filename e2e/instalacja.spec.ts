@@ -1,7 +1,8 @@
-import { expect, type Page, test } from '@playwright/test';
+import { devices, expect, type Page, test } from '@playwright/test';
 import { button, checkScreen, title } from './telefony';
 
 const INSTALL = 'Zainstaluj na tym urządzeniu';
+const INSTALLED = 'Gra jest już zainstalowana';
 
 test('opis aplikacji ma nazwę, własne okno i ikony w podanych rozmiarach', async ({ page }) => {
   await page.goto('/');
@@ -50,6 +51,8 @@ test('po pierwszej wizycie gra na jednym urządzeniu działa bez internetu', asy
   expect(errors).toEqual([]);
 });
 
+const openApp = (page: Page) => page.getByRole('link', { name: 'Otwórz w aplikacji' });
+
 /** Podstawia `navigator.install` z nowych przeglądarek albo go usuwa, żeby sprawdzić starsze. */
 const withInstall = (page: Page, how: 'brak' | 'zgoda' | 'zamknięte' | 'odmowa') =>
   page.addInitScript((how) => {
@@ -76,6 +79,7 @@ test('jedno kliknięcie od razu otwiera okienko instalacji', async ({ page }) =>
   await button(page, INSTALL).dblclick();
   await expect(page.locator('body')).toHaveAttribute('data-asked', '1');
   await expect(button(page, INSTALL)).toHaveCount(0);
+  await expect(button(page, INSTALLED)).toBeVisible();
   await expect(title(page)).toHaveText('Aluzja');
 });
 
@@ -95,7 +99,66 @@ test('gdy przeglądarka odmawia okienka, gra tłumaczy krok po kroku', async ({ 
   await page.goto('/');
   await button(page, INSTALL).click();
   await expect(title(page)).toHaveText(INSTALL);
-  await expect(page.getByText('iPhone i iPad')).toBeVisible();
+  await expect(page.getByRole('term')).toHaveText(['Android', 'Co to daje']);
+});
+
+test('instrukcja dotyczy tylko tej przeglądarki, w której ktoś gra', async ({ browser }) => {
+  const agents = {
+    'iPhone i iPad': devices['iPhone 15'].userAgent,
+    Android: devices['Pixel 7'].userAgent,
+    Firefox: devices['Desktop Firefox'].userAgent,
+    Edge: devices['Desktop Edge'].userAgent,
+    'Safari na Macu': devices['Desktop Safari'].userAgent,
+    Brave: devices['Desktop Chrome'].userAgent,
+  };
+  for (const [name, userAgent] of Object.entries(agents)) {
+    const context = await browser.newContext({ userAgent, hasTouch: false });
+    const page = await context.newPage();
+    await withInstall(page, 'brak');
+    if (name === 'Brave')
+      await page.addInitScript(() => Object.defineProperty(navigator, 'brave', { value: {} }));
+    await page.goto('/');
+    await button(page, INSTALL).click();
+    await expect(page.getByRole('term')).toHaveText([name, 'Co to daje']);
+    await context.close();
+  }
+});
+
+test('zainstalowaną grę przycisk otwiera, a nie instaluje drugi raz', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    userAgent: devices['Desktop Chrome'].userAgent,
+  });
+  await context.addInitScript(() =>
+    Object.defineProperty(navigator, 'getInstalledRelatedApps', { value: async () => [{}] }),
+  );
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(button(page, INSTALL)).toHaveCount(0);
+  await checkScreen(page);
+  // Przeglądarka testowa nie ma okna gry, więc link otwiera się w karcie i mówi, gdzie jest ikona.
+  const opened = context.waitForEvent('page');
+  await openApp(page).click();
+  const tab = await opened;
+  await expect(title(tab)).toHaveText(INSTALLED);
+  await expect(tab).toHaveURL('/');
+  await checkScreen(tab);
+  await button(tab, 'Wróć').click();
+  await expect(title(tab)).toHaveText('Aluzja');
+  await context.close();
+});
+
+test('na Androidzie zainstalowana gra wskazuje ikonę na ekranie głównym', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'getInstalledRelatedApps', { value: async () => [{}] }),
+  );
+  await page.goto('/');
+  await button(page, INSTALLED).click();
+  await expect(title(page)).toHaveText(INSTALLED);
+  await expect(page.getByText(/na ekranie głównym/)).toBeVisible();
 });
 
 test('w starszej przeglądarce przycisk pojawia się, gdy pozwoli ona na instalację', async ({
