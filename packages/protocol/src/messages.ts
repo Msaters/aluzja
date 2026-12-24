@@ -1,0 +1,46 @@
+import type { Action, ErrorCode, View } from '@przeciek/engine';
+
+/** Te akcje wykonuje sam serwer albo mają własny komunikat. */
+type ServerAction = 'join' | 'setConnected' | 'replaceInformer' | 'timeout';
+type WithoutId<T> = T extends { id: string } ? Omit<T, 'id'> : never;
+
+/** Ruch w grze. Kto go wykonuje, serwer wie z połączenia, więc klient nie podaje `id`. */
+export type GameMessage = WithoutId<Exclude<Action, { type: ServerAction }>>;
+
+export type ClientMessage =
+  | { type: 'join'; name: string }
+  /** Powrót na swoje miejsce z tokenem otrzymanym przy dołączaniu. */
+  | { type: 'resume'; token: string }
+  | GameMessage;
+
+export type ServerError =
+  | ErrorCode
+  | 'bad_message'
+  /** Najpierw trzeba dołączyć albo wrócić z tokenem. */
+  | 'not_joined'
+  | 'unknown_token';
+
+export type ServerMessage =
+  /** Token zostaje w przeglądarce gracza i nie trafia do nikogo innego. */
+  | { type: 'joined'; token: string }
+  /** `now` to zegar serwera, z którego klient liczy czas do `view.deadline`. */
+  | { type: 'view'; view: View; now: number }
+  | { type: 'error'; error: ServerError; about: ClientMessage['type'] | null };
+
+/** Odpowiedź na `POST /api/rooms`. */
+export interface CreatedRoom {
+  readonly code: string;
+}
+
+/** Powody zamknięcia połączenia, po których klient nie powinien łączyć się ponownie. */
+export const CLOSE = {
+  left: 4000,
+  roomNotFound: 4004,
+  roomExpired: 4010,
+  tooManyConnections: 4013,
+  tooFast: 4029,
+} as const;
+
+/** Klient wysyła `PING`, a serwer odpowiada `PONG` bez wybudzania pokoju. */
+export const PING = 'ping';
+export const PONG = 'pong';
