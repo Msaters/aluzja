@@ -24,6 +24,7 @@ jobs:
     timeout-minutes: 25
     env:
       IMAGE: system-images;android-36;google_apis;x86_64
+      ANDROID_AVD_HOME: /home/runner/.android/avd
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -36,16 +37,17 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          tools=$ANDROID_HOME/cmdline-tools/latest/bin
-          (yes || true) | $tools/sdkmanager "$IMAGE" emulator platform-tools > /dev/null
-          echo no | $tools/avdmanager create avd --name telefon --package "$IMAGE" --device pixel_7
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p "$ANDROID_AVD_HOME"
+          (yes || true) | sdkmanager "$IMAGE" emulator platform-tools > /dev/null
+          echo no | avdmanager create avd --name telefon --package "$IMAGE" --device pixel_7
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          nohup $ANDROID_HOME/emulator/emulator -avd telefon -no-window -gpu swiftshader_indirect \
+          nohup emulator -avd telefon -no-window -gpu swiftshader_indirect \
             -no-audio -no-boot-anim -no-snapshot -memory 4096 > emulator.log 2>&1 &
-          timeout 400 $ANDROID_HOME/platform-tools/adb wait-for-device shell \
+          timeout 300 adb wait-for-device shell \
             'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-          $ANDROID_HOME/platform-tools/adb shell settings put secure show_ime_with_hard_keyboard 1
-          $ANDROID_HOME/platform-tools/adb shell dumpsys package com.android.chrome | grep versionName | head -1
+          adb shell settings put secure show_ime_with_hard_keyboard 1
+          adb shell dumpsys package com.android.chrome | grep versionName | head -1
       - run: node e2e/urzadzenia/graj.ts "$LINK" android
       - if: always()
         run: tail -20 emulator.log

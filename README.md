@@ -37,6 +37,18 @@ Na jednym komputerze wystarczą dwa okna przeglądarki, każde z innym imieniem.
 
 Na stronie startowej jest „Zainstaluj na tym urządzeniu”. Przeciek dostaje wtedy ikonę i własne okno, a gra na jednym urządzeniu działa bez internetu. Zajmuje się tym `apps/web/src/sw.js`, który istnieje tylko w zbudowanej grze: `npm run build`, a potem `npm run preview -w @przeciek/web`.
 
+### Próba na emulatorach
+
+W zakładce Actions na GitHubie jest zadanie „Urządzenia”. Podajesz link do pokoju, a dołączają do niego i grają do końca: Chrome na emulatorze Androida, Safari na symulatorze iPhone'a i na Macu oraz Edge i Firefox na Windowsie. Zdjęcia ekranów i raport są potem w wynikach zadania.
+
+Pokój trzeba założyć wcześniej, ustawić w nim „Przez internet” i zacząć partię, gdy wszyscy dojdą. Może to zrobić człowiek na własnym telefonie albo ten sam program:
+
+```sh
+PLAYERS=6 node e2e/urzadzenia/graj.ts https://przeciek.przeciek.workers.dev/ chrome
+```
+
+Jedna próba na wszystkich urządzeniach zużywa około 1 USD z 12 USD, które GitHub daje co miesiąc za darmo, dlatego nie uruchamia się sama.
+
 ### Adres w internecie
 
 Gra działa pod adresem [przeciek.przeciek.workers.dev](https://przeciek.przeciek.workers.dev), na darmowym planie [Cloudflare](https://dash.cloudflare.com). Każda zmiana na gałęzi `main` sama tam trafia, bo repo jest połączone z kontem (Workers & Pages → Create application → GitHub). Ustawienia projektu:

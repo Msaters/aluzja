@@ -180,7 +180,8 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 - [x] Wybór trybu i limitu czasu w lobby
 - [x] Tropy, typowanie, przechwytywanie i odsłonięcie
 - [x] Narada redakcji (czat), dogrywka i koniec gry
-- [x] Krótkie „Jak grać?”
+- [x] „Zasady w skrócie” na stronie startowej, przy dołączaniu i w lobby
+- [x] Dziennik jak na papierowej karcie: tropy obu redakcji, nasz typ, prawdziwy numer oraz plusy i minusy
 - [x] Teksty w jednym pliku, żeby później łatwo dodać angielski
 
 **Gotowe, gdy** całą partię da się rozegrać ręcznie na telefonie i komputerze.

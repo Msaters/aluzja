@@ -92,9 +92,13 @@ export async function play(
     onRoom?.(room);
     // Kto nie zdąży dojść, ten nie gra, ale pozostali nie czekają bez końca.
     const patience = Date.now() + wait * 60_000;
-    while ((await device.count('//section//li')) < players && Date.now() < patience)
+    let here = 1;
+    while (here < players && Date.now() < patience) {
       await sleep(1_000);
-    log(`w pokoju osób: ${await device.count('//section//li')}`);
+      const now = await device.count('//section//li');
+      if (now !== here) log(`w pokoju osób: ${now}`);
+      here = now;
+    }
     await device.photo('3-komplet');
     await device.click(button('Zaczynamy'));
   }
