@@ -8,6 +8,7 @@ import {
   currentBrowser,
   missedApp,
   OPEN_APP,
+  opensApp,
   useInstall,
   waitsForPrompt,
 } from './install';
@@ -144,10 +145,9 @@ export function App() {
         label: text.install,
         onClick: () => askToInstall().then((asked) => asked || showGuide()),
       };
-    // Na Androidzie link z tej samej strony zostaje w przeglądarce, więc od razu mówimy o ikonie.
-    return currentBrowser() === 'android'
-      ? { label: text.installed, onClick: showGuide }
-      : { label: text.openApp, href: OPEN_APP };
+    return opensApp()
+      ? { label: text.openApp, href: OPEN_APP }
+      : { label: text.installed, onClick: showGuide };
   };
 
   const seat = loadSeat();
@@ -187,7 +187,11 @@ export function App() {
   }
   if (place === 'install' && installState === 'installed')
     return (
-      <Guide title={text.installed} entries={[installedHow]} onBack={() => setPlace('start')} />
+      <Guide
+        title={text.installed}
+        entries={[installedHow(currentBrowser())]}
+        onBack={() => setPlace('start')}
+      />
     );
   if (place === 'install')
     return (

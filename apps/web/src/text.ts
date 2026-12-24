@@ -357,10 +357,15 @@ export interface GuideEntry {
   readonly body: string;
 }
 
-export const installedHow: GuideEntry = {
+export const installedHow = (browser: Browser): GuideEntry => ({
   title: 'Jak ją otworzyć',
-  body: 'Kliknij ikonę Aluzji na pulpicie, w menu Start albo na ekranie głównym telefonu.',
-};
+  body:
+    browser === 'android'
+      ? 'Stuknij ikonę Aluzji na ekranie głównym telefonu.'
+      : browser === 'brave'
+        ? 'Kliknij kwadrat ze strzałką po prawej stronie paska adresu. Możesz też wybrać ikonę Aluzji na pulpicie albo w menu Start.'
+        : 'Kliknij ikonę Aluzji na pulpicie albo w menu Start.',
+});
 
 export const installWhy: GuideEntry = {
   title: 'Co to daje',
