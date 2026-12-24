@@ -616,8 +616,8 @@
   :global([data-style="stol"]) .round [data-part="stage"] > form {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: min(100% + 60px, 560px);
-    margin-inline: -30px;
+    width: min(100% + 24px, 520px);
+    margin-inline: -12px;
     flex: none;
   }
 
