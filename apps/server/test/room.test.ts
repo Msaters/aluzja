@@ -35,7 +35,8 @@ it('odrzuca żądania, które nie pasują do API', async () => {
 it('ogranicza zakładanie pokoi z jednego adresu', async () => {
   const address = newAddress();
   const statuses: number[] = [];
-  for (let i = 0; i < 32; i++)
+  // Limit liczy się od zera z każdą minutą zegarową, a ta może się zacząć w trakcie testu.
+  while (statuses.at(-1) !== 429 && statuses.length < 61)
     statuses.push((await request('/api/rooms', { method: 'POST' }, address)).status);
   expect(statuses.slice(0, 30).every((s) => s === 201)).toBe(true);
   expect(statuses.at(-1)).toBe(429);

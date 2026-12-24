@@ -34,8 +34,10 @@ it('odrzuca słowa spoza listy, powtórki i śmieci, niczego nie zapisując', as
 it('ogranicza liczbę ocen z jednego adresu', async () => {
   const address = newAddress();
   const statuses: number[] = [];
-  for (let i = 0; i < 32; i++)
+  // Limit to 30 na minutę zegarową. Gdy w trakcie testu zacznie się nowa minuta, liczy się od zera,
+  // więc odmowa przychodzi najpóźniej przy 61. próbie.
+  while (statuses.at(-1) !== 429 && statuses.length < 61)
     statuses.push((await rate([{ word: 'zegar', good: true }], address)).status);
-  expect(statuses.at(0)).toBe(204);
+  expect(statuses.slice(0, 30)).toEqual(Array(30).fill(204));
   expect(statuses.at(-1)).toBe(429);
 });
