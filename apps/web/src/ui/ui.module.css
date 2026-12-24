@@ -10,8 +10,12 @@
 }
 
 @media (min-width: 900px) {
+  .screen {
+    justify-content: safe center;
+  }
+
   .screen[data-wide="true"] {
-    max-width: 960px;
+    max-width: 1040px;
   }
 }
 
@@ -52,7 +56,7 @@
   border: 1px solid var(--ink);
   border-radius: var(--radius);
   background: var(--ink);
-  color: var(--ground);
+  color: var(--on-ink);
   font: 600 17px var(--font);
   cursor: pointer;
 }
@@ -206,12 +210,47 @@
   user-select: none;
 }
 
+/* Zakryte pola czekają dokładnie tam, gdzie po chwili pojawi się sekret. */
 .covered {
   display: grid;
-  place-items: center;
-  border: 2px dashed var(--control-line);
-  border-radius: 16px;
-  color: var(--muted);
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+
+.covered > * {
+  grid-area: 1 / 1;
+}
+
+.covered .list {
+  opacity: 0.32;
+}
+
+/* Na Stole zakryte pola to rewersy kart. */
+:global([data-style="stol"]) .covered .list {
+  opacity: 1;
+}
+
+:global([data-style="stol"]) .covered .list > li {
+  border: 5px solid var(--card);
+  background: color-mix(in srgb, var(--team) 80%, var(--ground));
+}
+
+:global([data-style="stol"][data-mode="dark"]) .covered .list > li {
+  background: color-mix(in srgb, var(--team) 34%, var(--ground));
+}
+
+.covered > p {
+  display: flex;
+  z-index: 1;
+  align-items: center;
+  place-self: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 24px;
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .holdButton {
@@ -244,7 +283,7 @@
   gap: 16px;
   padding: 10px 20px;
   border-radius: var(--radius);
-  background: var(--k);
+  background: var(--k, var(--control-line));
   color: var(--on-k);
 }
 
@@ -273,12 +312,12 @@
   overflow-wrap: anywhere;
 }
 
-/* Skupienie: tematy to te same cztery pola, w które potem się stuka. */
-:global([data-style="skupienie"]) .list[data-what="topics"] {
+/* Te same cztery pola, w które potem się stuka. */
+.list[data-what="topics"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-:global([data-style="skupienie"]) .list[data-what="topics"] > li {
+.list[data-what="topics"] > li {
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
@@ -286,7 +325,7 @@
   padding: 14px;
 }
 
-:global([data-style="skupienie"]) .list[data-what="topics"] .word {
+.list[data-what="topics"] .word {
   font-size: 22px;
 }
 
@@ -332,7 +371,7 @@
   flex: 1;
   height: 6px;
   border-radius: 3px;
-  background: var(--quiet);
+  background: color-mix(in srgb, var(--team) 24%, transparent);
 }
 
 .pips > i[data-on="true"] {
@@ -352,10 +391,11 @@
   gap: 12px;
 }
 
+/* Osobne przyciski, które mogą się zawijać. */
 .choices {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .choice {
@@ -366,7 +406,7 @@
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
-  font: 600 17px var(--font);
+  font: 600 16px var(--font);
   cursor: pointer;
 }
 
@@ -374,6 +414,33 @@
   border-color: var(--team);
   background: var(--team);
   color: var(--on-team);
+}
+
+/* Krótkie opcje w jednym rzędzie, jak przełącznik. */
+.choices[data-joined="true"] {
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--quiet);
+}
+
+.choices[data-short="true"] .choice {
+  font-size: 17px;
+}
+
+.choices[data-joined="true"] .choice {
+  flex: 1 1 auto;
+  padding: 0 clamp(4px, 2vw, 14px);
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.choices[data-joined="true"] .choice[aria-pressed="true"] {
+  background: var(--team);
 }
 
 .setting {
@@ -384,12 +451,121 @@
 
 .setting h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
+  line-height: 1.3;
+}
+
+.setting > .muted {
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .setting .choices {
   margin-top: 8px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.group > * {
+  padding: 18px;
+}
+
+.group > * + * {
+  border-top: 1px solid var(--line);
+}
+
+/* Mniej ważne przyciski w jednym rzędzie. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
+}
+
+.links > section {
+  flex-basis: 100%;
+}
+
+/* Kolumny ustawień: na telefonie jedna pod drugą. */
+.columns,
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+  }
+
+  .column {
+    gap: 20px;
+  }
+
+  /* Bez drugiej kolumny pierwsza zostaje na środku. */
+  .columns > .column:only-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Same cyfry stoją obok opisu. */
+  .setting:has(> .choices[data-short="true"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 20px;
+    align-items: center;
+  }
+
+  .setting > .choices[data-short="true"] {
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 0;
+  }
+}
+
+.bar {
+  margin: -12px 0 -20px -12px;
+}
+
+.actionBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: auto -24px calc(-1 * max(24px, env(safe-area-inset-bottom)));
+  padding: 12px 24px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--ground);
+}
+
+.actionBar .muted {
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .actionBar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    padding-block: 14px;
+  }
+
+  .actionBar .button {
+    width: auto;
+    min-width: 260px;
+  }
 }
 
 .form {
@@ -397,6 +573,33 @@
   flex: 1;
   flex-direction: column;
   gap: 16px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Napis między dwiema drogami, z linią po obu stronach. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 -4px;
+  color: var(--muted);
+}
+
+.or::before,
+.or::after {
+  flex: 1;
+  height: 1px;
+  background: var(--control-line);
+  content: "";
+}
+
+.center {
+  text-align: center;
 }
 
 .field {

@@ -41,14 +41,17 @@ export function Join({
 
   return (
     <Screen>
+      <div className={ui.bar}>
+        <LinkButton onClick={onBack}>{text.back}</LinkButton>
+      </div>
       <Heading title={text.room.title}>{invited ? text.room.invited : text.room.lead}</Heading>
       {onReturn && (
-        <div className={ui.form}>
+        <div className={ui.stack}>
           <Button onClick={onReturn}>{text.room.toSeat}</Button>
           <p className={ui.muted}>{text.room.orAsNew}</p>
         </div>
       )}
-      <form className={ui.form} onSubmit={submit}>
+      <form className={ui.stack} onSubmit={submit}>
         <label className={ui.field}>
           {text.room.name}
           <input
@@ -69,7 +72,7 @@ export function Join({
             >
               {text.room.create}
             </Button>
-            <p className={ui.muted}>{text.room.or}</p>
+            <p className={ui.or}>{text.room.or}</p>
           </>
         )}
         <label className={ui.field}>
@@ -94,8 +97,9 @@ export function Join({
           {text.room.join}
         </Button>
       </form>
-      <HowTo />
-      <LinkButton onClick={onBack}>{text.back}</LinkButton>
+      <div className={ui.center}>
+        <HowTo />
+      </div>
     </Screen>
   );
 }

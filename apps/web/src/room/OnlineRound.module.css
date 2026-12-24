@@ -149,7 +149,7 @@
 
 .outcomes li[data-scored="true"] {
   background: var(--ink);
-  color: var(--ground);
+  color: var(--on-ink);
   font-weight: 600;
 }
 

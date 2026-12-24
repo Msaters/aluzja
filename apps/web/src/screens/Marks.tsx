@@ -9,6 +9,7 @@ import {
 import { text } from '../text';
 import { teamNamesOf } from '../themes';
 import { useTeamNames, useWording } from '../ui/theme';
+import { Tick } from '../ui/ui';
 import s from './Marks.module.css';
 
 /** Poprawka wyniku jednego układu. */
@@ -29,16 +30,7 @@ interface MarkProps {
 function Mark({ on, label, note, onToggle }: MarkProps) {
   return (
     <button type="button" className={s.mark} aria-pressed={on} onClick={onToggle}>
-      <svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true">
-        <path
-          d="M4 10.5l4 4 8-9"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <Tick />
       <span>
         <strong>{label}</strong>
         <small>{note}</small>

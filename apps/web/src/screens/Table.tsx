@@ -55,46 +55,53 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
   const names = useTeamNames();
   const counted = view.rules.scoring === 'guesses';
   return (
-    <Screen>
-      <span>{text.round(view.round)}</span>
-      <Heading title={text.tableTitle(names[view.active])}>
-        {counted && !waitsForGuess
-          ? text.tableReady
-          : rivalsGuess(view)
-            ? words.tableBoth(names[view.active])
-            : words.tableAlone(names[view.active])}
-      </Heading>
-      <div className={ui.pair}>
-        {TEAMS.map((team) => (
-          <ScoreCard key={team} team={team} view={view}>
-            <div className={s.peeks}>
-              {(team === view.active ? PEEKS : PEEKS.slice(0, 1)).map((what) => (
-                <button
-                  type="button"
-                  key={what}
-                  className={s.peek}
-                  onClick={() => send({ type: 'peek', what, team })}
-                >
-                  {what === 'topics' ? text.peekTopics : text.peekCode}
-                </button>
-              ))}
-            </div>
-          </ScoreCard>
-        ))}
-      </div>
-      {view.results.length > 0 && <History results={view.results} />}
-      <div className={ui.actions}>
-        {counted ? (
-          <Button onClick={() => send({ type: waitsForGuess ? 'openGuesses' : 'reveal' })}>
-            {waitsForGuess ? text.openGuesses : text.reveal}
-          </Button>
-        ) : (
-          <TurnEnd view={view} send={send} />
-        )}
-        <Button ghost onClick={() => send({ type: 'openSettings' })}>
-          {text.settingsTitle}
-        </Button>
-        <ConfirmLink label={text.quit} ask={text.quitAsk} onYes={onQuit} />
+    <Screen wide>
+      <div className={ui.columns}>
+        <div className={ui.column}>
+          <span className={s.round}>{text.round(view.round)}</span>
+          <Heading title={text.tableTitle(names[view.active])}>
+            {counted && !waitsForGuess
+              ? text.tableReady
+              : rivalsGuess(view)
+                ? words.tableBoth(names[view.active])
+                : words.tableAlone(names[view.active])}
+          </Heading>
+          <div className={ui.pair}>
+            {TEAMS.map((team) => (
+              <ScoreCard key={team} team={team} view={view}>
+                <div className={s.peeks}>
+                  {(team === view.active ? PEEKS : PEEKS.slice(0, 1)).map((what) => (
+                    <button
+                      type="button"
+                      key={what}
+                      className={s.peek}
+                      onClick={() => send({ type: 'peek', what, team })}
+                    >
+                      {what === 'topics' ? text.peekTopics : text.peekCode}
+                    </button>
+                  ))}
+                </div>
+              </ScoreCard>
+            ))}
+          </div>
+          {view.results.length > 0 && <History results={view.results} />}
+        </div>
+        <div className={ui.column}>
+          {' '}
+          <div className={ui.actions}>
+            {counted ? (
+              <Button onClick={() => send({ type: waitsForGuess ? 'openGuesses' : 'reveal' })}>
+                {waitsForGuess ? text.openGuesses : text.reveal}
+              </Button>
+            ) : (
+              <TurnEnd view={view} send={send} />
+            )}
+            <Button ghost onClick={() => send({ type: 'openSettings' })}>
+              {text.settingsTitle}
+            </Button>
+            <ConfirmLink label={text.quit} ask={text.quitAsk} onYes={onQuit} />
+          </div>
+        </div>
       </div>
     </Screen>
   );

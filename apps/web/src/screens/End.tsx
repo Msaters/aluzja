@@ -2,6 +2,7 @@ import { MAX_CLUE_LENGTH, TEAMS, type Team, type View } from '@przeciek/engine';
 import type { ReactNode } from 'react';
 import { HAS_SERVER } from '../server';
 import { text } from '../text';
+import { Icon } from '../ui/Icon';
 import { useTeamNames, useWording } from '../ui/theme';
 import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import s from './End.module.css';
@@ -57,35 +58,41 @@ export function Finished({ view, topics, children }: FinishedProps) {
   const { winner } = view;
   const decided = winner === 'morning' || winner === 'evening';
   return (
-    <Screen team={decided ? winner : undefined}>
-      <Heading title={decided ? text.won(names[winner]) : winner ? text.draw : text.over}>
-        {decided && `${words.wonStory} `}
-        {text.afterRounds(view.round)}
-      </Heading>
-      {view.rules.scoring !== 'none' && (
-        <div className={ui.pair}>
-          {TEAMS.map((team) => (
-            <ScoreCard key={team} team={team} view={view} />
-          ))}
-        </div>
-      )}
-      <section className={s.secrets}>
-        <p className={ui.muted}>{text.secretTopics}</p>
-        <div className={ui.pair}>
-          {TEAMS.map((team) => (
-            <div key={team} className={`${ui.card} ${s.topics}`}>
-              <TeamLabel team={team} />
-              <ol>
-                {topics[team]?.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ol>
-            </div>
-          ))}
-        </div>
-        {HAS_SERVER && <RateWords words={TEAMS.flatMap((team) => topics[team] ?? [])} />}
-      </section>
-      <div className={ui.actions}>{children}</div>
-    </Screen>
+    <main className={s.end} data-team={decided ? winner : undefined}>
+      <header className={s.hero}>
+        <Icon name={decided ? 'trophy' : 'book'} />
+        <h1>{decided ? text.won(names[winner]) : winner ? text.draw : text.over}</h1>
+        {decided && <p>{words.wonStory}</p>}
+        <p>{text.afterRounds(view.round)}</p>
+        {view.rules.scoring !== 'none' && (
+          <div className={ui.pair}>
+            {TEAMS.map((team) => (
+              <ScoreCard key={team} team={team} view={view} />
+            ))}
+          </div>
+        )}
+      </header>
+      <div className={s.rest}>
+        <section className={s.secrets} aria-label={text.secretTopics}>
+          <h2>{text.secretTopics}</h2>
+          <div className={ui.pair}>
+            {TEAMS.map((team) => (
+              <div key={team} className={s.topics} data-team={team}>
+                <TeamLabel team={team} />
+                <ol>
+                  {topics[team]?.map((t, i) => (
+                    <li key={t} data-n={i + 1}>
+                      {t}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+          {HAS_SERVER && <RateWords words={TEAMS.flatMap((team) => topics[team] ?? [])} />}
+        </section>
+        <div className={ui.actions}>{children}</div>
+      </div>
+    </main>
   );
 }

@@ -30,7 +30,7 @@ export function PassDevice({ what, team, peek, view, send }: PassDeviceProps) {
       >
         {what === 'topics' ? text.topicsLead : codeLead}
       </Heading>
-      <HoldToReveal onSeen={() => setSeen(true)}>
+      <HoldToReveal count={what === 'topics' ? 4 : 3} onSeen={() => setSeen(true)}>
         <SecretList what={what} team={team} view={view} />
       </HoldToReveal>
       <Button disabled={!seen && !peek} onClick={() => send({ type: 'handOver' })}>

@@ -1,10 +1,29 @@
+import type { ReactNode } from 'react';
 import type { Session } from '../game/session';
 import { type GuideEntry, text } from '../text';
+import { Icon, type IconName } from '../ui/Icon';
 import { LookLink } from '../ui/LookSetting';
-import { Button, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { Button, Heading, Screen, ui } from '../ui/ui';
 import { Entries } from './Entries';
 import { HowTo } from './HowTo';
 import s from './Start.module.css';
+
+interface TileProps {
+  n: number;
+  icon: IconName;
+  onClick: () => void;
+  children: ReactNode;
+}
+
+/** Te same cztery pola co w grze: kolory w Skupieniu, a karty na Stole. */
+function Tile({ n, icon, onClick, children }: TileProps) {
+  return (
+    <button type="button" className={s.tile} data-n={n} onClick={onClick}>
+      <Icon name={icon} />
+      <span>{children}</span>
+    </button>
+  );
+}
 
 interface StartProps {
   saved: Session | null;
@@ -22,35 +41,55 @@ interface StartProps {
 export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onInstall }: StartProps) {
   const unfinished = saved && saved.step.kind !== 'finished' ? saved : null;
   return (
-    <Screen>
+    <main className={s.start}>
       <header className={s.intro}>
         <h1 className={s.name}>{text.title}</h1>
         <p className={s.lead}>{text.lead}</p>
         <p className={ui.muted}>{text.startNote}</p>
-        <HowTo big />
-      </header>
-      <div className={ui.actions}>
-        {unfinished && (
-          <>
-            <p className={ui.muted}>{text.resumeNote(unfinished.state.round)}</p>
-            <Button onClick={onResume}>{text.resume}</Button>
-          </>
+        {(unfinished || (seatIn && onRoom)) && (
+          <div className={s.back}>
+            {unfinished && (
+              <>
+                <p className={ui.muted}>{text.resumeNote(unfinished.state.round)}</p>
+                <Button onClick={onResume}>{text.resume}</Button>
+              </>
+            )}
+            {seatIn && onRoom && <Button onClick={onReturn}>{text.room.comeBack(seatIn)}</Button>}
+          </div>
         )}
-        {seatIn && onRoom && <Button onClick={onReturn}>{text.room.comeBack(seatIn)}</Button>}
-        <div className={s.doors}>
-          <button type="button" onClick={onNew}>
-            {text.newGame}
+        {onInstall && (
+          <button type="button" className={s.install} onClick={onInstall}>
+            {text.install}
           </button>
+        )}
+      </header>
+      <div className={s.table}>
+        <div className={s.tiles}>
+          <Tile n={1} icon="phone" onClick={onNew}>
+            {text.newGame}
+          </Tile>
           {onRoom && (
-            <button type="button" onClick={onRoom}>
+            <Tile n={2} icon="devices" onClick={onRoom}>
               {text.newRoom}
-            </button>
+            </Tile>
           )}
+          <HowTo
+            trigger={(open) => (
+              <Tile n={3} icon="question" onClick={open}>
+                <small>{text.newHere}</small> {text.howTo}
+              </Tile>
+            )}
+          />
+          <LookLink
+            trigger={(open) => (
+              <Tile n={4} icon="palette" onClick={open}>
+                {text.look.change}
+              </Tile>
+            )}
+          />
         </div>
-        <LookLink />
-        {onInstall && <LinkButton onClick={onInstall}>{text.install}</LinkButton>}
       </div>
-    </Screen>
+    </main>
   );
 }
 

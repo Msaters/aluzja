@@ -3,7 +3,7 @@ import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
 import { RulesForm } from '../screens/Settings';
 import { text } from '../text';
-import { Button, Heading, Screen, ui } from '../ui/ui';
+import { ActionBar, Button, Group, Heading, Screen, ui } from '../ui/ui';
 import { TimerSetting } from './TimerSetting';
 
 interface RoomSettingsProps {
@@ -20,20 +20,26 @@ export function RoomSettings({ view, send, theme = view.rules.theme, onDone }: R
   // który jeszcze nie wrócił.
   const [rules, setRules] = useState({ ...view.rules, theme });
   return (
-    <Screen>
+    <Screen wide>
       <Heading title={text.settingsTitle} />
-      <RulesForm
-        rules={rules}
-        online={view.mode === 'online'}
-        onChange={(next) => {
-          if (send({ type: 'setRules', rules: next })) setRules(next);
-        }}
-      />
-      {/* Przez internet czas wybiera się od razu w lobby. */}
-      {view.phase === 'lobby' && view.mode === 'live' && <TimerSetting view={view} send={send} />}
-      <div className={ui.actions}>
-        <Button onClick={onDone}>{text.room.done}</Button>
+      <div className={`${ui.columns} ${ui.column}`}>
+        <RulesForm
+          rules={rules}
+          online={view.mode === 'online'}
+          onChange={(next) => {
+            if (send({ type: 'setRules', rules: next })) setRules(next);
+          }}
+        />
+        {/* Przez internet czas wybiera się od razu w lobby. */}
+        {view.phase === 'lobby' && view.mode === 'live' && (
+          <Group>
+            <TimerSetting view={view} send={send} />
+          </Group>
+        )}
       </div>
+      <ActionBar>
+        <Button onClick={onDone}>{text.room.done}</Button>
+      </ActionBar>
     </Screen>
   );
 }

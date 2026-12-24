@@ -17,7 +17,7 @@ import { ThemeSetting } from '../screens/ThemeSetting';
 import { text } from '../text';
 import { LookSetting } from '../ui/LookSetting';
 import { useTeamNames, useWording } from '../ui/theme';
-import { Button, ConfirmLink, Heading, Screen, TeamLabel, ui } from '../ui/ui';
+import { ActionBar, Button, ConfirmLink, Group, Heading, Screen, TeamLabel, ui } from '../ui/ui';
 import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
 import { inviteLink } from './seat';
@@ -172,59 +172,72 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
     return <RoomSettings view={view} send={send} theme={theme} onDone={() => setEditing(false)} />;
 
   return (
-    <Screen>
-      <Heading title={text.room.lobby}>{text.room.lobbyLead}</Heading>
-      <Invite code={code} />
-      <div className={ui.pair}>
-        {TEAMS.map((team) => (
-          <TeamList
-            key={team}
-            team={team}
-            view={view}
-            onSwitch={() => send({ type: 'switchTeam', team })}
-            onRename={(name) => send({ type: 'setTeamName', name })}
-            onRemove={isHost ? (playerId) => send({ type: 'remove', playerId }) : null}
-          />
-        ))}
+    <Screen wide>
+      <div className={ui.columns}>
+        <div className={ui.column}>
+          <Heading title={text.room.lobby}>{text.room.lobbyLead}</Heading>
+          <Invite code={code} />
+          <div className={ui.pair}>
+            {TEAMS.map((team) => (
+              <TeamList
+                key={team}
+                team={team}
+                view={view}
+                onSwitch={() => send({ type: 'switchTeam', team })}
+                onRename={(name) => send({ type: 'setTeamName', name })}
+                onRemove={isHost ? (playerId) => send({ type: 'remove', playerId }) : null}
+              />
+            ))}
+          </div>
+          <p className={ui.muted}>{words.gameRules(view.mode, view.rules, view.timerSec)}</p>
+          <div className={s.links}>
+            <HowTo />
+            <ConfirmLink label={text.room.leave} ask={text.room.leaveLobbyAsk} onYes={onLeave} />
+          </div>
+        </div>
+        <div className={ui.column}>
+          {isHost && (
+            <Group>
+              <Setting<Mode>
+                title={text.room.mode}
+                note={words.modeNotes[view.mode]}
+                options={['live', 'online']}
+                show={(mode) => text.room.modeNames[mode]}
+                value={view.mode}
+                onPick={(mode) => send({ type: 'setMode', mode })}
+              />
+              {view.mode === 'online' && <TimerSetting view={view} send={send} />}
+              <ThemeSetting
+                theme={theme}
+                onPick={(next) => {
+                  if (send({ type: 'setRules', rules: { ...view.rules, theme: next } }))
+                    setPicked(next);
+                }}
+              />
+            </Group>
+          )}
+          <Group>
+            <LookSetting />
+          </Group>
+        </div>
       </div>
-      {isHost && (
-        <Setting<Mode>
-          title={text.room.mode}
-          note={words.modeNotes[view.mode]}
-          options={['live', 'online']}
-          show={(mode) => text.room.modeNames[mode]}
-          value={view.mode}
-          onPick={(mode) => send({ type: 'setMode', mode })}
-        />
-      )}
-      {isHost && view.mode === 'online' && <TimerSetting view={view} send={send} />}
-      {isHost && (
-        <ThemeSetting
-          theme={theme}
-          onPick={(next) => {
-            if (send({ type: 'setRules', rules: { ...view.rules, theme: next } })) setPicked(next);
-          }}
-        />
-      )}
-      <LookSetting />
-      <p className={ui.muted}>{words.gameRules(view.mode, view.rules, view.timerSec)}</p>
-      <div className={ui.actions}>
+      <ActionBar>
         {isHost ? (
           <>
             {!ready && <p className={ui.muted}>{words.notReady(min)}</p>}
-            <Button disabled={!ready} onClick={() => send({ type: 'start' })}>
-              {text.startGame}
-            </Button>
-            <Button ghost onClick={() => setEditing(true)}>
-              {text.settingsTitle}
-            </Button>
+            <div className={s.start}>
+              <Button ghost onClick={() => setEditing(true)}>
+                {text.settingsTitle}
+              </Button>
+              <Button disabled={!ready} onClick={() => send({ type: 'start' })}>
+                {text.startGame}
+              </Button>
+            </div>
           </>
         ) : (
           <p className={ui.muted}>{text.room.waitForStart(host)}</p>
         )}
-        <HowTo />
-        <ConfirmLink label={text.room.leave} ask={text.room.leaveLobbyAsk} onYes={onLeave} />
-      </div>
+      </ActionBar>
     </Screen>
   );
 }

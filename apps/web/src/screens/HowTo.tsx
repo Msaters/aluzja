@@ -1,20 +1,18 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { text } from '../text';
 import { useWording } from '../ui/theme';
 import { LinkButton, Sheet } from '../ui/ui';
 import { Entries } from './Entries';
 import s from './HowTo.module.css';
 
-/** Przycisk z zasadami dla nowych graczy. Na stronie startowej duży, gdzie indziej jako link. */
-export function HowTo({ big }: { big?: boolean }) {
+/** Zasady w oknie. Otwiera je link albo przycisk podany w `trigger`. */
+export function HowTo({ trigger }: { trigger?: (open: () => void) => ReactNode }) {
   const words = useWording();
   const [open, setOpen] = useState(false);
   return (
     <>
-      {big ? (
-        <button type="button" className={s.newcomer} onClick={() => setOpen(true)}>
-          <span>{text.newHere}</span> <strong>{text.howTo}</strong>
-        </button>
+      {trigger ? (
+        trigger(() => setOpen(true))
       ) : (
         <LinkButton onClick={() => setOpen(true)}>{text.howTo}</LinkButton>
       )}

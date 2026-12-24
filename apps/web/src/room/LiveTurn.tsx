@@ -48,7 +48,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
     return (
       <Screen team={team}>
         <Heading title={text.room.topics(names[team])}>{text.room.topicsLead}</Heading>
-        <HoldToReveal>
+        <HoldToReveal count={4}>
           <SecretList what="topics" team={team} view={view} />
         </HoldToReveal>
         <Button onClick={() => setOpen(null)}>{text.room.toGame}</Button>
@@ -78,76 +78,88 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
       : text.room.rivalsTurnListen;
 
   return (
-    <Screen team={team}>
-      <div className={s.top}>
-        <span>{text.round(view.round)}</span>
-        <Clock timing={timing} />
-        <TeamLabel team={team} />
-      </div>
-      <Heading title={own ? text.room.ownTurn : text.room.turnOf(names[target])}>{lead}</Heading>
-      {isInformer && (
-        <HoldToReveal>
-          <SecretList what="code" team={target} view={view} />
-        </HoldToReveal>
-      )}
-      {picks &&
-        (confirmed ? (
-          <p className={ui.muted}>{missing ? words.waitForGuess : text.tableReady}</p>
-        ) : (
-          <section className={s.guess} aria-label={text.codeOf(names[target])}>
-            <p className={ui.muted}>{own ? words.guessOwn : text.guessRival}</p>
-            <Board
-              key={`${view.round}-${target}`}
-              draft={turn.draft}
-              onPick={(slot, value) => send({ type: 'select', target, slot, value })}
-            >
-              <Button
-                disabled={!isComplete(turn.draft)}
-                onClick={() => send({ type: 'confirm', target })}
-              >
-                {text.room.confirm}
-              </Button>
-            </Board>
-          </section>
-        ))}
-      {rules.scoring !== 'none' && (
-        <div className={ui.pair}>
-          {TEAMS.map((t) => (
-            <ScoreCard key={t} team={t} view={view} />
-          ))}
+    <Screen team={team} wide>
+      <div className={ui.columns}>
+        <div className={ui.column}>
+          <div className={s.top}>
+            <span>{text.round(view.round)}</span>
+            <Clock timing={timing} />
+            <TeamLabel team={team} />
+          </div>
+          <Heading title={own ? text.room.ownTurn : text.room.turnOf(names[target])}>
+            {lead}
+          </Heading>
+          {isInformer && (
+            <HoldToReveal count={3}>
+              <SecretList what="code" team={target} view={view} />
+            </HoldToReveal>
+          )}
+          {picks &&
+            (confirmed ? (
+              <p className={ui.muted}>{missing ? words.waitForGuess : text.tableReady}</p>
+            ) : (
+              <section className={s.guess} aria-label={text.codeOf(names[target])}>
+                <p className={ui.muted}>{own ? words.guessOwn : text.guessRival}</p>
+                <Board
+                  key={`${view.round}-${target}`}
+                  draft={turn.draft}
+                  onPick={(slot, value) => send({ type: 'select', target, slot, value })}
+                >
+                  <Button
+                    disabled={!isComplete(turn.draft)}
+                    onClick={() => send({ type: 'confirm', target })}
+                  >
+                    {text.room.confirm}
+                  </Button>
+                </Board>
+              </section>
+            ))}
         </div>
-      )}
-      {view.results.length > 0 && <History results={view.results} />}
-      <div className={ui.actions}>
-        {own && !informer && (
-          <Button onClick={() => send({ type: 'claimInformer' })}>{text.room.claim}</Button>
-        )}
-        {informer && !counted && !isInformer && (
-          <p className={ui.muted}>
-            {rules.scoring === 'marks' ? words.informerMarks : words.informerEnds}
-          </p>
-        )}
-        {isInformer && !counted && <TurnEnd view={view} send={send} />}
-        {isInformer && counted && (
-          <Button ghost={missing} onClick={() => send({ type: 'reveal' })}>
-            {missing ? text.room.revealAnyway : text.reveal}
-          </Button>
-        )}
-        <Button ghost onClick={() => setOpen('topics')}>
-          {text.room.ourTopics}
-        </Button>
-        {view.hostId === view.you && (
-          <Button ghost onClick={() => setOpen('settings')}>
-            {text.settingsTitle}
-          </Button>
-        )}
-        {own && informer && !isInformer && (
-          <LinkButton onClick={() => send({ type: 'claimInformer' })}>
-            {text.room.takeOver}
-          </LinkButton>
-        )}
-        <LookLink />
-        <ConfirmLink label={text.room.leave} ask={text.room.leaveGameAsk} onYes={onLeave} />
+        <div className={ui.column}>
+          {rules.scoring !== 'none' && (
+            <div className={ui.pair}>
+              {TEAMS.map((t) => (
+                <ScoreCard key={t} team={t} view={view} />
+              ))}
+            </div>
+          )}
+          {view.results.length > 0 && <History results={view.results} />}
+          <div className={ui.actions}>
+            {own && !informer && (
+              <Button onClick={() => send({ type: 'claimInformer' })}>{text.room.claim}</Button>
+            )}
+            {informer && !counted && !isInformer && (
+              <p className={ui.muted}>
+                {rules.scoring === 'marks' ? words.informerMarks : words.informerEnds}
+              </p>
+            )}
+            {isInformer && !counted && <TurnEnd view={view} send={send} />}
+            {isInformer && counted && (
+              <Button ghost={missing} onClick={() => send({ type: 'reveal' })}>
+                {missing ? text.room.revealAnyway : text.reveal}
+              </Button>
+            )}
+            <div className={s.start}>
+              <Button ghost onClick={() => setOpen('topics')}>
+                {text.room.ourTopics}
+              </Button>
+              {view.hostId === view.you && (
+                <Button ghost onClick={() => setOpen('settings')}>
+                  {text.settingsTitle}
+                </Button>
+              )}
+            </div>
+            {own && informer && !isInformer && (
+              <LinkButton onClick={() => send({ type: 'claimInformer' })}>
+                {text.room.takeOver}
+              </LinkButton>
+            )}
+            <div className={ui.links}>
+              <LookLink />
+              <ConfirmLink label={text.room.leave} ask={text.room.leaveGameAsk} onYes={onLeave} />
+            </div>
+          </div>
+        </div>
       </div>
     </Screen>
   );

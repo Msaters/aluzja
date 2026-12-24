@@ -1,21 +1,166 @@
-.secrets {
+/* Telefon: zwycięzca nad tajnymi hasłami. Laptop: zwycięzca na całą lewą połowę. */
+.end {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.hero {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: max(36px, env(safe-area-inset-top)) 24px 28px;
+  background: var(--team);
+  color: var(--on-team);
+}
+
+.hero > svg {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.hero p {
+  margin: 0;
+  font-size: 17px;
+}
+
+.hero > div {
+  margin-top: 16px;
+  color: var(--ink);
+}
+
+/* Po ciemku jasna plama na pół ekranu raziłaby w oczy. */
+:global([data-mode="dark"]) .hero {
+  background: var(--team-tint);
+  color: var(--ink);
+}
+
+:global([data-mode="dark"]) .hero > svg {
+  color: var(--team);
+}
+
+:global([data-mode="dark"]) .hero > div > * {
+  background: var(--surface);
+}
+
+.rest {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 28px;
+  padding: 24px 24px max(24px, env(safe-area-inset-bottom));
+}
+
+.secrets {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.secrets h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
 }
 
 .topics {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .topics ol {
+  display: grid;
+  gap: 6px;
   margin: 0;
-  padding: 0 0 0 20px;
+  padding: 0;
+  list-style: none;
+  counter-reset: number;
 }
 
-.topics li::marker {
-  color: var(--muted);
+.topics li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--k);
+  color: var(--on-k);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.15;
+  counter-increment: number;
+}
+
+.topics li::before {
+  flex: none;
+  font-size: 22px;
+  font-weight: 800;
+  content: counter(number);
+}
+
+:global([data-style="stol"]) .topics li {
+  background: var(--card);
+  color: var(--on-card);
+}
+
+:global([data-style="stol"]) .topics li::before {
+  color: var(--token);
+  font-weight: 600;
+}
+
+@media (min-width: 1000px) {
+  .end {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero {
+    position: sticky;
+    top: 0;
+    justify-content: center;
+    gap: 14px;
+    height: 100dvh;
+    padding: 40px clamp(40px, 5vw, 80px);
+  }
+
+  .hero > svg {
+    width: 84px;
+    height: 84px;
+  }
+
+  .hero h1 {
+    font-size: clamp(56px, 5.4vw, 84px);
+  }
+
+  .hero p {
+    font-size: 20px;
+  }
+
+  .rest {
+    justify-content: center;
+    padding: 40px clamp(40px, 5vw, 80px);
+  }
+
+  .rest > div:last-child {
+    margin-top: 0;
+  }
+
+  .topics li {
+    min-height: 56px;
+    font-size: 19px;
+  }
 }
