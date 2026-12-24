@@ -875,3 +875,16 @@
     font-size: 16px;
   }
 }
+
+/* Ekrany z kilkoma przyciskami mają na komputerze dużo wolnego miejsca, więc rosną razem z literami. */
+@media (min-width: 1400px) and (min-height: 680px) {
+  .roomy {
+    zoom: 1.15;
+  }
+}
+
+@media (min-width: 1400px) and (min-height: 800px) {
+  .roomy {
+    zoom: 1.25;
+  }
+}

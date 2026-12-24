@@ -59,3 +59,10 @@
     font-size: 17px;
   }
 }
+
+/* Na telefonie poprzednie układy stoją nad przyciskami, a w dwóch kolumnach pod nimi. */
+@media (min-width: 1000px) {
+  .history {
+    order: 1;
+  }
+}

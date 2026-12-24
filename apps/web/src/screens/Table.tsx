@@ -59,7 +59,7 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
   const counted = view.rules.scoring === 'guesses';
   return (
     <Screen wide>
-      <div className={ui.columns}>
+      <div className={`${ui.columns} ${ui.roomy}`}>
         <div className={ui.column}>
           <div className={ui.top}>
             <span className={s.round}>{text.round(view.round)}</span>
@@ -92,9 +92,9 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
               </ScoreCard>
             ))}
           </div>
-          {view.results.length > 0 && <History results={view.results} />}
         </div>
         <div className={ui.column}>
+          {view.results.length > 0 && <History results={view.results} />}
           <div className={ui.actions}>
             {counted ? (
               <Button onClick={() => send({ type: waitsForGuess ? 'openGuesses' : 'reveal' })}>
