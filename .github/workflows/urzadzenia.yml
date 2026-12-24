@@ -1,0 +1,97 @@
+name: Urządzenia
+# Emulatory dołączają do istniejącego pokoju i grają do końca partii. Tylko na żądanie, bo zużywają
+# darmową pulę minut: jedna próba na wszystkich to około 1 USD z 12 USD miesięcznie.
+on:
+  workflow_dispatch:
+    inputs:
+      link:
+        description: Link do pokoju, na przykład https://przeciek.przeciek.workers.dev/#ABC234
+        required: true
+      urzadzenia:
+        description: Kto ma dołączyć
+        type: choice
+        options: [wszystkie, android, iphone, windows]
+        default: wszystkie
+permissions:
+  contents: read
+env:
+  LINK: ${{ inputs.link }}
+  MINUTES: 14
+jobs:
+  android:
+    if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Emulator telefonu
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tools=$ANDROID_HOME/cmdline-tools/latest/bin
+          (yes || true) | $tools/sdkmanager "$IMAGE" emulator platform-tools > /dev/null
+          echo no | $tools/avdmanager create avd --name telefon --package "$IMAGE" --device pixel_7
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup $ANDROID_HOME/emulator/emulator -avd telefon -no-window -gpu swiftshader_indirect \
+            -no-audio -no-boot-anim -no-snapshot -memory 4096 > emulator.log 2>&1 &
+          timeout 400 $ANDROID_HOME/platform-tools/adb wait-for-device shell \
+            'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+          $ANDROID_HOME/platform-tools/adb shell settings put secure show_ime_with_hard_keyboard 1
+          $ANDROID_HOME/platform-tools/adb shell dumpsys package com.android.chrome | grep versionName | head -1
+      - run: node e2e/urzadzenia/graj.ts "$LINK" android
+      - if: always()
+        run: tail -20 emulator.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: zdjecia
+  iphone:
+    if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'iphone'
+    runs-on: macos-26
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+      - name: Symulator iPhone'a
+        run: |
+          node --version
+          sudo safaridriver --enable
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[0-9][^(]*\([0-9A-F-]{36}\)')
+          echo "$phone"
+          id=$(echo "$phone" | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id"
+          open -a Simulator
+          xcrun simctl bootstatus "$id" -b | tail -3
+      - run: node e2e/urzadzenia/graj.ts "$LINK" iphone mac
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone
+          path: zdjecia
+  windows:
+    if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'windows'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install firefox
+      - run: node e2e/urzadzenia/graj.ts "$env:LINK" edge firefox
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: zdjecia
