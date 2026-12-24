@@ -5,6 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fafafb" />
     <title>Przeciek</title>
+    <style>
+      html[data-waiting]::before {
+        content: attr(data-waiting);
+        display: block;
+        padding: 40vh 24px 0;
+        text-align: center;
+        font-family: system-ui, sans-serif;
+      }
+    </style>
+    <script>
+      // Tuż po wgraniu nowej wersji część serwerów przez chwilę nie ma jeszcze jej plików.
+      // Bez tego strona zostałaby pusta, więc próbujemy ponownie, ale nie bez końca.
+      {
+        const KEY = 'przeciek:proby';
+        const page = document.documentElement;
+        let tries = 0;
+        try {
+          tries = Number(sessionStorage.getItem(KEY));
+        } catch {}
+        const remember = (n) => {
+          try {
+            sessionStorage.setItem(KEY, n);
+            return true;
+          } catch {
+            return false;
+          }
+        };
+        const failed = ({ target }) => {
+          const needed = target?.tagName === 'SCRIPT' || target?.rel === 'stylesheet';
+          if (page.dataset.waiting || !needed) return;
+          const again = tries < 20 && remember(tries + 1);
+          page.dataset.waiting = again
+            ? 'Wczytujemy nową wersję gry. To potrwa chwilę.'
+            : 'Nie udało się wczytać gry. Odśwież stronę za chwilę.';
+          if (again) setTimeout(() => location.reload(), 2000);
+          else remember(0);
+        };
+        addEventListener('error', failed, true);
+        addEventListener('load', () => page.dataset.waiting || remember(0));
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

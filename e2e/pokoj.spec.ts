@@ -245,3 +245,21 @@ test('start, zasady i dołączanie są czytelne na każdej szerokości', async (
   await expect(page.getByLabel('Twoje imię')).toBeVisible();
   await checkScreen(page);
 });
+
+test('gdy plik gry jeszcze nie dotarł na serwer, strona sama próbuje ponownie', async ({
+  page,
+}) => {
+  let missing = 2;
+  // Tak odpowiada Cloudflare tuż po wgraniu nowej wersji: stroną startową zamiast skryptu.
+  await page.route(/\/(src\/main\.tsx|assets\/index-[^/]+\.js)/, (route) =>
+    missing-- > 0
+      ? route.fulfill({ contentType: 'text/html', body: '<!doctype html>' })
+      : route.continue(),
+  );
+  await page.goto('/');
+  const waiting = page.locator('html[data-waiting]');
+  await expect(waiting).toHaveAttribute('data-waiting', /Wczytujemy nową wersję/);
+  await expect(button(page, 'Gra na jednym urządzeniu')).toBeVisible({ timeout: 10_000 });
+  await expect(waiting).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.getItem('przeciek:proby'))).toBe('0');
+});
