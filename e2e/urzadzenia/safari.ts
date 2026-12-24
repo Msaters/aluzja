@@ -1,5 +1,4 @@
 import { execFile, execFileSync, spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
 import type { Device } from './gracz.ts';
 
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
@@ -11,6 +10,7 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
   const driver = spawn('safaridriver', ['--port', String(port)], { stdio: 'inherit' });
 
   async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const start = Date.now();
     const response = await fetch(`http://127.0.0.1:${port}${path}`, {
       method,
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -19,6 +19,8 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
     const { value } = (await response.json()) as {
       value: T & { error?: string; message?: string };
     };
+    const seconds = Math.round((Date.now() - start) / 1000);
+    if (seconds > 5) console.log(`${where}: ${seconds} s czekania na ${path.split('/').at(-1)}`);
     if (!response.ok) throw new Error(`Safari: ${value?.error} ${value?.message}`);
     return value;
   }
@@ -66,7 +68,12 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
   };
 
   return {
-    open: (url) => call('POST', `${session}/url`, { url }),
+    open: async (url) => {
+      await call('POST', `${session}/url`, { url });
+      // Pierwsze dotknięcie zamyka podpowiedzi samego Safari, które zasłaniają stronę.
+      if (where === 'iphone')
+        await call('POST', `${await first('//h1')}/click`, {}).catch(() => {});
+    },
     count: async (xpath) => (await all(xpath)).length,
     text: async (xpath) => call('GET', `${await first(xpath)}/text`),
     attribute: async (xpath, name) => call('GET', `${await first(xpath)}/attribute/${name}`),
@@ -80,12 +87,9 @@ export async function safari(where: 'iphone' | 'mac', photos: string): Promise<D
     run,
     photo: async (name) => {
       const path = `${photos}/${name}.png`;
+      // Zdjęcie całego ekranu, bo to, które robi sterownik, na Macu gubi treść strony.
       if (where === 'iphone') simctl('io', 'booted', 'screenshot', path);
-      else
-        writeFileSync(
-          path,
-          Buffer.from(await call<string>('GET', `${session}/screenshot`), 'base64'),
-        );
+      else execFileSync('screencapture', ['-x', path]);
     },
     ...(where === 'iphone'
       ? {

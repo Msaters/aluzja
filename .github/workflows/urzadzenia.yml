@@ -10,7 +10,7 @@ on:
       urzadzenia:
         description: Kto ma dołączyć
         type: choice
-        options: [wszystkie, android, iphone, windows]
+        options: [wszystkie, android, iphone, mac, windows]
         default: wszystkie
       zdjecia_w_logu:
         description: Dopisz zdjęcia ekranów do logu (base64)
@@ -47,7 +47,7 @@ jobs:
           echo no | avdmanager create avd --name telefon --package "$IMAGE" --device pixel_7
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup emulator -avd telefon -no-window -gpu swiftshader_indirect \
-            -change-locale pl-PL -no-audio -no-boot-anim -no-snapshot -memory 4096 > emulator.log 2>&1 &
+            -no-audio -no-boot-anim -no-snapshot -memory 4096 > emulator.log 2>&1 &
           timeout 300 adb wait-for-device shell \
             'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
           adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS
@@ -74,14 +74,12 @@ jobs:
         run: |
           node --version
           sudo safaridriver --enable
-          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[0-9][^(]*\([0-9A-F-]{36}\)')
           echo "$phone"
           id=$(echo "$phone" | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$id"
-          open -a Simulator
           xcrun simctl bootstatus "$id" -b | tail -3
-      - run: node e2e/urzadzenia/graj.ts "$LINK" iphone mac
+      - run: node e2e/urzadzenia/graj.ts "$LINK" iphone
       - if: always()
         run: sips -Z 1200 zdjecia/*/*.png > /dev/null
       - if: always() && inputs.zdjecia_w_logu
@@ -91,6 +89,24 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: iphone
+          path: zdjecia
+  mac:
+    if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'mac'
+    runs-on: macos-26
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo safaridriver --enable
+      - run: node e2e/urzadzenia/graj.ts "$LINK" mac
+      - if: always()
+        run: sips -Z 1200 zdjecia/*/*.png > /dev/null
+      - if: always() && inputs.zdjecia_w_logu
+        shell: bash
+        run: tar czf - zdjecia | base64 | tr -d '\r\n' | fold -w 8000 | sed 's/^/ZDJ:/'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac
           path: zdjecia
   windows:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'windows'
