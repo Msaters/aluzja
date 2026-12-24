@@ -3,6 +3,7 @@ import type { Session } from '../game/session';
 import { type GuideEntry, text } from '../text';
 import { Icon, type IconName } from '../ui/Icon';
 import { LookSetting, ModeSwitch } from '../ui/LookSetting';
+import { SoundSetting } from '../ui/SoundSetting';
 import { Button, Heading, Screen, Sheet, ui } from '../ui/ui';
 import { Entries } from './Entries';
 import { HowTo } from './HowTo';
@@ -89,7 +90,10 @@ export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onInst
           </Tile>
           {options && (
             <Sheet title={text.options} onClose={() => setOptions(false)}>
-              <LookSetting chat={onRoom !== null} />
+              <div className={s.options}>
+                <LookSetting chat={onRoom !== null} />
+                <SoundSetting />
+              </div>
             </Sheet>
           )}
         </div>

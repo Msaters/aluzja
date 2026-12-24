@@ -438,7 +438,7 @@
   }
 
   :global([data-style="skupienie"]) .round .top {
-    padding-right: 190px;
+    padding-right: 238px;
   }
 
   :global([data-style="skupienie"]) .round [data-part="stage"] {
@@ -506,7 +506,7 @@
   }
 
   :global([data-style="stol"]) .round .top {
-    padding-right: 190px;
+    padding-right: 238px;
   }
 
   :global([data-style="stol"]) .title h1 {

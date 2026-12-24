@@ -1,9 +1,11 @@
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
+import { useVolume } from '../sound/player';
 import { text } from '../text';
 import s from './GameBar.module.css';
 import { Icon, type IconName } from './Icon';
 import { LookSetting } from './LookSetting';
 import { changeLook, useDark } from './look';
+import { SoundSetting } from './SoundSetting';
 import { Button, Sheet } from './ui';
 
 interface ToolProps extends ComponentProps<'button'> {
@@ -61,7 +63,7 @@ export interface GameToolsProps {
 
 /** Rzadziej używane przyciski jako małe ikony, takie same na każdym ekranie gry. */
 export function GameTools({ room, online, onSettings, onEnd, onLeave }: GameToolsProps) {
-  const [open, setOpen] = useState<'look' | 'end' | 'leave' | null>(null);
+  const [open, setOpen] = useState<'look' | 'sound' | 'end' | 'leave' | null>(null);
   const next = useDark() ? 'light' : 'dark';
   const close = () => setOpen(null);
   const { leaveGame, endAsk } = text;
@@ -75,12 +77,22 @@ export function GameTools({ room, online, onSettings, onEnd, onLeave }: GameTool
         label={text.look.switchTo(text.look.modes[next])}
         onClick={() => changeLook({ mode: next })}
       />
+      <Tool
+        icon={useVolume() === 'off' ? 'muted' : 'sound'}
+        label={text.sound.title}
+        onClick={() => setOpen('sound')}
+      />
       {onSettings && <Tool icon="gear" label={text.settingsTitle} onClick={onSettings} />}
       {onEnd && <Tool icon="flag" label={text.endGame} onClick={() => setOpen('end')} />}
       <Tool icon="exit" label={leave.label} onClick={() => setOpen('leave')} />
       {open === 'look' && (
         <Sheet title={text.look.title} onClose={close}>
           <LookSetting bare chat={online === true} />
+        </Sheet>
+      )}
+      {open === 'sound' && (
+        <Sheet title={text.sound.title} onClose={close}>
+          <SoundSetting bare />
         </Sheet>
       )}
       {open === 'end' && onEnd && <Ask {...endAsk} onYes={onEnd} onNo={close} />}
