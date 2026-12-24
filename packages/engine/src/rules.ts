@@ -1,4 +1,15 @@
-import type { Code, Draft, ErrorCode, Outcomes, Rules, Score, Team, Winner, Word } from './types';
+import {
+  type Code,
+  type Draft,
+  type ErrorCode,
+  type Outcomes,
+  PACKS,
+  type Rules,
+  type Score,
+  type Team,
+  type Winner,
+  type Word,
+} from './types';
 
 export const TEAMS: readonly Team[] = ['morning', 'evening'];
 export const MAX_ROUNDS = 8;
@@ -8,6 +19,7 @@ export const DEFAULT_RULES: Rules = {
   slips: 2,
   rivalsFrom: 2,
   numbersOnly: false,
+  packs: ['klasyczna'],
 };
 export const MIN_LIMIT = 1;
 export const MAX_LIMIT = 5;
@@ -33,31 +45,56 @@ export function drawCode(random: () => number): Code {
   return [a, b, c];
 }
 
-/** Losuje po 4 hasła na redakcję, w każdej z czterech różnych kategorii. */
+type Drawn = Readonly<Record<Team, readonly Word[]>>;
+
+/** Prawie zużyta paczka może nie mieć już zestawu z różnymi rodzajami haseł. */
+const DRAW_ATTEMPTS = 50;
+/** Gdy któryś rodzaj jest rzadszy, mieszanie na siłę dawałoby w kółko te same hasła. */
+const MIN_SHARE_TO_MIX = 0.25;
+
+/** Losuje po 4 hasła na redakcję. Zużyte wracają dopiero, gdy nie starcza nowych. */
 export function drawTopics(
   words: readonly Word[],
   used: readonly string[],
   random: () => number,
 ): Record<Team, string[]> | null {
   const usedSet = new Set(used);
-  const fresh = pickTopics(
-    words.filter((w) => !usedSet.has(w.word)),
-    random,
-  );
-  return fresh ?? pickTopics(words, random);
+  const fresh = words.filter((w) => !usedSet.has(w.word));
+  const share = words.filter((w) => w.ambiguous).length / words.length;
+  const pick = Math.min(share, 1 - share) >= MIN_SHARE_TO_MIX ? pickMixed : pickTopics;
+  const drawn = pick(fresh, random) ?? pick(words, random);
+  if (!drawn) return null;
+  const names = (team: Team) => drawn[team].map((w) => w.word);
+  return { morning: names('morning'), evening: names('evening') };
 }
 
-function pickTopics(words: readonly Word[], random: () => number): Record<Team, string[]> | null {
+/** Obie redakcje mają dostać hasła wieloznaczne i zwykłe, żeby żadna nie miała wyraźnie łatwiej. */
+const isMixed = (topics: readonly Word[]): boolean =>
+  topics.some((w) => w.ambiguous) && topics.some((w) => !w.ambiguous);
+
+function pickMixed(words: readonly Word[], random: () => number): Drawn | null {
+  let any: Drawn | null = null;
+  for (let i = 0; i < DRAW_ATTEMPTS; i++) {
+    const drawn = pickTopics(words, random);
+    if (drawn && isMixed(drawn.morning) && isMixed(drawn.evening)) return drawn;
+    any ??= drawn;
+  }
+  return any;
+}
+
+/** W jednej redakcji tropy nie mogą się zlewać, stąd różne kategorie i żadnych bliźniaków. */
+const goTogether = (a: Word, b: Word): boolean =>
+  a.category !== b.category && !a.twins.some((t) => b.twins.includes(t));
+
+function pickTopics(words: readonly Word[], random: () => number): Drawn | null {
   const pool = shuffle(words, random);
-  const taken = new Set<string>();
-  const pick = (): string[] => {
-    const categories = new Set<string>();
-    const out: string[] = [];
-    for (const { word, category } of pool) {
+  const taken = new Set<Word>();
+  const pick = (): Word[] => {
+    const out: Word[] = [];
+    for (const word of pool) {
       if (out.length === TOPICS_PER_TEAM) break;
-      if (taken.has(word) || categories.has(category)) continue;
+      if (taken.has(word) || !out.every((other) => goTogether(word, other))) continue;
       taken.add(word);
-      categories.add(category);
       out.push(word);
     }
     return out;
@@ -137,11 +174,21 @@ export function verdict(
   return diff > 0 ? 'morning' : 'evening';
 }
 
-export const areRulesValid = ({ scoring, leaks, slips, rivalsFrom, numbersOnly }: Rules): boolean =>
+export const areRulesValid = ({
+  scoring,
+  leaks,
+  slips,
+  rivalsFrom,
+  numbersOnly,
+  packs,
+}: Rules): boolean =>
   ['guesses', 'marks', 'none'].includes(scoring) &&
   [leaks, slips].every((n) => Number.isInteger(n) && n >= MIN_LIMIT && n <= MAX_LIMIT) &&
   (rivalsFrom === 1 || rivalsFrom === 2) &&
-  typeof numbersOnly === 'boolean';
+  typeof numbersOnly === 'boolean' &&
+  packs.length > 0 &&
+  new Set(packs).size === packs.length &&
+  packs.every((pack) => PACKS.includes(pack));
 
 /** Czy w tej rundzie układ odgadują też rywale. */
 export const rivalsGuess = ({ round, rules }: { round: number; rules: Rules }): boolean =>

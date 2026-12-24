@@ -1,9 +1,11 @@
 import { MAX_CLUE_LENGTH, TEAMS, type Team, type View } from '@przeciek/engine';
 import type { ReactNode } from 'react';
+import { HAS_SERVER } from '../server';
 import { text } from '../text';
 import { useTeamNames } from '../ui/teamNames';
 import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import s from './End.module.css';
+import { RateWords } from './RateWords';
 
 const FIELDS = [1, 2, 3, 4];
 
@@ -79,6 +81,7 @@ export function Finished({ view, topics, children }: FinishedProps) {
             </div>
           ))}
         </div>
+        {HAS_SERVER && <RateWords words={TEAMS.flatMap((team) => topics[team] ?? [])} />}
       </section>
       <div className={ui.actions}>{children}</div>
     </Screen>

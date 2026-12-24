@@ -15,12 +15,10 @@ import { Result } from './screens/Result';
 import { Settings } from './screens/Settings';
 import { Guide, Start } from './screens/Start';
 import { Table } from './screens/Table';
+import { HAS_SERVER } from './server';
 import { installing, teamNamesOf, text } from './text';
 import { TeamNamesContext } from './ui/teamNames';
 import { Button } from './ui/ui';
-
-/** Wersja w jednym pliku działa bez serwera, więc nie ma w niej pokoi. */
-export const HAS_SERVER = import.meta.env.VITE_NO_SERVER !== 'true';
 
 interface GameProps {
   session: Session;

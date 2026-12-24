@@ -1,289 +1,607 @@
-﻿temat,kategoria
-bocian,zwierzęta
-jeż,zwierzęta
-wieloryb,zwierzęta
-kret,zwierzęta
-papuga,zwierzęta
-żółw,zwierzęta
-lis,zwierzęta
-pszczoła,zwierzęta
-krokodyl,zwierzęta
-koń,zwierzęta
-sowa,zwierzęta
-pająk,zwierzęta
-łoś,zwierzęta
-rekin,zwierzęta
-kogut,zwierzęta
-nietoperz,zwierzęta
-wielbłąd,zwierzęta
-ślimak,zwierzęta
-wilk,zwierzęta
-pingwin,zwierzęta
-mrówka,zwierzęta
-paw,zwierzęta
-kameleon,zwierzęta
-osioł,zwierzęta
-pierogi,jedzenie
-miód,jedzenie
-cebula,jedzenie
-czekolada,jedzenie
-chleb,jedzenie
-pieprz,jedzenie
-lody,jedzenie
-arbuz,jedzenie
-ser,jedzenie
-kawa,jedzenie
-jajko,jedzenie
-grzyb,jedzenie
-cytryna,jedzenie
-popcorn,jedzenie
-zupa,jedzenie
-czosnek,jedzenie
-naleśnik,jedzenie
-ocet,jedzenie
-marchew,jedzenie
-rosół,jedzenie
-piernik,jedzenie
-oliwa,jedzenie
-musztarda,jedzenie
-ananas,jedzenie
-lustro,dom
-dywan,dom
-klucz,dom
-lodówka,dom
-poduszka,dom
-świeca,dom
-zegar,dom
-schody,dom
-kominek,dom
-wanna,dom
-szafa,dom
-parasol,dom
-żarówka,dom
-miotła,dom
-firanka,dom
-komin,dom
-dzwonek,dom
-materac,dom
-piwnica,dom
-balkon,dom
-szuflada,dom
-żelazko,dom
-wieszak,dom
-durszlak,dom
-wulkan,przyroda
-tęcza,przyroda
-pustynia,przyroda
-burza,przyroda
-jaskinia,przyroda
-wyspa,przyroda
-śnieg,przyroda
-rzeka,przyroda
-bursztyn,przyroda
-księżyc,przyroda
-mgła,przyroda
-las,przyroda
-wodospad,przyroda
-piasek,przyroda
-lawina,przyroda
-kaktus,przyroda
-huragan,przyroda
-jezioro,przyroda
-liść,przyroda
-cień,przyroda
-lód,przyroda
-bagno,przyroda
-korzeń,przyroda
-kometa,przyroda
-lotnisko,miejsca
-muzeum,miejsca
-szpital,miejsca
-latarnia,miejsca
-zamek,miejsca
-kopalnia,miejsca
-biblioteka,miejsca
-cmentarz,miejsca
-stadion,miejsca
-apteka,miejsca
-most,miejsca
-piekarnia,miejsca
-więzienie,miejsca
-teatr,miejsca
-port,miejsca
-szkoła,miejsca
-cyrk,miejsca
-hotel,miejsca
-tunel,miejsca
-młyn,miejsca
-labirynt,miejsca
-kino,miejsca
-stacja,miejsca
-plaża,miejsca
-kucharz,ludzie
-pirat,ludzie
-sędzia,ludzie
-fryzjer,ludzie
-astronauta,ludzie
-król,ludzie
-listonosz,ludzie
-magik,ludzie
-żołnierz,ludzie
-dentysta,ludzie
-rolnik,ludzie
-nurek,ludzie
-bliźnięta,ludzie
-strażak,ludzie
-detektyw,ludzie
-kelner,ludzie
-krawiec,ludzie
-niemowlę,ludzie
-sąsiad,ludzie
-rycerz,ludzie
-górnik,ludzie
-aktor,ludzie
-wampir,ludzie
-hydraulik,ludzie
-młotek,przedmioty
-mapa,przedmioty
-igła,przedmioty
-lina,przedmioty
-walizka,przedmioty
-okulary,przedmioty
-nożyczki,przedmioty
-pieniądze,przedmioty
-kompas,przedmioty
-aparat,przedmioty
-latawiec,przedmioty
-pierścień,przedmioty
-drabina,przedmioty
-butelka,przedmioty
-znaczek,przedmioty
-balon,przedmioty
-magnes,przedmioty
-list,przedmioty
-kotwica,przedmioty
-moneta,przedmioty
-łopata,przedmioty
-termometr,przedmioty
-flaga,przedmioty
-skarbonka,przedmioty
-tramwaj,transport
-rower,transport
-statek,transport
-prom,transport
-rakieta,transport
-traktor,transport
-hulajnoga,transport
-pociąg,transport
-helikopter,transport
-karetka,transport
-winda,transport
-żaglówka,transport
-motocykl,transport
-autostrada,transport
-paliwo,transport
-hamulec,transport
-bagaż,transport
-kierownica,transport
-opona,transport
-spadochron,transport
-bilet,transport
-szyny,transport
-taksówka,transport
-sanki,transport
-ząb,ciało i zdrowie
-serce,ciało i zdrowie
-kość,ciało i zdrowie
-łza,ciało i zdrowie
-broda,ciało i zdrowie
-sen,ciało i zdrowie
-katar,ciało i zdrowie
-pięta,ciało i zdrowie
-krew,ciało i zdrowie
-szkielet,ciało i zdrowie
-tatuaż,ciało i zdrowie
-kichnięcie,ciało i zdrowie
-plaster,ciało i zdrowie
-pięść,ciało i zdrowie
-język,ciało i zdrowie
-brzuch,ciało i zdrowie
-blizna,ciało i zdrowie
-oddech,ciało i zdrowie
-zmarszczka,ciało i zdrowie
-gorączka,ciało i zdrowie
-puls,ciało i zdrowie
-warkocz,ciało i zdrowie
-palec,ciało i zdrowie
-szczepionka,ciało i zdrowie
-szachy,kultura i zabawa
-gitara,kultura i zabawa
-taniec,kultura i zabawa
-maska,kultura i zabawa
-smok,kultura i zabawa
-bajka,kultura i zabawa
-orkiestra,kultura i zabawa
-kostka,kultura i zabawa
-lalka,kultura i zabawa
-komiks,kultura i zabawa
-chór,kultura i zabawa
-plakat,kultura i zabawa
-zagadka,kultura i zabawa
-duch,kultura i zabawa
-karnawał,kultura i zabawa
-bęben,kultura i zabawa
-film,kultura i zabawa
-rzeźba,kultura i zabawa
-puzzle,kultura i zabawa
-wróżka,kultura i zabawa
-scena,kultura i zabawa
-karaoke,kultura i zabawa
-konfetti,kultura i zabawa
-piosenka,kultura i zabawa
-robot,nauka i technika
-magnetofon,nauka i technika
-teleskop,nauka i technika
-antena,nauka i technika
-bateria,nauka i technika
-satelita,nauka i technika
-internet,nauka i technika
-hasło,nauka i technika
-atom,nauka i technika
-silnik,nauka i technika
-mikroskop,nauka i technika
-radio,nauka i technika
-laser,nauka i technika
-drukarka,nauka i technika
-klawiatura,nauka i technika
-prąd,nauka i technika
-kalkulator,nauka i technika
-ekran,nauka i technika
-telefon,nauka i technika
-dron,nauka i technika
-skaner,nauka i technika
-śruba,nauka i technika
-wzór,nauka i technika
-alfabet,nauka i technika
-wesele,wydarzenia i pojęcia
-wybory,wydarzenia i pojęcia
-cisza,wydarzenia i pojęcia
-czas,wydarzenia i pojęcia
-wakacje,wydarzenia i pojęcia
-wojna,wydarzenia i pojęcia
-podatek,wydarzenia i pojęcia
-plotka,wydarzenia i pojęcia
-zemsta,wydarzenia i pojęcia
-szczęście,wydarzenia i pojęcia
-strajk,wydarzenia i pojęcia
-urodziny,wydarzenia i pojęcia
-sekret,wydarzenia i pojęcia
-przyjaźń,wydarzenia i pojęcia
-nuda,wydarzenia i pojęcia
-wyścig,wydarzenia i pojęcia
-egzamin,wydarzenia i pojęcia
-zima,wydarzenia i pojęcia
-ślad,wydarzenia i pojęcia
-podróż,wydarzenia i pojęcia
-kłótnia,wydarzenia i pojęcia
-awaria,wydarzenia i pojęcia
-nagroda,wydarzenia i pojęcia
-kłamstwo,wydarzenia i pojęcia
+﻿temat,kategoria,paczka,wieloznaczne,bliźniaki
+bocian,zwierzęta,klasyczna,,niemowlę
+jeż,zwierzęta,klasyczna,tak,
+wieloryb,zwierzęta,klasyczna,,ocean
+kret,zwierzęta,klasyczna,tak,
+papuga,zwierzęta,klasyczna,tak,papuga-pirata klatka
+żółw,zwierzęta,klasyczna,,ślimak
+lis,zwierzęta,klasyczna,,lis książę
+pszczoła,zwierzęta,klasyczna,,miód
+krokodyl,zwierzęta,klasyczna,,krokodyl bagno
+koń,zwierzęta,klasyczna,tak,szachy troja
+sowa,zwierzęta,klasyczna,,
+pająk,zwierzęta,klasyczna,,pająk
+łoś,zwierzęta,klasyczna,,
+rekin,zwierzęta,klasyczna,tak,ocean ryby
+kogut,zwierzęta,klasyczna,tak,pan-twardowski
+nietoperz,zwierzęta,klasyczna,,strachy krew
+wielbłąd,zwierzęta,klasyczna,,egipt pustynia
+ślimak,zwierzęta,klasyczna,tak,ślimak
+wilk,zwierzęta,klasyczna,,wilk
+pingwin,zwierzęta,klasyczna,,zima
+mrówka,zwierzęta,klasyczna,tak,
+paw,zwierzęta,klasyczna,,paw
+kameleon,zwierzęta,klasyczna,,
+osioł,zwierzęta,klasyczna,,osioł bagno
+pierogi,jedzenie,klasyczna,,
+miód,jedzenie,klasyczna,,miód
+cebula,jedzenie,klasyczna,tak,bagno cebula
+czekolada,jedzenie,klasyczna,,
+chleb,jedzenie,klasyczna,,piekarnia
+pieprz,jedzenie,klasyczna,,
+lody,jedzenie,klasyczna,,
+arbuz,jedzenie,klasyczna,,
+ser,jedzenie,klasyczna,,ser
+kawa,jedzenie,klasyczna,,
+jajko,jedzenie,klasyczna,,wielkanoc
+grzyb,jedzenie,klasyczna,tak,las grzyb
+cytryna,jedzenie,klasyczna,,
+popcorn,jedzenie,klasyczna,,kino
+zupa,jedzenie,klasyczna,,kuchnia
+czosnek,jedzenie,klasyczna,,krew
+naleśnik,jedzenie,klasyczna,,
+ocet,jedzenie,klasyczna,,
+marchew,jedzenie,klasyczna,,
+rosół,jedzenie,klasyczna,,kuchnia
+piernik,jedzenie,klasyczna,tak,wigilia czary toruń
+oliwa,jedzenie,klasyczna,,
+musztarda,jedzenie,klasyczna,,
+ananas,jedzenie,klasyczna,tak,owoce-tropików
+lustro,dom,klasyczna,,los odbicie
+dywan,dom,klasyczna,tak,dywan
+klucz,dom,klasyczna,tak,klucz
+lodówka,dom,klasyczna,,kuchnia
+poduszka,dom,klasyczna,tak,sen
+świeca,dom,klasyczna,tak,ogień urodziny
+zegar,dom,klasyczna,tak,czas komunia
+schody,dom,klasyczna,tak,winda
+kominek,dom,klasyczna,,ogień
+wanna,dom,klasyczna,,kaczki
+szafa,dom,klasyczna,tak,moda
+parasol,dom,klasyczna,tak,deszcz
+żarówka,dom,klasyczna,tak,prąd
+miotła,dom,klasyczna,tak,czary
+firanka,dom,klasyczna,,
+komin,dom,klasyczna,,ogień
+dzwonek,dom,klasyczna,tak,szkoła
+materac,dom,klasyczna,,sen
+piwnica,dom,klasyczna,,
+balkon,dom,klasyczna,,teatr
+szuflada,dom,klasyczna,,
+żelazko,dom,klasyczna,,
+wieszak,dom,klasyczna,tak,moda
+durszlak,dom,klasyczna,,kuchnia
+wulkan,przyroda,klasyczna,tak,
+tęcza,przyroda,klasyczna,,deszcz tęcza
+pustynia,przyroda,klasyczna,,egipt pustynia
+burza,przyroda,klasyczna,tak,deszcz mózg giewont piorun
+jaskinia,przyroda,klasyczna,,góry
+wyspa,przyroda,klasyczna,tak,wyspa skarb
+śnieg,przyroda,klasyczna,,zima
+rzeka,przyroda,klasyczna,,
+bursztyn,przyroda,klasyczna,,
+księżyc,przyroda,klasyczna,,kosmos pan-twardowski
+mgła,przyroda,klasyczna,tak,
+las,przyroda,klasyczna,,las
+wodospad,przyroda,klasyczna,,
+piasek,przyroda,klasyczna,tak,plaża pustynia
+lawina,przyroda,klasyczna,tak,zima góry
+kaktus,przyroda,klasyczna,tak,pustynia dziki-zachód
+huragan,przyroda,klasyczna,,deszcz
+jezioro,przyroda,klasyczna,,jezioro
+liść,przyroda,klasyczna,tak,las
+cień,przyroda,klasyczna,tak,nibylandia
+lód,przyroda,klasyczna,tak,zima
+bagno,przyroda,klasyczna,tak,bagno
+korzeń,przyroda,klasyczna,tak,las
+kometa,przyroda,klasyczna,,kosmos
+lotnisko,miejsca,klasyczna,,lot podróż
+muzeum,miejsca,klasyczna,,
+szpital,miejsca,klasyczna,,szpital
+latarnia,miejsca,klasyczna,tak,morze
+zamek,miejsca,klasyczna,tak,król klucz
+kopalnia,miejsca,klasyczna,tak,kopalnia
+biblioteka,miejsca,klasyczna,,cisza
+cmentarz,miejsca,klasyczna,,strachy pożegnania
+stadion,miejsca,klasyczna,,piłka
+apteka,miejsca,klasyczna,,szpital
+most,miejsca,klasyczna,tak,
+piekarnia,miejsca,klasyczna,,piekarnia
+więzienie,miejsca,klasyczna,,zbrodnia
+teatr,miejsca,klasyczna,tak,teatr
+port,miejsca,klasyczna,tak,morze
+szkoła,miejsca,klasyczna,tak,szkoła
+cyrk,miejsca,klasyczna,tak,cyrk
+hotel,miejsca,klasyczna,,
+tunel,miejsca,klasyczna,tak,
+młyn,miejsca,klasyczna,,młyn piekarnia
+labirynt,miejsca,klasyczna,,
+kino,miejsca,klasyczna,,kino
+stacja,miejsca,klasyczna,tak,kolej
+plaża,miejsca,klasyczna,,plaża ocean
+kucharz,ludzie,klasyczna,,kuchnia
+pirat,ludzie,klasyczna,tak,morze skarb papuga-pirata hak
+sędzia,ludzie,klasyczna,tak,zbrodnia piłka sędzia
+fryzjer,ludzie,klasyczna,,włosy
+astronauta,ludzie,klasyczna,,kosmos
+król,ludzie,klasyczna,tak,król szachy karty
+listonosz,ludzie,klasyczna,,poczta
+magik,ludzie,klasyczna,tak,cyrk sztuczki magia
+żołnierz,ludzie,klasyczna,tak,wojna
+dentysta,ludzie,klasyczna,,zęby
+rolnik,ludzie,klasyczna,,wieś
+nurek,ludzie,klasyczna,,morze ocean podwodne
+bliźnięta,ludzie,klasyczna,tak,
+strażak,ludzie,klasyczna,,ogień sygnał
+detektyw,ludzie,klasyczna,,zbrodnia zagadka
+kelner,ludzie,klasyczna,,kuchnia
+krawiec,ludzie,klasyczna,,szycie moda
+niemowlę,ludzie,klasyczna,,niemowlę
+sąsiad,ludzie,klasyczna,,remont blokowisko
+rycerz,ludzie,klasyczna,,król smok rycerz
+górnik,ludzie,klasyczna,,kopalnia
+aktor,ludzie,klasyczna,,kino teatr sława
+wampir,ludzie,klasyczna,,strachy krew
+hydraulik,ludzie,klasyczna,,remont
+młotek,przedmioty,klasyczna,tak,remont
+mapa,przedmioty,klasyczna,tak,mapa skarb
+igła,przedmioty,klasyczna,tak,szpital szycie
+lina,przedmioty,klasyczna,,cyrk góry
+walizka,przedmioty,klasyczna,,lot podróż przemyt
+okulary,przedmioty,klasyczna,,oczy
+nożyczki,przedmioty,klasyczna,,włosy szycie
+pieniądze,przedmioty,klasyczna,,pieniądze
+kompas,przedmioty,klasyczna,,mapa
+aparat,przedmioty,klasyczna,tak,telefon
+latawiec,przedmioty,klasyczna,,
+pierścień,przedmioty,klasyczna,tak,ślub
+drabina,przedmioty,klasyczna,tak,remont los
+butelka,przedmioty,klasyczna,,
+znaczek,przedmioty,klasyczna,tak,poczta
+balon,przedmioty,klasyczna,tak,urodziny powietrze klaun
+magnes,przedmioty,klasyczna,tak,
+list,przedmioty,klasyczna,,poczta
+kotwica,przedmioty,klasyczna,tak,morze
+moneta,przedmioty,klasyczna,,pieniądze
+łopata,przedmioty,klasyczna,,wieś
+termometr,przedmioty,klasyczna,,szpital
+flaga,przedmioty,klasyczna,,
+skarbonka,przedmioty,klasyczna,,pieniądze
+tramwaj,transport,klasyczna,,kolej bilet
+rower,transport,klasyczna,,komunia
+statek,transport,klasyczna,tak,morze
+prom,transport,klasyczna,,morze
+rakieta,transport,klasyczna,tak,kosmos
+traktor,transport,klasyczna,,wieś
+hulajnoga,transport,klasyczna,,
+pociąg,transport,klasyczna,tak,kolej
+helikopter,transport,klasyczna,tak,lot
+karetka,transport,klasyczna,tak,szpital syrena sygnał
+winda,transport,klasyczna,,winda blokowisko
+żaglówka,transport,klasyczna,,morze jezioro
+motocykl,transport,klasyczna,,
+autostrada,transport,klasyczna,,auto
+paliwo,transport,klasyczna,,auto
+hamulec,transport,klasyczna,,auto
+bagaż,transport,klasyczna,,lot podróż
+kierownica,transport,klasyczna,,auto
+opona,transport,klasyczna,tak,auto
+spadochron,transport,klasyczna,tak,lot
+bilet,transport,klasyczna,tak,kolej bilet
+szyny,transport,klasyczna,tak,kolej
+taksówka,transport,klasyczna,,auto
+sanki,transport,klasyczna,,zima
+ząb,ciało i zdrowie,klasyczna,tak,zęby
+serce,ciało i zdrowie,klasyczna,tak,miłość
+kość,ciało i zdrowie,klasyczna,tak,szpital szkielet
+łza,ciało i zdrowie,klasyczna,,krokodyl
+broda,ciało i zdrowie,klasyczna,tak,włosy
+sen,ciało i zdrowie,klasyczna,,sen
+katar,ciało i zdrowie,klasyczna,tak,szpital
+pięta,ciało i zdrowie,klasyczna,,
+krew,ciało i zdrowie,klasyczna,tak,krew szpital
+szkielet,ciało i zdrowie,klasyczna,tak,szkielet
+tatuaż,ciało i zdrowie,klasyczna,,tatuaż
+kichnięcie,ciało i zdrowie,klasyczna,,
+plaster,ciało i zdrowie,klasyczna,tak,szpital
+pięść,ciało i zdrowie,klasyczna,tak,ręka
+język,ciało i zdrowie,klasyczna,tak,geniusz
+brzuch,ciało i zdrowie,klasyczna,,
+blizna,ciało i zdrowie,klasyczna,,szpital
+oddech,ciało i zdrowie,klasyczna,,
+zmarszczka,ciało i zdrowie,klasyczna,tak,
+gorączka,ciało i zdrowie,klasyczna,,szpital
+puls,ciało i zdrowie,klasyczna,,szpital
+warkocz,ciało i zdrowie,klasyczna,tak,włosy
+palec,ciało i zdrowie,klasyczna,tak,ręka
+szczepionka,ciało i zdrowie,klasyczna,,szpital
+szachy,kultura i zabawa,klasyczna,,szachy geniusz
+gitara,kultura i zabawa,klasyczna,tak,muzyka
+taniec,kultura i zabawa,klasyczna,tak,muzyka taniec-godowy
+maska,kultura i zabawa,klasyczna,tak,teatr karnawał maska
+smok,kultura i zabawa,klasyczna,,ogień smok potwory
+bajka,kultura i zabawa,klasyczna,tak,bajki
+orkiestra,kultura i zabawa,klasyczna,tak,muzyka
+kostka,kultura i zabawa,klasyczna,tak,
+lalka,kultura i zabawa,klasyczna,tak,
+komiks,kultura i zabawa,klasyczna,,
+chór,kultura i zabawa,klasyczna,,muzyka
+plakat,kultura i zabawa,klasyczna,,wybory
+zagadka,kultura i zabawa,klasyczna,,zagadka
+duch,kultura i zabawa,klasyczna,tak,strachy pożegnania
+karnawał,kultura i zabawa,klasyczna,tak,kopciuszek karnawał
+bęben,kultura i zabawa,klasyczna,tak,muzyka
+film,kultura i zabawa,klasyczna,tak,kino
+rzeźba,kultura i zabawa,klasyczna,,
+puzzle,kultura i zabawa,klasyczna,,
+wróżka,kultura i zabawa,klasyczna,,sztuczki bajki
+scena,kultura i zabawa,klasyczna,tak,kino teatr
+karaoke,kultura i zabawa,klasyczna,,muzyka
+konfetti,kultura i zabawa,klasyczna,,urodziny
+piosenka,kultura i zabawa,klasyczna,,muzyka
+robot,nauka i technika,klasyczna,tak,komputer
+magnetofon,nauka i technika,klasyczna,,muzyka
+teleskop,nauka i technika,klasyczna,,kosmos
+antena,nauka i technika,klasyczna,,
+bateria,nauka i technika,klasyczna,tak,telefon prąd
+satelita,nauka i technika,klasyczna,,kosmos
+internet,nauka i technika,klasyczna,,komputer
+hasło,nauka i technika,klasyczna,tak,komputer
+atom,nauka i technika,klasyczna,,nauka
+silnik,nauka i technika,klasyczna,,auto
+mikroskop,nauka i technika,klasyczna,,
+radio,nauka i technika,klasyczna,,muzyka toruń
+laser,nauka i technika,klasyczna,,
+drukarka,nauka i technika,klasyczna,,komputer druk
+klawiatura,nauka i technika,klasyczna,tak,komputer
+prąd,nauka i technika,klasyczna,tak,prąd
+kalkulator,nauka i technika,klasyczna,,komputer
+ekran,nauka i technika,klasyczna,,kino komputer
+telefon,nauka i technika,klasyczna,tak,telefon
+dron,nauka i technika,klasyczna,,lot
+skaner,nauka i technika,klasyczna,tak,komputer
+śruba,nauka i technika,klasyczna,tak,remont
+wzór,nauka i technika,klasyczna,tak,szycie geniusz
+alfabet,nauka i technika,klasyczna,tak,szkoła
+wesele,wydarzenia i pojęcia,klasyczna,tak,ślub wesele
+wybory,wydarzenia i pojęcia,klasyczna,tak,wybory
+cisza,wydarzenia i pojęcia,klasyczna,tak,cisza
+czas,wydarzenia i pojęcia,klasyczna,tak,czas geniusz
+wakacje,wydarzenia i pojęcia,klasyczna,tak,plaża podróż koniec-roku
+wojna,wydarzenia i pojęcia,klasyczna,tak,wojna
+podatek,wydarzenia i pojęcia,klasyczna,,pieniądze urząd
+plotka,wydarzenia i pojęcia,klasyczna,,sekret
+zemsta,wydarzenia i pojęcia,klasyczna,tak,
+szczęście,wydarzenia i pojęcia,klasyczna,,los
+strajk,wydarzenia i pojęcia,klasyczna,tak,bunt
+urodziny,wydarzenia i pojęcia,klasyczna,,urodziny
+sekret,wydarzenia i pojęcia,klasyczna,tak,szpiedzy sekret
+przyjaźń,wydarzenia i pojęcia,klasyczna,,
+nuda,wydarzenia i pojęcia,klasyczna,,lenistwo
+wyścig,wydarzenia i pojęcia,klasyczna,tak,medal
+egzamin,wydarzenia i pojęcia,klasyczna,,szkoła szkoła2
+zima,wydarzenia i pojęcia,klasyczna,,zima
+ślad,wydarzenia i pojęcia,klasyczna,tak,zbrodnia
+podróż,wydarzenia i pojęcia,klasyczna,tak,podróż
+kłótnia,wydarzenia i pojęcia,klasyczna,,rozstanie kłótnia
+awaria,wydarzenia i pojęcia,klasyczna,,
+nagroda,wydarzenia i pojęcia,klasyczna,tak,
+kłamstwo,wydarzenia i pojęcia,klasyczna,,kłamstwo
+żuraw,zwierzęta,nowe,tak,taniec-godowy
+zebra,zwierzęta,nowe,tak,
+kruk,zwierzęta,nowe,tak,
+mucha,zwierzęta,nowe,tak,
+kaczka,zwierzęta,nowe,tak,kaczki
+kot,zwierzęta,nowe,tak,kot
+mysz,zwierzęta,nowe,tak,komputer ser
+motyl,zwierzęta,nowe,tak,miłość
+słoń,zwierzęta,nowe,,słoń trąba
+gołąb,zwierzęta,nowe,,poczta
+dinozaur,zwierzęta,nowe,,potwory
+babka,jedzenie,nowe,tak,wielkanoc rodzina
+bigos,jedzenie,nowe,tak,bigos
+pączek,jedzenie,nowe,tak,piekarnia karnawał
+kiełbasa,jedzenie,nowe,tak,grill bigos
+barszcz,jedzenie,nowe,tak,wigilia
+sól,jedzenie,nowe,tak,kopalnia
+mak,jedzenie,nowe,tak,
+ziemniak,jedzenie,nowe,tak,
+herbata,jedzenie,nowe,,
+orzech,jedzenie,nowe,tak,mózg
+ogórek,jedzenie,nowe,tak,kac
+wino,jedzenie,nowe,,kac toast
+okno,dom,nowe,tak,
+drzwi,dom,nowe,tak,klucz
+łóżko,dom,nowe,,sen
+pralka,dom,nowe,tak,
+kanapa,dom,nowe,,lenistwo salon
+krzesło,dom,nowe,tak,
+rura,dom,nowe,tak,remont
+wycieraczka,dom,nowe,tak,deszcz auto
+talerz,dom,nowe,tak,kuchnia spodek
+fala,przyroda,nowe,tak,morze
+góra,przyroda,nowe,tak,góry
+gwiazda,przyroda,nowe,tak,kosmos kino sława
+słońce,przyroda,nowe,,kosmos
+deszcz,przyroda,nowe,,deszcz
+ogień,przyroda,nowe,tak,ogień
+róża,przyroda,nowe,tak,miłość książę
+dziura,przyroda,nowe,tak,ser
+bank,miejsca,nowe,tak,pieniądze handel
+park,miejsca,nowe,tak,
+rynek,miejsca,nowe,tak,handel
+kościół,miejsca,nowe,,kościół
+piekło,miejsca,nowe,tak,ogień kościół koniec
+wieża,miejsca,nowe,tak,szachy wieża
+piramida,miejsca,nowe,tak,egipt
+pole,miejsca,nowe,tak,wieś
+ogród,miejsca,nowe,tak,wieś
+pilot,ludzie,nowe,tak,lot salon
+teściowa,ludzie,nowe,tak,rodzina wesele
+klaun,ludzie,nowe,,cyrk klaun
+szpieg,ludzie,nowe,,zbrodnia szpiedzy
+mistrz,ludzie,nowe,tak,medal
+czarownica,ludzie,nowe,,sztuczki czary kot
+kapitan,ludzie,nowe,tak,morze piłka hak
+papież,ludzie,nowe,,kościół
+Mikołaj,ludzie,nowe,tak,wigilia
+złodziej,ludzie,nowe,tak,zbrodnia bogaci-i-biedni
+syrena,ludzie,nowe,tak,morze syrena sygnał stolica
+anioł,ludzie,nowe,tak,wigilia kościół choinka
+korona,przedmioty,nowe,tak,król
+korek,przedmioty,nowe,tak,auto
+karta,przedmioty,nowe,tak,karty
+koło,przedmioty,nowe,tak,
+krzyż,przedmioty,nowe,tak,giewont
+piłka,przedmioty,nowe,tak,piłka
+granat,przedmioty,nowe,tak,wojna
+pióro,przedmioty,nowe,tak,
+klepsydra,przedmioty,nowe,tak,czas pożegnania
+łańcuch,przedmioty,nowe,tak,choinka dres
+guzik,przedmioty,nowe,tak,szycie
+autobus,transport,nowe,,bilet
+samolot,transport,nowe,,lot
+skrzydło,transport,nowe,tak,lot polska-husaria
+łódź,transport,nowe,tak,morze gondola
+wagon,transport,nowe,tak,kolej
+pas,transport,nowe,tak,karty auto piłka
+wózek,transport,nowe,tak,
+bagażnik,transport,nowe,,auto
+metro,transport,nowe,tak,kolej stolica
+nos,ciało i zdrowie,nowe,,kłamstwo klaun nos
+oko,ciało i zdrowie,nowe,tak,oczy
+ucho,ciało i zdrowie,nowe,tak,obrazy
+noga,ciało i zdrowie,nowe,tak,piłka
+ręka,ciało i zdrowie,nowe,tak,ręka
+głowa,ciało i zdrowie,nowe,tak,mózg
+kac,ciało i zdrowie,nowe,tak,kac las-vegas
+włosy,ciało i zdrowie,nowe,,włosy
+mózg,ciało i zdrowie,nowe,tak,mózg geniusz
+wąsy,ciało i zdrowie,nowe,,włosy wąsy
+opera,kultura i zabawa,nowe,tak,teatr muzyka
+tango,kultura i zabawa,nowe,,muzyka
+loteria,kultura i zabawa,nowe,tak,karty
+poker,kultura i zabawa,nowe,,karty
+joker,kultura i zabawa,nowe,tak,karty
+tusz,kultura i zabawa,nowe,tak,włosy oczy druk tatuaż
+trąba,kultura i zabawa,nowe,tak,muzyka trąba
+Kopciuszek,kultura i zabawa,nowe,,bajki kopciuszek
+Pinokio,kultura i zabawa,nowe,,bajki kłamstwo
+horror,kultura i zabawa,nowe,tak,kino strachy klaun
+klocki,kultura i zabawa,nowe,tak,szkoła
+bal,kultura i zabawa,nowe,tak,kopciuszek karnawał
+wirus,nauka i technika,nowe,tak,komputer troja
+sieć,nauka i technika,nowe,tak,komputer pająk
+chmura,nauka i technika,nowe,tak,deszcz
+zero,nauka i technika,nowe,tak,
+bomba,nauka i technika,nowe,tak,wojna nauka grzyb koniec
+selfie,nauka i technika,nowe,,telefon odbicie
+kod,nauka i technika,nowe,tak,komputer obrazy
+eksperyment,nauka i technika,nowe,,nauka
+nawigacja,nauka i technika,nowe,,mapa auto
+alarm,nauka i technika,nowe,tak,ogień sygnał
+UFO,nauka i technika,nowe,,kosmos spodek
+DNA,nauka i technika,nowe,,
+rentgen,nauka i technika,nowe,tak,szpital szkielet
+miłość,wydarzenia i pojęcia,nowe,,ślub miłość stolica-mody
+rozwód,wydarzenia i pojęcia,nowe,,ślub rozstanie kłótnia
+pech,wydarzenia i pojęcia,nowe,,los kot
+randka,wydarzenia i pojęcia,nowe,,miłość
+remont,wydarzenia i pojęcia,nowe,,remont
+przeprowadzka,wydarzenia i pojęcia,nowe,,remont
+sylwester,wydarzenia i pojęcia,nowe,tak,kac
+poniedziałek,wydarzenia i pojęcia,nowe,tak,rutyna
+rewolucja,wydarzenia i pojęcia,nowe,tak,bunt
+kolejka,wydarzenia i pojęcia,nowe,tak,prl urząd kolejka
+karp,jedzenie,polska,,jezioro wigilia ryby
+śledź,jedzenie,polska,tak,ryby cebula
+kompot,jedzenie,polska,tak,
+schabowy,jedzenie,polska,,kuchnia
+kapusta,jedzenie,polska,tak,pieniądze niemowlę bigos
+flaki,jedzenie,polska,tak,kuchnia wesele
+sernik,jedzenie,polska,,słodkie
+krówka,jedzenie,polska,tak,wesele
+Krupówki,miejsca,polska,,góry
+Sopot,miejsca,polska,,plaża
+Warszawa,miejsca,polska,tak,stolica
+Hel,miejsca,polska,tak,plaża powietrze
+Toruń,miejsca,polska,,toruń
+Giewont,miejsca,polska,,rycerz góry giewont
+Bieszczady,miejsca,polska,,góry
+Kraków,miejsca,polska,,smok
+maluch,kultowe,polska,tak,auto prl syrena fasola
+trzepak,kultowe,polska,,dywan blokowisko
+żubr,kultowe,polska,tak,
+biedronka,kultowe,polska,tak,handel
+bar mleczny,kultowe,polska,,kuchnia prl
+dresiarz,kultowe,polska,,dres
+żabka,kultowe,polska,tak,jezioro
+disco polo,kultowe,polska,,muzyka wesele
+choinka,zwyczaje,polska,tak,wigilia choinka
+pasterka,zwyczaje,polska,tak,wigilia kościół
+imieniny,zwyczaje,polska,,urodziny
+opłatek,zwyczaje,polska,tak,wigilia kościół
+komunia,zwyczaje,polska,,kościół komunia
+studniówka,zwyczaje,polska,,szkoła szkoła2
+majówka,zwyczaje,polska,,grill podróż
+matura,zwyczaje,polska,,szkoła szkoła2 mickiewicz
+działka,codzienność,polska,tak,grill wieś
+grill,codzienność,polska,,grill
+paragon grozy,codzienność,polska,,plaża
+parawan,codzienność,polska,,plaża
+słoik,codzienność,polska,tak,stolica
+reklamówka,codzienność,polska,tak,
+kapcie,codzienność,polska,,babcia
+blok,codzienność,polska,tak,blokowisko dres
+szwagier,ludzie,polska,,rodzina wesele
+krzyżak,ludzie,polska,tak,rycerz pająk toruń polska-husaria
+pan Twardowski,ludzie,polska,,pan-twardowski
+ksiądz,ludzie,polska,,kościół mickiewicz
+kanar,ludzie,polska,tak,kolej bilet klatka
+góral,ludzie,polska,,góry
+Janusz,ludzie,polska,tak,wąsy
+babcia,ludzie,polska,,rodzina babcia słodkie
+Sherlock Holmes,książki,postacie,,zbrodnia zagadka
+Robin Hood,książki,postacie,,las bogaci-i-biedni
+Czerwony Kapturek,książki,postacie,,bajki wilk babcia
+Don Kichot,książki,postacie,,rycerz młyn
+Piotruś Pan,książki,postacie,,bajki nibylandia hak
+Alicja z Krainy Czarów,książki,postacie,,karty bajki
+Mały Książę,książki,postacie,,bajki książę
+Królewna Śnieżka,książki,postacie,,bajki
+Kleopatra,historia,postacie,,egipt nos
+Napoleon,historia,postacie,tak,wojna
+Juliusz Cezar,historia,postacie,tak,
+Krzysztof Kolumb,historia,postacie,,morze
+Marilyn Monroe,historia,postacie,,kino moda
+Al Capone,historia,postacie,,zbrodnia
+Elvis Presley,historia,postacie,,muzyka las-vegas
+Tutanchamon,historia,postacie,,egipt
+Yeti,mity i legendy,postacie,tak,zima góry
+Atlantyda,mity i legendy,postacie,,wyspa podwodne
+Zeus,mity i legendy,postacie,,piorun
+Meduza,mity i legendy,postacie,tak,plaża
+Herkules,mity i legendy,postacie,,
+Amor,mity i legendy,postacie,,miłość
+Syzyf,mity i legendy,postacie,,góry
+jednorożec,mity i legendy,postacie,tak,bajki tęcza
+Frankenstein,film,postacie,,strachy nauka
+Dracula,film,postacie,,strachy krew
+King Kong,film,postacie,,potwory małpy
+Zorro,film,postacie,,maska lis
+Jaś Fasola,film,postacie,,fasola
+James Bond,film,postacie,,szpiedzy
+Tarzan,film,postacie,,małpy
+Shrek,film,postacie,,bajki bagno
+Paryż,świat,postacie,,wieża stolica-mody
+Egipt,świat,postacie,,egipt
+Las Vegas,świat,postacie,,karty kac las-vegas
+Wenecja,świat,postacie,,karnawał gondola
+Hollywood,świat,postacie,,kino sława
+Japonia,świat,postacie,,
+Hawaje,świat,postacie,,wyspa owoce-tropików
+Australia,świat,postacie,,
+Kopernik,sztuka i nauka,postacie,,kosmos toruń
+Einstein,sztuka i nauka,postacie,,nauka geniusz
+Mona Lisa,sztuka i nauka,postacie,,obrazy
+Chopin,sztuka i nauka,postacie,,muzyka
+Leonardo da Vinci,sztuka i nauka,postacie,,obrazy
+Szekspir,sztuka i nauka,postacie,,teatr
+Beethoven,sztuka i nauka,postacie,,muzyka
+Van Gogh,sztuka i nauka,postacie,,obrazy
+czarna owca,jak zwierzęta,dwa-slowa,,
+gęsia skórka,jak zwierzęta,dwa-slowa,,strachy
+wilczy apetyt,jak zwierzęta,dwa-slowa,,wilk
+koń trojański,jak zwierzęta,dwa-slowa,,troja
+złota rybka,jak zwierzęta,dwa-slowa,,bajki ryby
+ślimacze tempo,jak zwierzęta,dwa-slowa,,auto ślimak
+krokodyle łzy,jak zwierzęta,dwa-slowa,,kłamstwo krokodyl
+szara myszka,jak zwierzęta,dwa-slowa,,ser
+złota rączka,ludzie,dwa-slowa,,remont ręka
+zły policjant,ludzie,dwa-slowa,,zbrodnia
+pierwsza dama,ludzie,dwa-slowa,,wybory
+czarny charakter,ludzie,dwa-slowa,,
+głupi jaś,ludzie,dwa-slowa,tak,szpital fasola
+prawa ręka,ludzie,dwa-slowa,tak,ręka
+panna młoda,ludzie,dwa-slowa,,ślub
+gruba ryba,ludzie,dwa-slowa,tak,ryby
+nocna zmiana,czas,dwa-slowa,,
+ostatni dzwonek,czas,dwa-slowa,tak,szkoła koniec-roku
+ostatnia chwila,czas,dwa-slowa,,czas
+miesiąc miodowy,czas,dwa-slowa,,ślub
+czarny piątek,czas,dwa-slowa,,los kolejka
+pierwsza randka,czas,dwa-slowa,,miłość
+dzień świstaka,czas,dwa-slowa,,rutyna
+święty spokój,czas,dwa-slowa,,cisza
+ślepa uliczka,miejsca,dwa-slowa,,
+dziki zachód,miejsca,dwa-slowa,,dziki-zachód
+czarna dziura,miejsca,dwa-slowa,,kosmos
+bezludna wyspa,miejsca,dwa-slowa,,wyspa
+pusta lodówka,miejsca,dwa-slowa,,kuchnia
+krzywa wieża,miejsca,dwa-slowa,,wieża toruń
+ostatnia ławka,miejsca,dwa-slowa,,
+podwójne dno,miejsca,dwa-slowa,,magia przemyt
+zielone światło,rzeczy,dwa-slowa,,auto
+pusta kartka,rzeczy,dwa-slowa,,szkoła2 druk
+czarna skrzynka,rzeczy,dwa-slowa,,lot
+gumowa kaczka,rzeczy,dwa-slowa,,kaczki
+okrągły stół,rzeczy,dwa-slowa,,król
+różowe okulary,rzeczy,dwa-slowa,,oczy
+ostatnie słowo,rzeczy,dwa-slowa,,kłótnia
+kula śnieżna,rzeczy,dwa-slowa,tak,zima
+zimna wojna,wydarzenia,dwa-slowa,,wojna szpiedzy
+burza mózgów,wydarzenia,dwa-slowa,,mózg
+złamane serce,wydarzenia,dwa-slowa,,miłość rozstanie
+czarny humor,wydarzenia,dwa-slowa,,
+ciche dni,wydarzenia,dwa-slowa,,rozstanie cisza salon
+czerwona kartka,wydarzenia,dwa-slowa,,piłka sędzia
+zimny prysznic,wydarzenia,dwa-slowa,,
+fałszywy alarm,wydarzenia,dwa-slowa,,ogień
+nostalgia,uczucia,trudne,,
+wstyd,uczucia,trudne,,
+nadzieja,uczucia,trudne,,
+zazdrość,uczucia,trudne,,miłość rozstanie
+duma,uczucia,trudne,,paw
+ulga,uczucia,trudne,tak,
+tęsknota,uczucia,trudne,,
+strach,uczucia,trudne,,strachy
+odwaga,cechy,trudne,,
+lenistwo,cechy,trudne,,lenistwo
+cierpliwość,cechy,trudne,,kolejka
+ironia,cechy,trudne,,
+ambicja,cechy,trudne,,
+spryt,cechy,trudne,,lis
+skąpstwo,cechy,trudne,,pieniądze
+upór,cechy,trudne,,osioł
+przypadek,los i czas,trudne,tak,los
+przeznaczenie,los i czas,trudne,,los
+przyszłość,los i czas,trudne,,czas
+młodość,los i czas,trudne,,
+wieczność,los i czas,trudne,,czas
+koniec świata,los i czas,trudne,,koniec
+przerwa,los i czas,trudne,,
+rutyna,los i czas,trudne,,rutyna
+władza,społeczeństwo,trudne,,wybory
+wolność,społeczeństwo,trudne,,bunt
+sprawiedliwość,społeczeństwo,trudne,,zbrodnia
+granica,społeczeństwo,trudne,tak,
+demokracja,społeczeństwo,trudne,,wybory
+bogactwo,społeczeństwo,trudne,,karty pieniądze
+moda,społeczeństwo,trudne,,moda stolica-mody
+sława,społeczeństwo,trudne,,sława
+sumienie,umysł,trudne,,
+pamięć,umysł,trudne,tak,słoń
+wyobraźnia,umysł,trudne,,
+prawda,umysł,trudne,,kłamstwo toast
+iluzja,umysł,trudne,,sztuczki
+geniusz,umysł,trudne,,geniusz
+głupota,umysł,trudne,,geniusz
+marzenie,umysł,trudne,,sen
+ryzyko,sytuacje,trudne,,karty
+kompromis,sytuacje,trudne,,
+chaos,sytuacje,trudne,,
+równowaga,sytuacje,trudne,,
+przesada,sytuacje,trudne,,
+zdrada,sytuacje,trudne,,rozstanie
+tajemnica,sytuacje,trudne,,szpiedzy zagadka sekret
+kryzys,sytuacje,trudne,,

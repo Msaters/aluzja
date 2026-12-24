@@ -69,8 +69,13 @@ test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser 
   // Ustawienia gospodarza od razu widzi drugi telefon.
   await button(ola.page, 'Ustawienia gry').click();
   await button(ola.page, 'Wpadki do przegranej: 1').click();
+  await button(ola.page, /^Polska/).click();
+  await expect(button(ola.page, /^Polska/)).toHaveAttribute('aria-pressed', 'true');
+  await checkScreen(ola.page);
   await button(ola.page, 'Gotowe').click();
-  await expect(jan.page.getByText(/wpadki do przegranej: 1/)).toBeVisible();
+  await expect(jan.page.getByText(/wpadki do przegranej: 1/)).toContainText(
+    'Hasła: Klasyczna, Polska.',
+  );
   await button(ola.page, 'Zaczynamy').click();
 
   await expect(title(ola.page)).toHaveText('Tematy Porannej');

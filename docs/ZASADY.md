@@ -40,7 +40,8 @@ Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zalic
 ### Tropy
 
 - Trop odnosi się do znaczenia tematu, a nie do jego pisowni, liczby liter ani brzmienia.
-- Trop nie może być żadnym z własnych tematów, jego tłumaczeniem ani podpowiedzią cyfry.
+- Liczy się każde znaczenie tematu, więc do „zamka” pasuje i księżniczka, i kurtka.
+- Trop nie może być żadnym z własnych tematów, zawierać słowa z tematu, być jego tłumaczeniem ani podpowiedzią cyfry.
 - Tego samego tropu nie wolno użyć dwa razy w jednej grze.
 - Gra sama blokuje powtórki i własne tematy. Resztę oceniają gracze.
 
@@ -137,9 +138,24 @@ Redakcja naradza się na wewnętrznym czacie. Informator nie może w nim pisać,
 
 ## Hasła
 
-Na start jest 288 polskich haseł w 12 kategoriach, po 24 w każdej. Jedna gra zużywa 8, więc zestaw starcza na 36 partii bez powtórek.
+Przed grą wybiera się jedną albo kilka paczek. Domyślna jest Klasyczna. Jedna partia zużywa 8 haseł, a zużyte nie wracają w tym samym pokoju, dopóki starcza nowych.
 
-Hasła to pojedyncze, znane rzeczowniki, ułożone na potrzeby tej gry. W jednej redakcji gra nie losuje dwóch haseł z tej samej kategorii, żeby tropy się nie zlewały.
+| Paczka             | Hasła | Co w niej jest                                   |
+| ------------------ | ----- | ------------------------------------------------ |
+| Klasyczna          | 288   | Zwykłe rzeczowniki, po 24 w 12 kategoriach       |
+| Nowe wątki         | 126   | Hasła wieloznaczne, bogate w skojarzenia i sceny |
+| Polska             | 48    | Miejsca, jedzenie, zwyczaje i rzeczy kultowe     |
+| Postacie i miejsca | 48    | Bohaterowie, historia, mity, film i świat        |
+| Dwa słowa          | 48    | Utarte zwroty, na przykład „czarna owca”         |
+| Dla zaawansowanych | 48    | Same pojęcia, na przykład „ironia”               |
+
+Wszystkie hasła są w `data/hasla.csv` i powstały na potrzeby tej gry. Losowanie pilnuje trzech rzeczy:
+
+- **Kategorie:** w jednej redakcji każde hasło jest z innej.
+- **Bliźniaki:** hasła ze wspólnym oznaczeniem w ostatniej kolumnie, na przykład „zima” i „sanki”, nie trafiają do jednej redakcji.
+- **Rodzaje:** każda redakcja dostaje od jednego do trzech haseł wieloznacznych. Ta reguła działa, gdy w wybranych paczkach jest ich od 25% do 75%. Przy mniejszym udziale te same hasła wracałyby w każdej partii.
+
+Po partii gracze mogą oznaczyć hasła jako fajne albo słabe. Serwer zapisuje same liczby głosów, bez informacji, kto głosował. Wyniki są pod adresem [/api/ratings](https://przeciek.przeciek.workers.dev/api/ratings), od najsłabszych.
 
 ## Założenia techniczne i decyzje
 

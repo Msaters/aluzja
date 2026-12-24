@@ -8,7 +8,7 @@ import {
   type Team,
   viewFor,
 } from '../src';
-import { context, errorOf, lobby, play } from './helpers';
+import { context, errorOf, lobby, play, words } from './helpers';
 
 const ctx = context(5);
 /** Po jednym telefonie na redakcję: a to Poranna, b to Wieczorna. Punkty z typów. */
@@ -219,6 +219,31 @@ describe('tryb na żywo', () => {
     expect(live).toMatchObject({ timerSec: null, rules: { scoring: 'marks', leaks: 3 } });
     const online = play(live, ctx, { type: 'setMode', id: 'a', mode: 'online' });
     expect(online).toMatchObject({ timerSec: 90, rules: { scoring: 'guesses', leaks: 3 } });
+  });
+
+  it('tematy pochodzą tylko z wybranych paczek, a zużyta paczka nie kasuje pamięci o innych', () => {
+    const change = (packs: readonly string[]): Action => ({
+      type: 'setRules',
+      id: 'a',
+      rules: { ...DEFAULT_RULES, packs: packs as Rules['packs'] },
+    });
+    for (const wrong of [[], ['nieznana'], ['polska', 'polska']])
+      expect(errorOf(lobby(ctx), ctx, change(wrong))).toBe('rules_invalid');
+
+    const packOf = new Map(words.map((w) => [w.word, w.pack]));
+    const game = (from: State, packs: readonly string[], ...then: Action[]): State => {
+      const s = play(from, ctx, change(packs), { type: 'start', id: 'a' }, ...then);
+      const drawn = [...(s.topics?.morning ?? []), ...(s.topics?.evening ?? [])];
+      expect(drawn.every((t) => packs.includes(packOf.get(t) ?? ''))).toBe(true);
+      return { ...s, phase: 'lobby' };
+    };
+    let s = game(lobby(ctx), ['klasyczna']);
+    const classic = s.usedWords;
+    for (let i = 0; i < 12; i++) s = game(s, ['polska']);
+    expect(s.usedWords).toEqual(expect.arrayContaining([...classic]));
+    expect(s.usedWords.length).toBeLessThanOrEqual(8 + 48);
+    expect(new Set(s.usedWords).size).toBe(s.usedWords.length);
+    game(s, ['polska', 'trudne']);
   });
 
   it('tryb online zawsze liczy z typów', () => {
