@@ -66,9 +66,10 @@ it('pamięta tylko ostatnie wiadomości', async () => {
   for (let i = 1; i <= CHAT_HISTORY + 3; i++) {
     talker.send({ type: 'chat', text: `nr ${i}` });
     await until(() => texts(talker).at(-1) === `nr ${i}`);
-    // Przerwa mieści się w limicie częstotliwości.
-    if (i % 10 === 0) await new Promise((resolve) => setTimeout(resolve, 700));
+    // Jedna przerwa odnawia zapas z limitu częstotliwości.
+    if (i === 30) await new Promise((resolve) => setTimeout(resolve, 2_000));
   }
   expect(talker.chat).toHaveLength(CHAT_HISTORY);
   expect(talker.chat[0]).toMatchObject({ id: 4, text: 'nr 4' });
-});
+  // Sama przerwa to 2 sekundy, a serwer GitHuba bywa kilka razy wolniejszy.
+}, 15_000);
