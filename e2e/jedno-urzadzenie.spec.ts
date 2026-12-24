@@ -189,9 +189,26 @@ test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się 
   await expect(title).toHaveText('Tropy drużyny A');
   await expect(chosen).toHaveCount(0);
   await button(page, 'Odsłoń układ').click();
-  for (const name of [/^Pomyłka drużyny A/, /^Trafienie dla drużyny B/])
-    await expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+  const result = page.getByRole('region', { name: 'Układ drużyny A' });
+  // Łącznik w układzie nie pozwala przełamać go na dwa wiersze.
+  const typed = (numbers: string[]) => `typ ${numbers.join('-\u2060')}`;
+  await expect(result.getByRole('listitem')).toHaveText([
+    `Pomyłka drużyny A, ${typed([...code].reverse())}`,
+    'Trafienie dla drużyny B, trafiony typ',
+  ]);
+  // Punktów nie da się zmienić przypadkiem, dopiero po wybraniu „Popraw wynik”.
+  await expect(result.getByRole('button')).toHaveText(['Popraw wynik']);
   await checkScreen(page);
+  await button(page, 'Popraw wynik').click();
+  const hit = page.getByRole('button', { name: /^Trafienie dla drużyny B/ });
+  await expect(hit).toHaveAttribute('aria-pressed', 'true');
+  await hit.click();
+  await checkScreen(page);
+  await button(page, 'Gotowe').click();
+  await expect(result.getByRole('listitem').last()).toHaveText(
+    `Drużyna B nie odgadła układu, ${typed(code)}`,
+  );
+  await expect(page.getByRole('region', { name: 'Drużyna B' })).toContainText('Trafienia0');
 });
 
 test('bez punktów aplikacja prowadzi grę, a kończą ją gracze', async ({ page }) => {

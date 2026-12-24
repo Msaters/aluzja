@@ -1,5 +1,6 @@
 import {
   type Mode,
+  type Outcome,
   type Rules,
   type Team,
   type TeamNames,
@@ -101,7 +102,7 @@ const VOCABULARY: Readonly<Record<Theme, Vocabulary>> = {
     story: {
       safe: 'Swoi zrozumieli, a rywale nie.',
       leaked: 'Zrozumieli swoi, ale rywale też.',
-      slipped: 'Tym razem nie zrozumiał nikt.',
+      slipped: 'Swoi nie zrozumieli podpowiadającego.',
       both: 'Rywale zrozumieli, a swoi nie.',
       won: 'Podpowiadali jasno dla swoich i niejasno dla rywali.',
     },
@@ -566,14 +567,17 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
     ownOutcome: (t: TeamName, hit: boolean, guess: string | null) =>
       hit
         ? `${t.subject} odgadła swój układ`
-        : `${capital(minus.one)} ${t.of}, ${guess ? `typ ${guess}` : 'brak typu'}`,
+        : `${capital(minus.one)} ${t.of}, ${guess ? `typ\u00a0${guess}` : 'brak typu'}`,
     rivalOutcome: (t: TeamName, hit: boolean, guess: string | null) =>
       hit
         ? `${capital(plus.one)} dla ${t.of}, trafiony typ`
-        : `${t.subject} nie ${crack.did} układu, ${guess ? `typ ${guess}` : 'brak typu'}`,
+        : `${t.subject} nie ${crack.did} układu, ${guess ? `typ\u00a0${guess}` : 'brak typu'}`,
     /** Jedno zdanie o tym, jak skończyło się odgadywanie układu. */
-    story: (own: boolean, rival: boolean) =>
-      own ? (rival ? story.leaked : story.safe) : rival ? story.both : story.slipped,
+    story: (own: Outcome, rival: Outcome) => {
+      if (own !== 'hit') return rival === 'hit' ? story.both : story.slipped;
+      if (!rival) return 'Swoi odgadli układ, a rywale nie typowali.';
+      return rival === 'hit' ? story.leaked : story.safe;
+    },
     wonStory: story.won,
     chat: `Czat ${group.of}`,
     write: `Napisz do ${group.of}`,

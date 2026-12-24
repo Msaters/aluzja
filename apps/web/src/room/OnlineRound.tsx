@@ -1,16 +1,9 @@
-import {
-  isComplete,
-  type Outcome,
-  type Result,
-  rivalOf,
-  rivalsGuess,
-  type TurnView,
-  type View,
-} from '@przeciek/engine';
+import { isComplete, type Result, rivalsGuess, type TurnView, type View } from '@przeciek/engine';
 import type { ChatMessage, ClientMessage } from '@przeciek/protocol';
 import type { ReactNode } from 'react';
 import { Board, type Slot } from '../screens/Board';
-import { codeText, text } from '../text';
+import { Outcomes } from '../screens/Outcomes';
+import { text } from '../text';
 import { Icon, type IconName } from '../ui/Icon';
 import { LookLink } from '../ui/LookSetting';
 import { useLook } from '../ui/look';
@@ -207,24 +200,6 @@ function Guessing({ view, turn, send }: PhaseProps) {
   );
 }
 
-function OutcomeRow({
-  outcome,
-  bad,
-  children,
-}: {
-  outcome: Outcome;
-  bad: Outcome;
-  children: string;
-}) {
-  const words = useWording();
-  return (
-    <li data-scored={outcome !== null && outcome === bad}>
-      {outcome === bad && <Icon name={bad === 'hit' ? words.plusIcon : 'cross'} />}
-      <span>{children}</span>
-    </li>
-  );
-}
-
 function Revealed({
   view,
   result,
@@ -233,26 +208,15 @@ function Revealed({
   const words = useWording();
   const names = useTeamNames();
   const { team } = result;
-  const rival = rivalOf(team);
-  const guessed = (draft: Result['ownGuess']) => (isComplete(draft) ? codeText(draft) : null);
   const host = view.players.find((p) => p.id === view.hostId);
   return (
     <>
-      <Title icon={words.plusIcon} lead={words.story(result.own === 'hit', result.rival === 'hit')}>
+      <Title icon={words.plusIcon} lead={words.story(result.own, result.rival)}>
         {text.online.revealed(names[team], result.code.join('-'))}
       </Title>
       <div className={s.stage} data-part="stage">
         <ClueList turn={result} topics={team === view.team ? view.ownTopics : null} />
-        <ul className={s.outcomes}>
-          <OutcomeRow outcome={result.own} bad="miss">
-            {words.ownOutcome(names[team], result.own === 'hit', guessed(result.ownGuess))}
-          </OutcomeRow>
-          {rivalsGuess(view) && (
-            <OutcomeRow outcome={result.rival} bad="hit">
-              {words.rivalOutcome(names[rival], result.rival === 'hit', guessed(result.rivalGuess))}
-            </OutcomeRow>
-          )}
-        </ul>
+        <Outcomes view={view} result={result} />
         {view.hostId === view.you ? (
           <Button onClick={() => send({ type: 'next' })}>{text.online.next}</Button>
         ) : (

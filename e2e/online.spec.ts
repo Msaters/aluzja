@@ -310,6 +310,8 @@ test('motyw gospodarza zmienia słowa i znaki u wszystkich graczy', async ({ bro
   await button(page('Ola'), 'Dalej').click();
   await guess(page(e2), evening);
   await expect(page(e2).getByText('Stacja Echa odgadła swój układ')).toBeVisible();
+  // W pierwszej rundzie rywale nie zgadują, więc ekran nie ocenia ich typu.
+  await expect(page(e2).getByText('Swoi odgadli układ, a rywale nie typowali.')).toBeVisible();
   await button(page('Ola'), 'Dalej').click();
   for (const { page: p, errors } of all(phones)) {
     await expect(title(p)).toHaveText('Wygrywa stacja Echa');

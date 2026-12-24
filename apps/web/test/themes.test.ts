@@ -26,8 +26,11 @@ function sentences(words: Wording, theme: (typeof THEMES)[number]): string[] {
     ...[true, false].flatMap((hit) => [
       words.ownOutcome(t, hit, '1-2-3'),
       words.rivalOutcome(t, hit, null),
-      words.story(true, hit),
-      words.story(false, hit),
+    ]),
+    ...(['hit', 'miss'] as const).flatMap((own) => [
+      words.story(own, 'hit'),
+      words.story(own, 'miss'),
+      words.story(own, null),
     ]),
   ];
 }
@@ -55,13 +58,19 @@ describe('motywy', () => {
       if (theme !== 'przeciek') expect(sentence).not.toMatch(PRESS_WORDS);
     }
     expect(words.crests.morning).not.toBe(words.crests.evening);
-    const stories = [true, false].flatMap((own) => [
-      words.story(own, true),
-      words.story(own, false),
+    const stories = (['hit', 'miss'] as const).flatMap((own) => [
+      words.story(own, 'hit'),
+      words.story(own, 'miss'),
     ]);
     expect(new Set([...stories, words.wonStory]).size).toBe(5);
     // Opis mieści się w dwóch wierszach wąskiego telefonu.
     for (const story of stories) expect(story.length).toBeLessThanOrEqual(72);
+  });
+
+  it.each(THEMES)('%s nie ocenia rywali, którzy nie typowali', (theme) => {
+    const { story } = wordingOf(theme);
+    expect(story('hit', null)).toBe('Swoi odgadli układ, a rywale nie typowali.');
+    expect(story('miss', null)).not.toMatch(/rywal|nikt/i);
   });
 
   it('własna nazwa drużyny jest ważniejsza niż nazwa z motywu', () => {

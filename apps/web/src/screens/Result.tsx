@@ -1,21 +1,22 @@
-import { type Draft, isComplete, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
-import { codeText, text } from '../text';
+import { rivalsGuess, TEAMS, type View } from '@przeciek/engine';
+import { useState } from 'react';
+import { text } from '../text';
 import { useTeamNames, useWording } from '../ui/theme';
-import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
+import { Button, Heading, LinkButton, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import { type MarkAction, Marks, nextLabel } from './Marks';
+import { guessed, Outcomes } from './Outcomes';
 import s from './Result.module.css';
-
-const guessed = (draft: Draft) => (isComplete(draft) ? codeText(draft) : null);
 
 interface ResultProps {
   view: View;
   send: (action: MarkAction | { type: 'next' }) => void;
 }
 
-/** Wynik policzony z typów. Pomyłkę we wpisywaniu można tu poprawić. */
+/** Wynik policzony z typów. Zmiana punktów jest schowana, żeby nikt nie zrobił jej przypadkiem. */
 export function Result({ view, send }: ResultProps) {
   const names = useTeamNames();
   const words = useWording();
+  const [correcting, setCorrecting] = useState(false);
   const result = view.results.at(-1);
   return (
     <Screen wide>
@@ -33,14 +34,21 @@ export function Result({ view, send }: ResultProps) {
                 <TeamLabel team={result.team} />
                 <span className={s.code}>{result.code.join('-')}</span>
               </div>
-              {result.own && <p>{words.story(result.own === 'hit', result.rival === 'hit')}</p>}
-              <Marks
-                target={result.team}
-                outcomes={result}
-                withRival={rivalsGuess(view)}
-                guesses={{ own: guessed(result.ownGuess), rival: guessed(result.rivalGuess) }}
-                send={send}
-              />
+              {result.own && <p>{words.story(result.own, result.rival)}</p>}
+              {correcting ? (
+                <Marks
+                  target={result.team}
+                  outcomes={result}
+                  withRival={rivalsGuess(view)}
+                  guesses={{ own: guessed(result.ownGuess), rival: guessed(result.rivalGuess) }}
+                  send={send}
+                />
+              ) : (
+                <Outcomes view={view} result={result} />
+              )}
+              <LinkButton onClick={() => setCorrecting(!correcting)}>
+                {correcting ? text.corrected : text.correct}
+              </LinkButton>
             </section>
           )}
         </div>
