@@ -14,7 +14,8 @@ Stan na 24 grudnia 2026.
 
 - Całe partie w jednym pokoju, na adresie gry: Chrome na Androidzie, Safari na Macu, Edge i Firefox na Windowsie oraz Chrome na Linuksie. Wszystkie doszły do końca, także z dogrywką.
 - Android: przytrzymanie przycisku z tematami działa, a po wyjściu do innej aplikacji gra łączy się sama w około 1,5 sekundy.
-- iPhone: Safari na symulatorze otwiera grę, ale całej partii jeszcze nie rozegrało.
+- iPhone: Safari na symulatorze otwiera grę z zaproszenia, ale całej partii jeszcze nie rozegrało.
+- Próby na maszynach GitHuba są wstrzymane, najpierw kończymy wygląd gry. Na czym stanęło, opisuje README.
 
 ## Po kolei
 

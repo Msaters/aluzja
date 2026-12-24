@@ -51,6 +51,13 @@ Sam link do gry, bez kodu pokoju, wystarczy przy wyborze „iphone”. Wtedy iPh
 
 Jedna próba na wszystkich urządzeniach zużywa około 1 USD z 12 USD, które GitHub daje co miesiąc za darmo, dlatego nie uruchamia się sama.
 
+Próby są wstrzymane od 24 grudnia 2026, najpierw kończymy wygląd gry. Na czym stanęło:
+
+- Ostatnia sprawdzona wersja to `57fa874`. Android, Edge i Firefox rozegrały w niej całą partię. Safari na Macu grało tylko w starszym wyglądzie.
+- iPhone otwiera grę z zaproszenia, ale nie dokończył partii, bo symulator na darmowym Macu jest za wolny na stukanie i pisanie. Lżejsze sterowanie jest już w `e2e/urzadzenia/safari.ts`, tylko nie zdążyło się sprawdzić.
+- Maszyna `macos-26-intel` dostaje się od razu, ale symulator wstaje na niej około 7 minut. Na `macos-26` wstaje szybciej, za to na maszynę można nie doczekać się w 15 minut.
+- Program szuka przycisków po napisach, więc po zmianie tekstów w grze trzeba poprawić `e2e/urzadzenia/gracz.ts`.
+
 ### Adres w internecie
 
 Gra działa pod adresem [przeciek.przeciek.workers.dev](https://przeciek.przeciek.workers.dev), na darmowym planie [Cloudflare](https://dash.cloudflare.com). Każda zmiana na gałęzi `main` sama tam trafia, bo repo jest połączone z kontem (Workers & Pages → Create application → GitHub). Ustawienia projektu:
