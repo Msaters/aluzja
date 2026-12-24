@@ -1,14 +1,14 @@
-import { canChat } from './reduce';
-import { rivalOf, scoreOf } from './rules';
+import { canChat, currentScore } from './reduce';
+import { rivalOf, type Scores } from './rules';
 import type {
   Code,
   Draft,
   Mode,
+  Outcomes,
   Phase,
   Player,
   Result,
   Rules,
-  Score,
   State,
   Team,
   Winner,
@@ -25,6 +25,7 @@ export interface TurnView {
   readonly draft: Draft;
   readonly ownConfirmed: boolean;
   readonly rivalConfirmed: boolean;
+  readonly marks: Outcomes;
   readonly revealed: boolean;
 }
 
@@ -45,7 +46,8 @@ export interface View {
   readonly rivalTopics: readonly string[] | null;
   readonly turns: Readonly<Record<Team, TurnView>> | null;
   readonly results: readonly Result[];
-  readonly score: Readonly<Record<Team, Score>>;
+  /** Razem z zaznaczeniami z trwającej tury. */
+  readonly score: Scores;
   readonly topicGuess: readonly string[] | null;
   readonly rivalGuessedTopics: boolean;
   readonly winner: Winner | null;
@@ -74,6 +76,7 @@ export function viewFor(state: State, playerId: string): View | null {
       draft: player.team === team ? turn.ownDraft : turn.rivalDraft,
       ownConfirmed: turn.ownConfirmed,
       rivalConfirmed: turn.rivalConfirmed,
+      marks: turn.marks,
       revealed: turn.revealed,
     };
   };
@@ -96,10 +99,7 @@ export function viewFor(state: State, playerId: string): View | null {
     rivalTopics: state.phase === 'finished' ? (state.topics?.[rival] ?? null) : null,
     turns: morning && evening ? { morning, evening } : null,
     results: state.results,
-    score: {
-      morning: scoreOf(state.results, 'morning'),
-      evening: scoreOf(state.results, 'evening'),
-    },
+    score: currentScore(state),
     topicGuess: state.topicGuesses[player.team],
     rivalGuessedTopics: state.topicGuesses[rival] !== null,
     winner: state.winner,

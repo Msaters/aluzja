@@ -56,7 +56,11 @@ export const text = {
     `Informator ${teamGenitive[t]} mówi na głos trzy tropy, a jego redakcja odgaduje układ. Rywale typują od drugiej rundy, gdy znają już wcześniejsze tropy.`,
   tableBoth: (t: Team) =>
     `Informator ${teamGenitive[t]} mówi na głos trzy tropy. Układ odgadują obie redakcje: najpierw rywale, potem swoi.`,
-  marksHint: 'Przeciek i wpadkę zaznaczycie zaraz po odsłonięciu układu.',
+  turnEnd: {
+    marks:
+      'Gdy obie redakcje skończą zgadywać, informator mówi prawdziwy układ. Zaznaczcie, co się stało.',
+    none: 'Gdy obie redakcje skończą zgadywać, informator mówi prawdziwy układ. Punkty liczycie sami.',
+  },
   tableReady: 'Typy są zatwierdzone. Możecie razem odsłonić układ.',
   peekTopics: 'Tematy',
   peekCode: 'Układ',
@@ -76,11 +80,7 @@ export const text = {
   clue: (n: number) => `Trop ${n}`,
 
   resultTitle: 'Układ odsłonięty',
-  resultLead: {
-    guesses: 'Punkty policzone z typów. Jeśli coś się nie zgadza, możecie to poprawić.',
-    marks: 'Zaznaczcie, co się wydarzyło.',
-    none: 'Punkty liczycie sami.',
-  },
+  resultLead: 'Punkty policzone z typów. Jeśli coś się nie zgadza, możecie to poprawić.',
   codeOf: (t: Team) => `Układ ${teamGenitive[t]}`,
   guessed: (code: string) => `typ ${code}`,
   slip: (t: Team) => `Wpadka ${teamGenitive[t]}`,
@@ -119,6 +119,8 @@ export const text = {
     code: 'Kod pokoju',
     join: 'Dołącz',
     wrongCode: 'Kod ma 6 znaków, na przykład CDF347. Sprawdź, czy nie brakuje żadnego.',
+    toSeat: 'Wróć na swoje miejsce',
+    orAsNew: 'Albo dołącz jako ktoś nowy:',
     comeBack: (code: string) => `Wróć do pokoju ${code}`,
 
     connecting: 'Łączymy z pokojem',
@@ -155,6 +157,10 @@ export const text = {
     rivalsTurn: 'Zapiszcie tropy rywali i spróbujcie odgadnąć ich układ.',
     rivalsTurnListen: 'Zapiszcie tropy rywali. Od drugiej rundy spróbujecie odgadnąć ich układ.',
     confirm: 'Zatwierdź typ',
+    informerMarks:
+      'Gdy obie redakcje skończą zgadywać, wynik zaznaczy informator na swoim telefonie.',
+    informerEnds:
+      'Gdy obie redakcje skończą zgadywać, turę zakończy informator na swoim telefonie.',
     waitForRivals: 'Typ zatwierdzony. Czekamy na drugą redakcję.',
     revealAnyway: 'Odsłoń bez czekania na typy',
 
@@ -196,7 +202,7 @@ export const rules: readonly { title: string; body: string }[] = [
   },
   {
     title: 'Runda',
-    body: 'Zaczyna Poranna. Jej informator losuje układ, na przykład 4-2-1, i mówi na głos trzy tropy: do tematu 4, potem 2 i 1. Wszyscy je zapisują. Po odsłonięciu układu to samo robi Wieczorna.',
+    body: 'Zaczyna Poranna. Jej informator losuje układ, na przykład 4-2-1, i mówi na głos trzy tropy: do tematu 4, potem 2 i 1. Wszyscy je zapisują. Gdy układ jest już znany, to samo robi Wieczorna.',
   },
   {
     title: 'Typowanie',

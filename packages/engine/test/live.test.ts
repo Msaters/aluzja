@@ -172,19 +172,41 @@ describe('tryb na żywo', () => {
     const guess: Action = { type: 'select', id: 'a', target: 'morning', slot: 0, value: 1 };
     let s = play(scored('marks'), ctx, claim('morning'));
     expect(errorOf(s, ctx, guess)).toBe('not_allowed');
-    s = play(s, ctx, reveal('morning'), slip('morning'));
     expect(errorOf(s, ctx, { type: 'finish', id: 'a' })).toBe('not_allowed');
 
     s = play(scored('none'), ctx, claim('morning'));
     expect(errorOf(s, ctx, guess)).toBe('not_allowed');
-    s = play(s, ctx, reveal('morning'));
     expect(errorOf(s, ctx, slip('morning'))).toBe('not_allowed');
-    for (let i = 0; i < 10; i++)
-      s = play(s, ctx, next, ...turn('evening'), claim('morning'), reveal('morning'));
+    for (let i = 0; i < 10; i++) s = play(s, ctx, next, claim('evening'), next, claim('morning'));
     expect(s.round).toBe(11);
     s = play(s, ctx, { type: 'finish', id: 'b' });
     expect(s).toMatchObject({ phase: 'finished', winner: null });
     expect(viewFor(s, 'a')?.rivalTopics).toHaveLength(4);
+  });
+
+  it('przy ręcznym liczeniu nie ma odsłaniania, a zaznaczone punkty widać od razu', () => {
+    const rules = { ...DEFAULT_RULES, scoring: 'marks', rivalsFrom: 1 } as const;
+    let s = start({ type: 'setRules', id: 'a', rules });
+    // Bez informatora nie ma jeszcze czego kończyć ani zaznaczać.
+    expect(errorOf(s, ctx, next)).toBe('not_revealed');
+    expect(errorOf(s, ctx, slip('morning'))).toBe('not_revealed');
+    s = play(s, ctx, claim('morning'));
+    expect(errorOf(s, ctx, reveal('morning'))).toBe('not_allowed');
+    s = play(s, ctx, slip('morning'), leakFrom('morning'));
+    expect(viewFor(s, 'b')).toMatchObject({
+      score: { morning: { slips: 1 }, evening: { leaks: 1 } },
+      turns: { morning: { code: null, marks: { own: 'miss', rival: 'hit' } } },
+      results: [],
+    });
+    s = play(s, ctx, { ...leakFrom('morning'), value: 'miss' } as Action, next);
+    expect(s).toMatchObject({ active: 'evening', results: [{ own: 'miss', rival: 'miss' }] });
+    expect(viewFor(s, 'b')?.score).toEqual({
+      morning: { leaks: 0, slips: 1 },
+      evening: { leaks: 0, slips: 0 },
+    });
+    s = play(s, ctx, claim('evening'), next, claim('morning'), slip('morning'), next);
+    s = play(s, ctx, claim('evening'));
+    expect(play(s, ctx, next)).toMatchObject({ phase: 'finished', winner: 'evening', round: 2 });
   });
 
   it('tryb online zawsze liczy z typów', () => {
@@ -206,11 +228,12 @@ describe('tryb na żywo', () => {
     let s = play(start(), ctx, ...turn('morning', slip('morning')), claim('evening'));
     s = play(s, ctx, ...pick(s, 'b', 'evening'));
     expect(errorOf(s, ctx, change({ slips: 1 }, 'b'))).toBe('not_allowed');
-    s = play(s, ctx, change({ slips: 1, scoring: 'marks' }), reveal('evening'));
+    s = play(s, ctx, change({ slips: 1, scoring: 'marks' }));
+    expect(viewFor(s, 'a')?.score.morning.slips).toBe(1);
+    s = play(s, ctx, next);
+    expect(s).toMatchObject({ phase: 'finished', winner: 'evening' });
     // Typ wpisany przed zmianą na ręczne liczenie już się nie liczy.
     expect(s.results.at(-1)).toMatchObject({ team: 'evening', own: null });
-    expect(viewFor(s, 'a')?.score.morning.slips).toBe(1);
-    expect(play(s, ctx, next)).toMatchObject({ phase: 'finished', winner: 'evening' });
   });
 
   it('czat i pisanie tropów są wyłączone', () => {

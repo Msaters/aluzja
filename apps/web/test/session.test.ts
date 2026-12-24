@@ -31,8 +31,10 @@ const toTable = (s: Session): Session => {
   return next;
 };
 /** Rozgrywa turę do końca i przechodzi dalej. */
-const turn = (s: Session, ...marks: Event[]): Session =>
-  go(toTable(s), { type: 'reveal' }, ...marks, { type: 'next' });
+const turn = (s: Session, ...marks: Event[]): Session => {
+  const reveal: Event[] = s.state.rules.scoring === 'guesses' ? [{ type: 'reveal' }] : [];
+  return go(toTable(s), ...reveal, ...marks, { type: 'next' });
+};
 const codeOf = (s: Session, team: Team) => s.state.turns?.[team].code as Code;
 /** Jedna redakcja bierze urządzenie, wpisuje typ i go zatwierdza. */
 const guess = (code: readonly number[]): Event[] => [
@@ -55,14 +57,7 @@ it('najpierw tematy obu redakcji, a potem cała tura Porannej i cała tura Wiecz
   const note = () => seen.push(`${s.step.kind} ${'team' in s.step ? s.step.team : s.state.active}`);
   while (s.state.round === 1) {
     note();
-    s = go(
-      s,
-      s.step.kind === 'table'
-        ? { type: 'reveal' }
-        : s.step.kind === 'result'
-          ? { type: 'next' }
-          : pass,
-    );
+    s = go(s, s.step.kind === 'table' ? { type: 'next' } : pass);
   }
   note();
   expect(seen).toEqual([
@@ -70,10 +65,8 @@ it('najpierw tematy obu redakcji, a potem cała tura Porannej i cała tura Wiecz
     'topics evening',
     'code morning',
     'table morning',
-    'result morning',
     'code evening',
     'table evening',
-    'result evening',
     'code morning',
   ]);
 });
@@ -118,9 +111,9 @@ it('przy ręcznym liczeniu nikt nie wpisuje typów, a wynik tylko się zaznacza'
   let s = toTable(newSession(ctx));
   expect(s.state.rules.scoring).toBe('marks');
   expect(go(s, { type: 'openGuesses' }).step.kind).toBe('table');
-  s = go(s, { type: 'reveal' });
-  expect(s.state.results.at(-1)).toMatchObject({ own: null, rival: null });
+  expect(() => go(s, { type: 'reveal' })).toThrow();
   s = go(s, { type: 'mark', target: 'morning', field: 'own', value: 'miss' });
+  expect(s.step.kind).toBe('table');
   expect(viewFor(s.state, 'morning')?.score.morning.slips).toBe(1);
 });
 
@@ -139,7 +132,7 @@ it('bez punktów gra toczy się, dopóki gracze sami jej nie zakończą', () => 
   let s = withScoring('none');
   for (let i = 0; i < 20; i++) s = turn(s);
   expect(s.state).toMatchObject({ phase: 'live', round: 11 });
-  s = go(toTable(s), { type: 'reveal' }, { type: 'finish' });
+  s = go(toTable(s), { type: 'finish' });
   expect(s.step.kind).toBe('finished');
   expect(s.state.winner).toBeNull();
   expect(viewFor(s.state, 'morning')?.rivalTopics).toEqual(s.state.topics?.evening);
@@ -215,7 +208,7 @@ it('partia przetrwa zapis, a uszkodzony lub zablokowany zapis nie psuje gry', ()
   );
   saveSession(typing, store);
   expect(loadSession(store)?.step).toEqual({ kind: 'guess', team: 'morning', ready: false });
-  for (const key of data.keys()) data.set(key, '{"version":4,"session":{}}');
+  for (const key of data.keys()) data.set(key, '{"version":5,"session":{}}');
   expect(loadSession(store)).toBeNull();
   for (const key of data.keys()) data.set(key, 'nie-json');
   expect(loadSession(store)).toBeNull();

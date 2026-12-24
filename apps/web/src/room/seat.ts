@@ -25,8 +25,10 @@ function readSeat(store: (typeof STORES)[number]): Seat | null {
   return typeof seat?.code === 'string' && typeof seat.token === 'string' ? seat : null;
 }
 
-/** Najpierw karta, potem cała przeglądarka, więc dwie karty mogą być dwiema osobami. */
-export const loadSeat = (): Seat | null => readSeat('sessionStorage') ?? readSeat('localStorage');
+/** Miejsce zajęte w tej karcie. Dzięki temu dwie karty mogą być dwiema osobami. */
+export const loadTabSeat = (): Seat | null => readSeat('sessionStorage');
+/** Ostatnie miejsce z tej przeglądarki, także po zamknięciu karty. */
+export const loadSeat = (): Seat | null => loadTabSeat() ?? readSeat('localStorage');
 
 export function saveSeat(seat: Seat): void {
   for (const store of STORES) attempt(() => window[store].setItem(SEAT, JSON.stringify(seat)));

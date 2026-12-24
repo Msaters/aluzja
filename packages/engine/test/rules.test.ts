@@ -6,6 +6,7 @@ import {
   drawTopics,
   type Outcome,
   type Result,
+  scoreOf,
   type Team,
   verdict,
 } from '../src';
@@ -85,15 +86,17 @@ describe('tropy', () => {
 });
 
 describe('koniec gry', () => {
+  const ended = (results: readonly Result[], round: number) =>
+    verdict({ morning: scoreOf(results, 'morning'), evening: scoreOf(results, 'evening') }, round);
   const M = 'morning';
   const E = 'evening';
   it('dwa przecieki wygrywają, a dwie wpadki przegrywają', () => {
-    expect(verdict([result(2, E, 'hit', 'hit'), result(3, E, 'hit', 'hit')], 3)).toBe(M);
-    expect(verdict([result(1, M, 'miss', null), result(2, M, 'miss', 'miss')], 2)).toBe(E);
+    expect(ended([result(2, E, 'hit', 'hit'), result(3, E, 'hit', 'hit')], 3)).toBe(M);
+    expect(ended([result(1, M, 'miss', null), result(2, M, 'miss', 'miss')], 2)).toBe(E);
   });
 
   it('jeden przeciek i jedna wpadka nie kończą gry', () => {
-    expect(verdict([result(2, E, 'hit', 'hit'), result(2, M, 'miss', 'miss')], 2)).toBe('continue');
+    expect(ended([result(2, E, 'hit', 'hit'), result(2, M, 'miss', 'miss')], 2)).toBe('continue');
   });
 
   it('gdy obie redakcje kończą naraz, decydują punkty', () => {
@@ -103,8 +106,8 @@ describe('koniec gry', () => {
       result(2, M, 'hit', 'hit'),
       result(3, M, 'hit', 'hit'),
     ];
-    expect(verdict(both, 3)).toBe('tiebreak');
-    expect(verdict([...both, result(1, E, 'miss', null)], 3)).toBe(M);
+    expect(ended(both, 3)).toBe('tiebreak');
+    expect(ended([...both, result(1, E, 'miss', null)], 3)).toBe(M);
   });
 
   it('dwa przecieki i dwie wpadki jednej redakcji też rozstrzygają punkty', () => {
@@ -114,14 +117,14 @@ describe('koniec gry', () => {
       result(1, M, 'miss', null),
       result(3, M, 'miss', 'miss'),
     ];
-    expect(verdict(mixed, 3)).toBe('tiebreak');
-    expect(verdict([...mixed, result(1, E, 'miss', null)], 3)).toBe(M);
+    expect(ended(mixed, 3)).toBe('tiebreak');
+    expect(ended([...mixed, result(1, E, 'miss', null)], 3)).toBe(M);
   });
 
   it('po 8 rundach decydują punkty albo dogrywka', () => {
-    expect(verdict([], 7)).toBe('continue');
-    expect(verdict([], 8)).toBe('tiebreak');
-    expect(verdict([result(4, E, 'hit', 'hit')], 8)).toBe(M);
+    expect(ended([], 7)).toBe('continue');
+    expect(ended([], 8)).toBe('tiebreak');
+    expect(ended([result(4, E, 'hit', 'hit')], 8)).toBe(M);
   });
 
   it('w dogrywce nie liczy się kolejność ani brak polskich znaków', () => {

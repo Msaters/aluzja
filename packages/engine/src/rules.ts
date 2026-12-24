@@ -1,4 +1,4 @@
-import type { Code, Draft, ErrorCode, Result, Rules, Score, Team, Winner, Word } from './types';
+import type { Code, Draft, ErrorCode, Outcomes, Rules, Score, Team, Winner, Word } from './types';
 
 export const TEAMS: readonly Team[] = ['morning', 'evening'];
 export const MAX_ROUNDS = 8;
@@ -104,7 +104,10 @@ export const isComplete = (draft: Draft): boolean =>
 export const matches = (draft: Draft, code: Code): boolean => code.every((d, i) => d === draft[i]);
 
 /** Wynik zawsze liczymy z historii, więc poprawka wpisu od razu poprawia punkty. */
-export function scoreOf(results: readonly Result[], team: Team): Score {
+export function scoreOf(
+  results: readonly (Outcomes & { readonly team: Team })[],
+  team: Team,
+): Score {
   let leaks = 0;
   let slips = 0;
   for (const r of results) {
@@ -114,18 +117,17 @@ export function scoreOf(results: readonly Result[], team: Team): Score {
   return { leaks, slips };
 }
 
+export type Scores = Readonly<Record<Team, Score>>;
 export type Verdict = 'continue' | 'tiebreak' | Winner;
 
 /** Sprawdzane dopiero po rozliczeniu obu redakcji w rundzie. */
 export function verdict(
-  results: readonly Result[],
+  { morning: m, evening: e }: Scores,
   round: number,
   rules: Rules = DEFAULT_RULES,
 ): Verdict {
   // Bez punktów nie wiadomo, kto wygrywa, więc partię kończą sami gracze.
   if (rules.scoring === 'none') return 'continue';
-  const m = scoreOf(results, 'morning');
-  const e = scoreOf(results, 'evening');
   const morningWins = m.leaks >= rules.leaks || e.slips >= rules.slips;
   const eveningWins = e.leaks >= rules.leaks || m.slips >= rules.slips;
   if (morningWins !== eveningWins) return morningWins ? 'morning' : 'evening';

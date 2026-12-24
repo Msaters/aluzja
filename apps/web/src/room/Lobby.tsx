@@ -1,9 +1,9 @@
 import { type Player, TEAMS, type Team, type View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
-import { RulesForm } from '../screens/Settings';
 import { text } from '../text';
 import { Button, ConfirmLink, Heading, Screen, TeamLabel, ui } from '../ui/ui';
+import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
 import { inviteLink } from './seat';
 
@@ -83,15 +83,7 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
   const ready = TEAMS.every((team) => view.players.some((p) => p.team === team && p.connected));
 
   if (editing && isHost)
-    return (
-      <Screen>
-        <Heading title={text.settingsTitle} />
-        <RulesForm rules={view.rules} onChange={(rules) => send({ type: 'setRules', rules })} />
-        <div className={ui.actions}>
-          <Button onClick={() => setEditing(false)}>{text.room.done}</Button>
-        </div>
-      </Screen>
-    );
+    return <RoomSettings view={view} send={send} onDone={() => setEditing(false)} />;
 
   return (
     <Screen>

@@ -10,6 +10,8 @@ import {
   matches,
   normalize,
   rivalsGuess,
+  type Scores,
+  scoreOf,
   TOPICS_PER_TEAM,
   tidy,
   verdict,
@@ -21,6 +23,7 @@ import type {
   ErrorCode,
   Mode,
   Outcome,
+  Outcomes,
   Player,
   Reduced,
   Result,
@@ -36,6 +39,7 @@ export const REVEAL_SEC = 15;
 const MIN_TIMER_SEC = 30;
 const MAX_TIMER_SEC = 600;
 const EMPTY: Draft = [null, null, null];
+const UNMARKED: Outcomes = { own: null, rival: null };
 
 export function createState(): State {
   return {
@@ -87,6 +91,7 @@ const newTurn = (informerId: string | null, random: () => number): Turn => ({
   rivalDraft: EMPTY,
   ownConfirmed: false,
   rivalConfirmed: false,
+  marks: UNMARKED,
   revealed: false,
 });
 
@@ -151,25 +156,36 @@ function toGuess(state: State, team: Team, ctx: Context): State {
   };
 }
 
-/** Odsłania układ redakcji i dopisuje wynik do historii. */
+/** Rozstrzygnięcie układu: z typów, z zaznaczeń graczy albo żadne. */
+function outcomesOf(state: State, turn: Turn): Outcomes {
+  const { scoring } = state.rules;
+  if (scoring === 'none') return UNMARKED;
+  const withRival = rivalsGuess(state);
+  if (scoring === 'marks')
+    return { own: turn.marks.own, rival: withRival ? turn.marks.rival : null };
+  const judge = (draft: Draft): Outcome =>
+    isComplete(draft) ? (matches(draft, turn.code) ? 'hit' : 'miss') : null;
+  return {
+    own: judge(turn.ownDraft) ?? (state.mode === 'online' ? 'miss' : null),
+    rival: withRival ? judge(turn.rivalDraft) : null,
+  };
+}
+
+/** Punkty razem z tym, co gracze zaznaczyli w trwającej turze. */
+export function currentScore(state: State): Scores {
+  const turn = state.turns?.[state.active];
+  const marking = state.phase === 'live' && state.rules.scoring === 'marks' && !turn?.revealed;
+  const results =
+    turn && marking
+      ? [...state.results, { team: state.active, ...outcomesOf(state, turn) }]
+      : state.results;
+  return { morning: scoreOf(results, 'morning'), evening: scoreOf(results, 'evening') };
+}
+
+/** Kończy odgadywanie układu i dopisuje wynik do historii. */
 function resolveTurn(state: State, team: Team): State {
   if (!state.turns) return state;
   const turn = state.turns[team];
-  const counted = state.rules.scoring === 'guesses';
-  const own: Outcome =
-    counted && isComplete(turn.ownDraft)
-      ? matches(turn.ownDraft, turn.code)
-        ? 'hit'
-        : 'miss'
-      : state.mode === 'online'
-        ? 'miss'
-        : null;
-  const rival: Outcome =
-    counted && rivalsGuess(state) && isComplete(turn.rivalDraft)
-      ? matches(turn.rivalDraft, turn.code)
-        ? 'hit'
-        : 'miss'
-      : null;
   const result: Result = {
     round: state.round,
     team,
@@ -177,8 +193,7 @@ function resolveTurn(state: State, team: Team): State {
     clues: turn.clues,
     ownGuess: turn.ownDraft,
     rivalGuess: turn.rivalDraft,
-    own,
-    rival,
+    ...outcomesOf(state, turn),
   };
   return { ...setTurn(state, team, { revealed: true }), results: [...state.results, result] };
 }
@@ -196,7 +211,7 @@ function maybeReveal(state: State, ctx: Context, force = false): State {
 }
 
 function endRound(state: State, ctx: Context): State {
-  const v = verdict(state.results, state.round, state.rules);
+  const v = verdict(currentScore(state), state.round, state.rules);
   if (v === 'continue') return startRound(state, ctx);
   if (v === 'tiebreak')
     return { ...state, phase: 'tiebreak', deadline: deadlineAfter(state.timerSec, ctx.now) };
@@ -308,9 +323,13 @@ function next(state: State, ctx: Context): Reduced {
   if (state.phase === 'reveal')
     return ok(state.active === 'morning' ? toGuess(state, 'evening', ctx) : endRound(state, ctx));
   if (state.phase === 'live') {
-    if (!state.turns?.[state.active].revealed) return fail('not_revealed');
-    if (state.active === 'evening') return ok(endRound(state, ctx));
-    return ok({ ...state, active: 'evening', deadline: deadlineAfter(state.timerSec, ctx.now) });
+    const turn = state.turns?.[state.active];
+    // Układ odsłania się tylko po to, żeby policzyć typy. Bez nich informator mówi go na głos.
+    if (!turn?.revealed && (state.rules.scoring === 'guesses' || !turn?.informerId))
+      return fail('not_revealed');
+    const settled = turn.revealed ? state : resolveTurn(state, state.active);
+    if (state.active === 'evening') return ok(endRound(settled, ctx));
+    return ok({ ...settled, active: 'evening', deadline: deadlineAfter(state.timerSec, ctx.now) });
   }
   return fail('wrong_phase');
 }
@@ -444,14 +463,20 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
       if (state.phase !== 'live' || !state.turns) return fail('wrong_phase');
       const turn = state.turns[player.team];
       if (turn.revealed) return fail('wrong_phase');
-      if (turn.informerId !== player.id) return fail('not_allowed');
+      if (state.rules.scoring !== 'guesses' || turn.informerId !== player.id)
+        return fail('not_allowed');
       return ok(resolveTurn(state, player.team));
     }
     case 'mark': {
       if (state.phase !== 'live' || !state.turns) return fail('wrong_phase');
       if (state.rules.scoring === 'none') return fail('not_allowed');
-      if (!state.turns[action.target].revealed) return fail('not_revealed');
       if (action.field === 'rival' && !rivalsGuess(state)) return fail('not_allowed');
+      const turn = state.turns[action.target];
+      if (!turn.revealed) {
+        if (state.rules.scoring !== 'marks' || !turn.informerId) return fail('not_revealed');
+        const marks = { ...turn.marks, [action.field]: action.value };
+        return ok(setTurn(state, action.target, { marks }));
+      }
       const results = state.results.map((r) =>
         r.round === state.round && r.team === action.target
           ? { ...r, [action.field]: action.value }

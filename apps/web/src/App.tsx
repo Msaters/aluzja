@@ -111,6 +111,11 @@ export function App() {
     window.scrollTo(0, 0);
   }, [screen]);
 
+  const seat = loadSeat();
+  const returnToSeat = () => {
+    setPlace('join');
+    if (seat) enter(seat.code, { type: 'resume', token: seat.token });
+  };
   if (room)
     return (
       <RoomScreen
@@ -129,6 +134,7 @@ export function App() {
         initialCode={problem?.code || invited || ''}
         invited={invited !== null && problem?.reason !== 'roomNotFound'}
         problem={problem && (text.room.problems[problem.reason] ?? text.room.otherProblem)}
+        onReturn={invited && seat?.code === invited ? returnToSeat : null}
         onCreate={create}
         onJoin={(code, name) => enter(code, { type: 'join', name })}
         onBack={() => setPlace('start')}
@@ -150,16 +156,12 @@ export function App() {
     );
   if (place === 'game' && session)
     return <Game session={session} send={send} onLeave={() => setPlace('start')} />;
-  const seat = loadSeat();
   return (
     <Start
       saved={session}
       seatIn={seat?.code ?? null}
       onNew={() => setPlace('settings')}
-      onReturn={() => {
-        setPlace('join');
-        if (seat) enter(seat.code, { type: 'resume', token: seat.token });
-      }}
+      onReturn={returnToSeat}
       onRoom={HAS_SERVER ? () => setPlace('join') : null}
       onResume={() => setPlace('game')}
       onHowTo={() => setPlace('howTo')}

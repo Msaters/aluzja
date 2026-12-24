@@ -2,7 +2,7 @@ import type { Session } from './session';
 
 const KEY = 'przeciek:jedno-urzadzenie';
 /** Zwiększ, gdy zmieni się kształt zapisu: stara partia zostanie wtedy pominięta. */
-const VERSION = 4;
+const VERSION = 5;
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 

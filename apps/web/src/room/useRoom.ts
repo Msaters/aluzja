@@ -2,7 +2,7 @@ import { DEFAULT_RULES, type View } from '@przeciek/engine';
 import type { ClientMessage, CreatedRoom } from '@przeciek/protocol';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type EndReason, type Hello, RoomConnection, type Status } from './connection';
-import { forgetSeat, invitedTo, loadSeat, saveSeat, showInAddress } from './seat';
+import { forgetSeat, invitedTo, loadTabSeat, saveSeat, showInAddress } from './seat';
 
 export interface Room {
   readonly code: string;
@@ -67,9 +67,9 @@ export function useRoom() {
     [enter],
   );
 
-  // Odświeżenie strony albo ponowne otwarcie linku wraca prosto na swoje miejsce.
+  // Odświeżenie strony wraca prosto na swoje miejsce.
   useEffect(() => {
-    const seat = loadSeat();
+    const seat = loadTabSeat();
     if (seat && seat.code === invitedTo()) enter(seat.code, { type: 'resume', token: seat.token });
     // Link z zaproszeniem otwarty w tej samej karcie zmienia tylko końcówkę adresu.
     const reload = () => location.reload();

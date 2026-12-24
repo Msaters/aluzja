@@ -3,6 +3,7 @@ import type { Event } from '../game/session';
 import { teamName, text } from '../text';
 import { Button, ConfirmLink, Heading, ScoreCard, Screen, ui } from '../ui/ui';
 import s from './Table.module.css';
+import { TurnEnd } from './TurnEnd';
 
 /** Układ może podejrzeć tylko redakcja, której tura trwa. */
 const PEEKS = ['topics', 'code'] as const;
@@ -48,12 +49,12 @@ interface TableProps {
 
 /** Ekran wspólny na czas rozmowy. Nie pokazuje żadnych sekretów. */
 export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
-  const ready = view.rules.scoring === 'guesses' && !waitsForGuess;
+  const counted = view.rules.scoring === 'guesses';
   return (
     <Screen>
       <span>{text.round(view.round)}</span>
       <Heading title={text.tableTitle(view.active)}>
-        {ready
+        {counted && !waitsForGuess
           ? text.tableReady
           : rivalsGuess(view)
             ? text.tableBoth(view.active)
@@ -79,10 +80,13 @@ export function Table({ view, waitsForGuess, send, onQuit }: TableProps) {
       </div>
       {view.results.length > 0 && <History results={view.results} />}
       <div className={ui.actions}>
-        {view.rules.scoring === 'marks' && <p className={ui.muted}>{text.marksHint}</p>}
-        <Button onClick={() => send({ type: waitsForGuess ? 'openGuesses' : 'reveal' })}>
-          {waitsForGuess ? text.openGuesses : text.reveal}
-        </Button>
+        {counted ? (
+          <Button onClick={() => send({ type: waitsForGuess ? 'openGuesses' : 'reveal' })}>
+            {waitsForGuess ? text.openGuesses : text.reveal}
+          </Button>
+        ) : (
+          <TurnEnd view={view} send={send} />
+        )}
         <Button ghost onClick={() => send({ type: 'openSettings' })}>
           {text.settingsTitle}
         </Button>

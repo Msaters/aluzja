@@ -10,12 +10,22 @@ interface JoinProps {
   /** Kto przyszedł z zaproszenia, ten tylko dołącza. */
   invited: boolean;
   problem: string | null;
+  /** Podane, gdy w tym pokoju czeka miejsce zajęte wcześniej w tej przeglądarce. */
+  onReturn: (() => void) | null;
   onCreate: (name: string) => void;
   onJoin: (code: string, name: string) => void;
   onBack: () => void;
 }
 
-export function Join({ initialCode, invited, problem, onCreate, onJoin, onBack }: JoinProps) {
+export function Join({
+  initialCode,
+  invited,
+  problem,
+  onReturn,
+  onCreate,
+  onJoin,
+  onBack,
+}: JoinProps) {
   const [name, setName] = useState(loadName);
   const [input, setInput] = useState(initialCode);
   const [wrongCode, setWrongCode] = useState(false);
@@ -31,6 +41,12 @@ export function Join({ initialCode, invited, problem, onCreate, onJoin, onBack }
   return (
     <Screen>
       <Heading title={text.room.title}>{invited ? text.room.invited : text.room.lead}</Heading>
+      {onReturn && (
+        <div className={ui.form}>
+          <Button onClick={onReturn}>{text.room.toSeat}</Button>
+          <p className={ui.muted}>{text.room.orAsNew}</p>
+        </div>
+      )}
       <form className={ui.form} onSubmit={submit}>
         <label className={ui.field}>
           {text.room.name}
@@ -69,7 +85,11 @@ export function Join({ initialCode, invited, problem, onCreate, onJoin, onBack }
             {wrongCode ? text.room.wrongCode : problem}
           </p>
         )}
-        <Button type="submit" ghost={!invited} disabled={!name.trim() || !input.trim()}>
+        <Button
+          type="submit"
+          ghost={!invited || onReturn !== null}
+          disabled={!name.trim() || !input.trim()}
+        >
           {text.room.join}
         </Button>
       </form>

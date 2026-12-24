@@ -19,6 +19,17 @@ export interface Player {
   readonly connected: boolean;
 }
 
+/** `null` oznacza brak rozstrzygnięcia: nikt nie typował albo nie dopisano wyniku. */
+export type Outcome = 'hit' | 'miss' | null;
+
+/** Jak skończyło się odgadywanie jednego układu. */
+export interface Outcomes {
+  /** Czy redakcja odgadła własny układ. `miss` to wpadka. */
+  readonly own: Outcome;
+  /** Czy rywale odgadli układ. `hit` to przeciek na korzyść rywali. */
+  readonly rival: Outcome;
+}
+
 /** Sekrety i typy jednej redakcji w bieżącej rundzie. */
 export interface Turn {
   readonly code: Code;
@@ -28,23 +39,18 @@ export interface Turn {
   readonly rivalDraft: Draft;
   readonly ownConfirmed: boolean;
   readonly rivalConfirmed: boolean;
+  /** To, co gracze zaznaczyli sami. Liczy się tylko przy `marks`. */
+  readonly marks: Outcomes;
   readonly revealed: boolean;
 }
 
-/** `null` oznacza brak rozstrzygnięcia: nikt nie typował albo nie dopisano wyniku. */
-export type Outcome = 'hit' | 'miss' | null;
-
-export interface Result {
+export interface Result extends Outcomes {
   readonly round: number;
   readonly team: Team;
   readonly code: Code;
   readonly clues: readonly (string | null)[] | null;
   readonly ownGuess: Draft;
   readonly rivalGuess: Draft;
-  /** Czy redakcja odgadła własny układ. `miss` to wpadka. */
-  readonly own: Outcome;
-  /** Czy rywale odgadli układ. `hit` to przeciek na korzyść rywali. */
-  readonly rival: Outcome;
 }
 
 export interface Score {

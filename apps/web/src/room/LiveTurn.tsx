@@ -3,6 +3,7 @@ import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
 import { Picker } from '../screens/Guess';
 import { History } from '../screens/Table';
+import { TurnEnd } from '../screens/TurnEnd';
 import { text } from '../text';
 import { HoldToReveal } from '../ui/HoldToReveal';
 import { SecretList } from '../ui/SecretList';
@@ -16,6 +17,7 @@ import {
   TeamLabel,
   ui,
 } from '../ui/ui';
+import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
 
 interface LiveTurnProps {
@@ -27,19 +29,23 @@ interface LiveTurnProps {
 /** Trwająca tura na własnym telefonie gracza albo całej redakcji. */
 export function LiveTurn({ view, send, onLeave }: LiveTurnProps) {
   // Partia zaczyna się od tematów, a potem można do nich wrócić w każdej chwili.
-  const [topicsOpen, setTopicsOpen] = useState(true);
+  const [open, setOpen] = useState<'topics' | 'settings' | null>(
+    view.results.length === 0 ? 'topics' : null,
+  );
   const { team, active: target, turns, rules } = view;
   const turn = turns?.[target];
   if (!turn) return null;
 
-  if (topicsOpen)
+  if (open === 'settings' && view.hostId === view.you)
+    return <RoomSettings view={view} send={send} onDone={() => setOpen(null)} />;
+  if (open === 'topics')
     return (
       <Screen team={team}>
         <Heading title={text.room.topics(team)}>{text.room.topicsLead}</Heading>
         <HoldToReveal>
           <SecretList what="topics" team={team} view={view} />
         </HoldToReveal>
-        <Button onClick={() => setTopicsOpen(false)}>{text.room.toGame}</Button>
+        <Button onClick={() => setOpen(null)}>{text.room.toGame}</Button>
       </Screen>
     );
 
@@ -48,10 +54,10 @@ export function LiveTurn({ view, send, onLeave }: LiveTurnProps) {
   const isInformer = informer?.id === view.you;
   const both = rivalsGuess(view);
 
-  const picks = rules.scoring === 'guesses' && informer !== undefined && (own || both);
+  const counted = rules.scoring === 'guesses';
+  const picks = counted && informer !== undefined && (own || both);
   const confirmed = own ? turn.ownConfirmed : turn.rivalConfirmed;
-  const missing =
-    rules.scoring === 'guesses' && (!turn.ownConfirmed || (both && !turn.rivalConfirmed));
+  const missing = counted && (!turn.ownConfirmed || (both && !turn.rivalConfirmed));
 
   const lead = own
     ? !informer
@@ -107,14 +113,25 @@ export function LiveTurn({ view, send, onLeave }: LiveTurnProps) {
         {own && !informer && (
           <Button onClick={() => send({ type: 'claimInformer' })}>{text.room.claim}</Button>
         )}
-        {isInformer && (
+        {informer && !counted && !isInformer && (
+          <p className={ui.muted}>
+            {rules.scoring === 'marks' ? text.room.informerMarks : text.room.informerEnds}
+          </p>
+        )}
+        {isInformer && !counted && <TurnEnd view={view} send={send} />}
+        {isInformer && counted && (
           <Button ghost={missing} onClick={() => send({ type: 'reveal' })}>
             {missing ? text.room.revealAnyway : text.reveal}
           </Button>
         )}
-        <Button ghost onClick={() => setTopicsOpen(true)}>
+        <Button ghost onClick={() => setOpen('topics')}>
           {text.room.ourTopics}
         </Button>
+        {view.hostId === view.you && (
+          <Button ghost onClick={() => setOpen('settings')}>
+            {text.settingsTitle}
+          </Button>
+        )}
         {own && informer && !isInformer && (
           <LinkButton onClick={() => send({ type: 'claimInformer' })}>
             {text.room.takeOver}
