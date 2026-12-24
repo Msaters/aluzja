@@ -641,3 +641,79 @@
     border-left: 1px solid var(--rim);
   }
 }
+
+/* ---------- Niski laptop ---------- */
+@media (min-width: 1000px) and (max-height: 800px) {
+  .round {
+    row-gap: 10px;
+  }
+
+  .top {
+    padding-top: 14px;
+  }
+
+  .title h1 {
+    font-size: 24px;
+  }
+
+  .title p {
+    font-size: 16px;
+  }
+
+  :global([data-style="skupienie"]) .round[data-phase="reveal"] .clues li {
+    min-height: 54px;
+    padding-block: 4px;
+  }
+
+  :global([data-style="skupienie"]) .round[data-phase="reveal"] .digit {
+    font-size: 40px;
+  }
+
+  :global([data-style="skupienie"]) .round[data-phase="reveal"] [data-part="stage"] {
+    gap: 8px;
+  }
+
+  :global([data-style="skupienie"]) .round [data-part="tiles"] > div,
+  :global([data-style="skupienie"]) .archive li {
+    padding: 18px 28px 20px;
+  }
+
+  :global([data-style="skupienie"]) .round [data-part="tiles"] > div > b,
+  :global([data-style="skupienie"]) .archive li > span:first-child {
+    font-size: 72px;
+  }
+
+  :global([data-style="stol"]) .round [data-part="stage"] {
+    gap: 8px;
+    padding-block: 12px 44px;
+  }
+
+  :global([data-style="stol"]) .round[data-phase="reveal"] .clues li {
+    min-height: 118px;
+    padding-block: 8px;
+    aspect-ratio: auto;
+  }
+
+  :global([data-style="stol"]) .round[data-phase="reveal"] .digit {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+  }
+
+  .round[data-phase="reveal"] .outcomes li {
+    padding-block: 7px;
+  }
+
+  :global([data-style="stol"]) .round > [data-side] {
+    gap: 8px;
+  }
+
+  :global([data-style="stol"]) .round > [data-side="own"] {
+    padding-bottom: 12px;
+  }
+
+  :global([data-style="stol"]) .round [data-part="tiles"] > div,
+  :global([data-style="stol"]) .archive li {
+    min-height: 140px;
+  }
+}
