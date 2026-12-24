@@ -5,9 +5,16 @@ import s from './ui.module.css';
 
 export { s as ui };
 
-export function Screen({ team, children }: { team?: Team | undefined; children: ReactNode }) {
+interface ScreenProps {
+  team?: Team | undefined;
+  /** Na szerokim ekranie zostawia miejsce na dwie kolumny. */
+  wide?: boolean;
+  children: ReactNode;
+}
+
+export function Screen({ team, wide, children }: ScreenProps) {
   return (
-    <main className={s.screen} data-team={team}>
+    <main className={s.screen} data-team={team} data-wide={wide}>
       {children}
     </main>
   );

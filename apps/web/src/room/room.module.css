@@ -84,3 +84,211 @@
   color: var(--surface);
   text-align: center;
 }
+
+.team li {
+  position: relative;
+}
+
+.remove {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 22px var(--font);
+  cursor: pointer;
+}
+
+.clock {
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock[data-urgent="true"] {
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.digit {
+  flex: none;
+  width: 24px;
+  color: var(--team);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.clue {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 12px;
+}
+
+.clue strong {
+  font-size: 19px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.clue input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 17px var(--font);
+}
+
+.clues,
+.outcomes,
+.archive ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clues li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 16px;
+  font-size: 19px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.outcomes li {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.outcomes li[data-scored="true"] {
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+.archive header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 14px 16px 6px;
+}
+
+.archive li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 16px;
+}
+
+.clues li:not(:first-child),
+.archive li:not(:first-child) {
+  border-top: 1px solid var(--line);
+}
+
+.archive li > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.archive strong {
+  display: block;
+  font-weight: 600;
+}
+
+.archive small {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.chat h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.chat [role="log"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.chat [role="log"] p {
+  margin: 0;
+}
+
+.chat form {
+  display: flex;
+  gap: 8px;
+}
+
+.chat input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 16px var(--font);
+}
+
+.chat button {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--surface);
+  font: 600 16px var(--font);
+  cursor: pointer;
+}
+
+.columns,
+.columns > div {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    align-items: start;
+    gap: 40px;
+  }
+}

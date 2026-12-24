@@ -41,9 +41,17 @@ const MAX_TIMER_SEC = 600;
 const EMPTY: Draft = [null, null, null];
 const UNMARKED: Outcomes = { own: null, rival: null };
 
-export function createState(): State {
-  return {
-    mode: 'online',
+/** Każdy tryb ma własny domyślny zegar i sposób liczenia punktów. */
+const withMode = (state: State, mode: Mode): State => ({
+  ...state,
+  mode,
+  timerSec: mode === 'live' ? null : DEFAULT_TIMER_SEC,
+  rules: { ...state.rules, scoring: mode === 'live' ? 'marks' : 'guesses' },
+});
+
+export function createState(mode: Mode = 'online'): State {
+  const state: State = {
+    mode,
     phase: 'lobby',
     hostId: '',
     players: [],
@@ -60,6 +68,7 @@ export function createState(): State {
     winner: null,
     usedWords: [],
   };
+  return withMode(state, mode);
 }
 
 const ok = (state: State): Reduced => ({ ok: true, state });
@@ -422,17 +431,7 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     case 'setMode': {
       if (!lobby) return fail('wrong_phase');
       if (!isHost) return fail('not_allowed');
-      if (action.mode === state.mode) return ok(state);
-      return ok(
-        action.mode === 'live'
-          ? { ...state, mode: 'live', timerSec: null }
-          : {
-              ...state,
-              mode: 'online',
-              timerSec: DEFAULT_TIMER_SEC,
-              rules: { ...state.rules, scoring: 'guesses' },
-            },
-      );
+      return ok(action.mode === state.mode ? state : withMode(state, action.mode));
     }
     case 'setTimer': {
       if (!lobby) return fail('wrong_phase');

@@ -9,9 +9,10 @@ const FIELDS = [1, 2, 3, 4];
 interface TiebreakProps {
   team: Team;
   onSubmit: (topics: readonly string[]) => void;
+  children?: ReactNode;
 }
 
-export function Tiebreak({ team, onSubmit }: TiebreakProps) {
+export function Tiebreak({ team, onSubmit, children }: TiebreakProps) {
   return (
     <Screen team={team}>
       <Heading title={text.tiebreakTitle(team)}>{text.tiebreakLead}</Heading>
@@ -33,6 +34,7 @@ export function Tiebreak({ team, onSubmit }: TiebreakProps) {
           <Button type="submit">{text.submit}</Button>
         </div>
       </form>
+      {children}
     </Screen>
   );
 }

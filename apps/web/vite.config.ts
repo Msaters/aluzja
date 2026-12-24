@@ -4,5 +4,9 @@ import { defineConfig } from 'vite';
 
 // Strona i serwer gry działają lokalnie pod jednym adresem.
 export default defineConfig({
+  // Wersję podaje Cloudflare przy budowaniu. Widać ją pod /api/health.
+  define: {
+    __COMMIT__: JSON.stringify(process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) ?? 'lokalna'),
+  },
   plugins: [react(), cloudflare({ configPath: '../server/wrangler.jsonc' })],
 });

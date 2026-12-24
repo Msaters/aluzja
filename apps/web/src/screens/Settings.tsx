@@ -7,7 +7,7 @@ const LIMITS = Array.from({ length: MAX_LIMIT - MIN_LIMIT + 1 }, (_, i) => MIN_L
 
 const SCORING: readonly Scoring[] = ['marks', 'guesses', 'none'];
 
-interface SettingProps<T extends string | number | boolean> {
+export interface SettingProps<T extends string | number | boolean> {
   title: string;
   note: string;
   options: readonly T[];
@@ -16,7 +16,7 @@ interface SettingProps<T extends string | number | boolean> {
   onPick: (value: T) => void;
 }
 
-function Setting<T extends string | number | boolean>({
+export function Setting<T extends string | number | boolean>({
   title,
   note,
   options,
@@ -41,22 +41,26 @@ function Setting<T extends string | number | boolean>({
 
 interface RulesFormProps {
   rules: Rules;
+  /** Przez internet punkty zawsze liczy aplikacja, a informator pisze tropy przy tematach. */
+  online?: boolean;
   onChange: (rules: Rules) => void;
 }
 
 /** Zasady wybierane przed startem. Obowiązują całą partię i rewanże. */
-export function RulesForm({ rules, onChange }: RulesFormProps) {
+export function RulesForm({ rules, online = false, onChange }: RulesFormProps) {
   const change = (patch: Partial<Rules>) => onChange({ ...rules, ...patch });
   return (
     <>
-      <Setting
-        title={text.scoring}
-        note={text.scoringNotes[rules.scoring]}
-        options={SCORING}
-        show={(scoring) => text.scoringNames[scoring]}
-        value={rules.scoring}
-        onPick={(scoring) => change({ scoring })}
-      />
+      {!online && (
+        <Setting
+          title={text.scoring}
+          note={text.scoringNotes[rules.scoring]}
+          options={SCORING}
+          show={(scoring) => text.scoringNames[scoring]}
+          value={rules.scoring}
+          onPick={(scoring) => change({ scoring })}
+        />
+      )}
       {rules.scoring !== 'none' &&
         (['leaks', 'slips'] as const).map((kind) => (
           <Setting
@@ -75,14 +79,16 @@ export function RulesForm({ rules, onChange }: RulesFormProps) {
         value={rules.rivalsFrom}
         onPick={(rivalsFrom) => change({ rivalsFrom })}
       />
-      <Setting
-        title={text.informerSees}
-        note={text.informerSeesNote}
-        options={[true, false]}
-        show={(numbersOnly) => (numbersOnly ? text.numbersOnly : text.numbersAndTopics)}
-        value={rules.numbersOnly}
-        onPick={(numbersOnly) => change({ numbersOnly })}
-      />
+      {!online && (
+        <Setting
+          title={text.informerSees}
+          note={text.informerSeesNote}
+          options={[true, false]}
+          show={(numbersOnly) => (numbersOnly ? text.numbersOnly : text.numbersAndTopics)}
+          value={rules.numbersOnly}
+          onPick={(numbersOnly) => change({ numbersOnly })}
+        />
+      )}
     </>
   );
 }

@@ -44,12 +44,12 @@ const listener: Listener = {
   onStatus: (status) => events.push(status),
   onToken: (token) => events.push(`token ${token}`),
   onView: () => events.push('widok'),
+  onChat: () => events.push('czat'),
   onEnd: (reason) => events.push(`koniec ${reason}`),
 };
 const join: ClientMessage = { type: 'join', name: 'Ola' };
 const resume: ClientMessage = { type: 'resume', token: 't1' };
-const start = (setup?: ClientMessage[]) =>
-  new RoomConnection('ws://gra/pokoj', { type: 'join', name: 'Ola' }, listener, setup);
+const start = () => new RoomConnection('ws://gra/pokoj', { type: 'join', name: 'Ola' }, listener);
 const joined: ServerMessage = { type: 'joined', token: 't1' };
 
 beforeEach(() => {
@@ -66,11 +66,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('po zerwaniu wraca z tokenem i nie powtarza ustawień pokoju', () => {
-  const connection = start([{ type: 'setMode', mode: 'live' }]);
+it('po zerwaniu wraca z tokenem zamiast dołączać drugi raz', () => {
+  const connection = start();
   FakeSocket.last.opens();
   FakeSocket.last.says(joined);
-  expect(FakeSocket.last.sent).toEqual([join, { type: 'setMode', mode: 'live' }]);
+  expect(FakeSocket.last.sent).toEqual([join]);
   FakeSocket.last.drops();
   expect(events).toEqual(['connecting', 'token t1', 'open', 'lost']);
   vi.advanceTimersByTime(500);

@@ -48,7 +48,9 @@ it('nieistniejący pokój zamyka połączenie z podaniem powodu i nic nie zapisu
 
 it('kod wpisany małymi literami prowadzi do tego samego pokoju', async () => {
   const code = await createRoom();
-  await Client.join(code, 'Ola');
+  const first = await Client.join(code, 'Ola');
+  // Nowy pokój od razu jest pokojem do gry na żywo z ręcznym liczeniem.
+  expect(first.v).toMatchObject({ mode: 'live', timerSec: null, rules: { scoring: 'marks' } });
   const second = await Client.join(code.toLowerCase(), 'Jan');
   expect(second.v.players.map((p) => p.name)).toEqual(['Ola', 'Jan']);
 });

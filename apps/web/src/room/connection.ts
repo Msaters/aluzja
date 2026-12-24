@@ -1,5 +1,6 @@
 import type { View } from '@przeciek/engine';
 import {
+  type ChatMessage,
   CLOSE,
   type ClientMessage,
   PING,
@@ -18,7 +19,9 @@ export type Hello = Extract<ClientMessage, { type: 'join' | 'resume' }>;
 export interface Listener {
   onStatus: (status: Status) => void;
   onToken: (token: string) => void;
-  onView: (view: View) => void;
+  /** `now` to zegar serwera w chwili wysłania widoku. */
+  onView: (view: View, now: number) => void;
+  onChat: (chat: readonly ChatMessage[]) => void;
   onEnd: (reason: EndReason) => void;
 }
 
@@ -46,8 +49,6 @@ export class RoomConnection {
     private readonly url: string,
     private hello: Hello,
     private readonly listener: Listener,
-    /** Komunikaty wysyłane raz, zaraz po dołączeniu. */
-    private setup: readonly ClientMessage[] = [],
   ) {
     window.addEventListener('online', this.check);
     document.addEventListener('visibilitychange', this.check);
@@ -91,11 +92,12 @@ export class RoomConnection {
         this.hello = { type: 'resume', token: message.token };
         this.listener.onToken(message.token);
         this.listener.onStatus('open');
-        for (const first of this.setup) this.send(first);
-        this.setup = [];
         break;
       case 'view':
-        this.listener.onView(message.view);
+        this.listener.onView(message.view, message.now);
+        break;
+      case 'chat':
+        this.listener.onChat(message.chat);
         break;
       case 'error':
         // Inne błędy to spóźnione kliknięcia: aktualny widok i tak już przyszedł.

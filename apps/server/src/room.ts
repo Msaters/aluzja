@@ -78,7 +78,7 @@ export class Room extends DurableObject<Env> {
   create(): boolean {
     if (this.saved) return false;
     this.save({
-      state: createState(),
+      state: createState('live'),
       tokens: new Map(),
       touchedAt: Date.now(),
       absentSince: new Map(),

@@ -9,6 +9,12 @@
   padding: max(28px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
 }
 
+@media (min-width: 900px) {
+  .screen[data-wide="true"] {
+    max-width: 960px;
+  }
+}
+
 .heading {
   display: flex;
   flex-direction: column;

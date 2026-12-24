@@ -17,17 +17,19 @@ import {
   TeamLabel,
   ui,
 } from '../ui/ui';
+import { Clock, type Timing } from './Clock';
 import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
 
 interface LiveTurnProps {
   view: View;
+  timing: Timing;
   send: (message: ClientMessage) => void;
   onLeave: () => void;
 }
 
 /** Trwająca tura na własnym telefonie gracza albo całej redakcji. */
-export function LiveTurn({ view, send, onLeave }: LiveTurnProps) {
+export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
   // Partia zaczyna się od tematów, a potem można do nich wrócić w każdej chwili.
   const [open, setOpen] = useState<'topics' | 'settings' | null>(
     view.results.length === 0 ? 'topics' : null,
@@ -75,6 +77,7 @@ export function LiveTurn({ view, send, onLeave }: LiveTurnProps) {
     <Screen team={team}>
       <div className={s.top}>
         <span>{text.round(view.round)}</span>
+        <Clock timing={timing} />
         <TeamLabel team={team} />
       </div>
       <Heading title={own ? text.room.ownTurn : text.room.turnOf(target)}>{lead}</Heading>

@@ -11,12 +11,16 @@ import {
 import { context, errorOf, lobby, play } from './helpers';
 
 const ctx = context(5);
-/** Po jednym telefonie na redakcję: a to Poranna, b to Wieczorna. */
+/** Po jednym telefonie na redakcję: a to Poranna, b to Wieczorna. Punkty z typów. */
 const start = (...setup: Action[]): State =>
-  play(lobby(ctx, ['a', 'b']), ctx, { type: 'setMode', id: 'a', mode: 'live' }, ...setup, {
-    type: 'start',
-    id: 'a',
-  });
+  play(
+    lobby(ctx, ['a', 'b']),
+    ctx,
+    { type: 'setMode', id: 'a', mode: 'live' },
+    { type: 'setRules', id: 'a', rules: DEFAULT_RULES },
+    ...setup,
+    { type: 'start', id: 'a' },
+  );
 const phone: Record<Team, string> = { morning: 'a', evening: 'b' };
 const next: Action = { type: 'next', id: 'b' };
 const claim = (team: Team): Action => ({ type: 'claimInformer', id: phone[team] });
@@ -207,6 +211,14 @@ describe('tryb na żywo', () => {
     s = play(s, ctx, claim('evening'), next, claim('morning'), slip('morning'), next);
     s = play(s, ctx, claim('evening'));
     expect(play(s, ctx, next)).toMatchObject({ phase: 'finished', winner: 'evening', round: 2 });
+  });
+
+  it('zmiana trybu ustawia jego domyślne liczenie i zegar, a resztę zasad zostawia', () => {
+    const setRules: Action = { type: 'setRules', id: 'a', rules: { ...DEFAULT_RULES, leaks: 3 } };
+    const live = play(lobby(ctx), ctx, setRules, { type: 'setMode', id: 'a', mode: 'live' });
+    expect(live).toMatchObject({ timerSec: null, rules: { scoring: 'marks', leaks: 3 } });
+    const online = play(live, ctx, { type: 'setMode', id: 'a', mode: 'online' });
+    expect(online).toMatchObject({ timerSec: 90, rules: { scoring: 'guesses', leaks: 3 } });
   });
 
   it('tryb online zawsze liczy z typów', () => {

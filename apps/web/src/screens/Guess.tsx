@@ -8,17 +8,23 @@ const NUMBERS = [1, 2, 3, 4];
 
 interface PickerProps {
   draft: Draft;
+  /** Treść tropów, gdy są zapisane w aplikacji. */
+  clues?: readonly (string | null)[];
   onPick: (slot: number, value: number | null) => void;
 }
 
 /** Trzy tropy, a przy każdym cyfry do wyboru. */
-export function Picker({ draft, onPick }: PickerProps) {
+export function Picker({ draft, clues, onPick }: PickerProps) {
   return (
     <div className={ui.card}>
       {draft.map((chosen, slot) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: tropy mają stałe miejsca
-        <div key={slot} className={s.row}>
-          <span>{text.clue(slot + 1)}</span>
+        <div key={slot} className={s.row} data-stacked={clues !== undefined}>
+          {clues ? (
+            <strong>{clues[slot] ?? text.online.noClue}</strong>
+          ) : (
+            <span>{text.clue(slot + 1)}</span>
+          )}
           <Choice
             options={NUMBERS}
             value={chosen}

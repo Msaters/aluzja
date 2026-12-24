@@ -1,0 +1,46 @@
+import type { Team, View } from '@przeciek/engine';
+import { text } from '../text';
+import { TeamLabel, ui } from '../ui/ui';
+import s from './room.module.css';
+
+const NUMBERS = [1, 2, 3, 4];
+
+/** Tropy podane dotąd do każdego numeru. Przy własnej redakcji także jej tematy. */
+export function Archive({ team, view }: { team: Team; view: View }) {
+  const topics = team === view.team ? view.ownTopics : null;
+  const cluesFor = (n: number) =>
+    view.results
+      .filter((r) => r.team === team)
+      .map((r) => r.clues?.[r.code.indexOf(n)])
+      .filter(Boolean)
+      .join(', ');
+  return (
+    <section
+      className={`${ui.card} ${s.archive}`}
+      data-team={team}
+      aria-label={text.online.archive(team)}
+    >
+      <header>
+        <TeamLabel team={team} />
+        <span className={ui.muted}>
+          {topics ? text.online.ownArchive : text.online.rivalArchive}
+        </span>
+      </header>
+      <ol>
+        {NUMBERS.map((n) => (
+          <li key={n}>
+            <span className={s.digit}>{n}</span>
+            <span>
+              {topics && <strong>{topics[n - 1]}</strong>}
+              {cluesFor(n) ? (
+                <span>{cluesFor(n)}</span>
+              ) : topics ? null : (
+                <small>{text.online.noClues}</small>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

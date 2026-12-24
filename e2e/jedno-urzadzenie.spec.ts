@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { button, checkScreen } from './telefony';
 
 /** Przytrzymuje przycisk, czyta sekret i puszcza. */
 async function peekSecret(page: Page): Promise<string[]> {
@@ -23,16 +24,8 @@ async function handOver(page: Page, title: string): Promise<string[]> {
   return secret;
 }
 
-async function noSidewaysScroll(page: Page): Promise<void> {
-  const extra = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(extra).toBeLessThanOrEqual(0);
-}
-
 const words = (rows: string[]) => rows.map((r) => r.replace(/^\d /, ''));
 const digits = (rows: string[]) => rows.map((r) => r[0] ?? '');
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 /** Rozpoczyna turę i zostaje na ekranie wspólnym, gdzie zaznacza się wynik. */
 async function playTurn(page: Page, team: string): Promise<void> {
@@ -46,7 +39,7 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Gra na jednym urządzeniu').click();
   await expect(button(page, 'Przecieki do wygranej: 2')).toHaveAttribute('aria-pressed', 'true');
-  await noSidewaysScroll(page);
+  await checkScreen(page);
   await button(page, 'Zaczynamy').click();
 
   const morning = await handOver(page, 'Podchodzi Redakcja Poranna');
@@ -64,7 +57,7 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   await expect(button(page, 'Tematy')).toHaveCount(2);
   for (const word of [...words(morning), ...words(evening)])
     await expect(page.getByText(word, { exact: true })).toHaveCount(0);
-  await noSidewaysScroll(page);
+  await checkScreen(page);
 
   // Ustawienia są pod ręką także w trakcie partii.
   await button(page, 'Ustawienia gry').click();
@@ -114,14 +107,14 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   await button(page, 'Teraz tura Wieczornej').click();
   await playTurn(page, 'Wieczornej');
   await page.getByRole('button', { name: /^Przeciek dla Porannej/ }).click();
-  await noSidewaysScroll(page);
+  await checkScreen(page);
   await button(page, 'Zakończ grę').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wygrywa Redakcja Poranna');
   expect(await page.getByRole('listitem').allInnerTexts()).toEqual([
     ...words(morning),
     ...words(evening),
   ]);
-  await noSidewaysScroll(page);
+  await checkScreen(page);
 
   await button(page, 'Zagraj rewanż').click();
   const fresh = await handOver(page, 'Podchodzi Redakcja Poranna');
@@ -136,7 +129,7 @@ test('jedna wpadka z ustawień kończy partię po turach obu redakcji', async ({
   await button(page, 'Przecieki do wygranej: 5').click();
   await button(page, 'Rywale zgadują od rundy: 1').click();
   await button(page, 'Informator widzi: Numery i tematy').click();
-  await noSidewaysScroll(page);
+  await checkScreen(page);
   await button(page, 'Zaczynamy').click();
   const topics = await handOver(page, 'Podchodzi Redakcja Poranna');
   await handOver(page, 'Podchodzi Redakcja Wieczorna');
@@ -145,7 +138,7 @@ test('jedna wpadka z ustawień kończy partię po turach obu redakcji', async ({
   for (const row of code) expect(topics).toContain(row);
   await page.getByRole('button', { name: /^Wpadka Porannej/ }).click();
   await expect(page.getByRole('button', { name: /^Przeciek dla Wieczornej/ })).toBeVisible();
-  await noSidewaysScroll(page);
+  await checkScreen(page);
   await button(page, 'Teraz tura Wieczornej').click();
   await playTurn(page, 'Wieczornej');
   await button(page, 'Zakończ grę').click();
@@ -162,7 +155,7 @@ test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się 
   await button(page, 'Gra na jednym urządzeniu').click();
   await button(page, 'Liczenie punktów: Automatycznie').click();
   await button(page, 'Rywale zgadują od rundy: 1').click();
-  await noSidewaysScroll(page);
+  await checkScreen(page);
   await button(page, 'Zaczynamy').click();
   await handOver(page, 'Podchodzi Redakcja Poranna');
   await handOver(page, 'Podchodzi Redakcja Wieczorna');
@@ -180,7 +173,7 @@ test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się 
     await expect(button(page, 'Zatwierdź i zasłoń')).toBeDisabled();
     for (const [i, n] of numbers.entries()) await button(page, `Trop ${i + 1}: ${n}`).click();
     await expect(chosen).toHaveCount(3);
-    await noSidewaysScroll(page);
+    await checkScreen(page);
   };
   await guess('Wieczorna', code);
   // Odświeżenie w trakcie wpisywania znów zasłania typy.
@@ -198,7 +191,7 @@ test('typów jednej redakcji nie widać, gdy typuje druga, a punkty liczą się 
   await button(page, 'Odsłoń układ').click();
   for (const name of [/^Wpadka Porannej/, /^Przeciek dla Wieczornej/])
     await expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
-  await noSidewaysScroll(page);
+  await checkScreen(page);
 });
 
 test('bez punktów aplikacja prowadzi grę, a kończą ją gracze', async ({ page }) => {
@@ -215,7 +208,7 @@ test('bez punktów aplikacja prowadzi grę, a kończą ją gracze', async ({ pag
   await expect(page.getByRole('button', { name: /^(Wpadka|Przeciek)/ })).toHaveCount(0);
   await button(page, 'Teraz tura Wieczornej').click();
   await playTurn(page, 'Wieczornej');
-  await noSidewaysScroll(page);
+  await checkScreen(page);
   await button(page, 'Zakończ grę').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Koniec gry');
   await expect(page.getByRole('listitem')).toHaveCount(8);

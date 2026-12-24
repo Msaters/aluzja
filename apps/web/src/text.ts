@@ -1,4 +1,4 @@
-import type { Rules, Team } from '@przeciek/engine';
+import type { ErrorCode, Mode, Rules, Team } from '@przeciek/engine';
 
 /** Wszystkie teksty gry w jednym miejscu, żeby łatwo je poprawiać i kiedyś przetłumaczyć. */
 export const teamName: Record<Team, string> = { morning: 'Poranna', evening: 'Wieczorna' };
@@ -7,9 +7,9 @@ export const teamGenitive: Record<Team, string> = { morning: 'Porannej', evening
 export const text = {
   title: 'Przeciek',
   lead: 'Podpowiedz swoim tak, żeby rywale nie zrozumieli.',
-  startNote: 'Dwie redakcje, kartki i długopisy.',
+  startNote: 'Dwie redakcje, od czterech do ośmiu osób.',
   newGame: 'Gra na jednym urządzeniu',
-  newRoom: 'Gra na kilku telefonach',
+  newRoom: 'Gra na kilku urządzeniach',
   resume: 'Wróć do partii',
   resumeNote: (round: number) => `Zapisana partia, runda ${round}`,
   howTo: 'Jak grać?',
@@ -51,6 +51,7 @@ export const text = {
     'Tylko jedna osoba, w każdej rundzie inna. To numery Waszych tematów. Podaj po jednym tropie w tej kolejności.',
 
   round: (n: number) => `Runda ${n}`,
+  minutes: (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`,
   tableTitle: (t: Team) => `Tropy ${teamGenitive[t]}`,
   tableAlone: (t: Team) =>
     `Informator ${teamGenitive[t]} mówi na głos trzy tropy, a jego redakcja odgaduje układ. Rywale typują od drugiej rundy, gdy znają już wcześniejsze tropy.`,
@@ -110,8 +111,8 @@ export const text = {
   stay: 'Gramy dalej',
 
   room: {
-    title: 'Gra na kilku telefonach',
-    lead: 'Załóż pokój i wyślij pozostałym zaproszenie. Wystarczy jeden telefon na redakcję.',
+    title: 'Gra na kilku urządzeniach',
+    lead: 'Załóż pokój i wyślij pozostałym zaproszenie. Możecie siedzieć razem albo grać przez internet.',
     invited: 'Zaproszenie zawiera już kod pokoju. Wpisz tylko imię.',
     name: 'Twoje imię',
     create: 'Załóż pokój',
@@ -136,7 +137,23 @@ export const text = {
     away: 'bez połączenia',
     switchTeam: 'Przejdź tutaj',
     done: 'Gotowe',
-    notReady: 'W każdej redakcji musi być przynajmniej jedna osoba.',
+    remove: (name: string) => `Zwolnij miejsce: ${name}`,
+    mode: 'Tryb gry',
+    modeNames: { live: 'Na żywo', online: 'Przez internet' } satisfies Record<Mode, string>,
+    modeNotes: {
+      live: 'Siedzicie razem. Tropy mówicie na głos i zapisujecie na kartkach. Wystarczy jeden telefon na redakcję.',
+      online: 'Każdy gra u siebie. Tropy piszecie w aplikacji, a redakcja naradza się na czacie.',
+    } satisfies Record<Mode, string>,
+    timer: 'Czas na ruch',
+    timerNote: {
+      live: 'Zegar tylko przypomina, a turę i tak kończycie sami.',
+      online: 'Tyle ma informator na tropy, a potem redakcje na typ. Po czasie gra idzie dalej.',
+    } satisfies Record<Mode, string>,
+    noTimer: 'Bez limitu',
+    notReady: (min: number) =>
+      min === 1
+        ? 'W każdej redakcji musi być przynajmniej jedna osoba.'
+        : `W każdej redakcji muszą być przynajmniej ${min} osoby.`,
     waitForStart: (host: string) => `Grę zacznie ${host}.`,
     leave: 'Wyjdź z pokoju',
     leaveLobbyAsk: 'Wyjść? Twoje miejsce się zwolni.',
@@ -168,12 +185,14 @@ export const text = {
     toLobby: 'Wróć do pokoju',
     waitForRematch: (host: string) => `Rewanż może zacząć ${host}.`,
 
-    rules: ({ scoring, leaks, slips, rivalsFrom }: Rules) => {
+    rules: (mode: Mode, { scoring, leaks, slips, rivalsFrom }: Rules, timerSec: number | null) => {
       const points =
         scoring === 'none'
           ? 'bez punktów'
           : `punkty ${scoring === 'marks' ? 'ręcznie' : 'automatycznie'}, przecieki do wygranej: ${leaks}, wpadki do przegranej: ${slips}`;
-      return `Ustawienia: ${points}, rywale zgadują od rundy ${rivalsFrom}.`;
+      const time =
+        timerSec === null ? 'bez limitu czasu' : `czas na ruch ${text.minutes(timerSec)}`;
+      return `Gra ${mode === 'live' ? 'na żywo' : 'przez internet'}: ${points}, rywale zgadują od rundy ${rivalsFrom}, ${time}.`;
     },
 
     problems: {
@@ -189,6 +208,65 @@ export const text = {
     } as Partial<Record<string, string>>,
     otherProblem: 'Nie udało się wejść do pokoju. Spróbuj jeszcze raz.',
   },
+
+  online: {
+    timeLeft: 'Pozostały czas',
+
+    youWrite: 'Teraz podpowiadasz',
+    youWriteLead: 'Napisz po jednym tropie do każdego numeru. Zobaczą je też rywale.',
+    clueFor: (n: number) => `Trop do numeru ${n}`,
+    sendClues: 'Wyślij tropy',
+    clueProblems: {
+      clue_missing: 'Wpisz wszystkie trzy tropy.',
+      clue_too_long: 'Trop może mieć najwyżej 40 znaków.',
+      clue_is_topic: 'Tropem nie może być żaden z Waszych tematów.',
+      clue_is_number: 'Tropem nie może być sama liczba.',
+      clue_repeated: 'Każdego tropu można użyć tylko raz w całej partii.',
+    } as Partial<Record<ErrorCode, string>>,
+    writes: (name: string) => `${name} pisze tropy`,
+    whileWriting: 'Czat już działa. Informator go czyta, ale nie może nic napisać.',
+    cluesSent: 'Tropy wysłane',
+    waitForRivalClues: 'Czekamy, aż informator rywali wyśle swoje.',
+
+    teamGuesses: 'Redakcja odgaduje Twój układ',
+    teamGuessesLead: 'Czytasz czat, ale napiszesz dopiero po odsłonięciu układu.',
+    guessOwn: 'Odgadnijcie swój układ',
+    guessOwnLead:
+      'Dopasujcie numer tematu do każdego tropu. Zatwierdzić może każda osoba z redakcji.',
+    intercept: (t: Team) => `Przechwyćcie układ ${teamGenitive[t]}`,
+    interceptLead:
+      'Porównajcie nowe tropy z archiwum rywali i zgadnijcie, do których numerów pasują.',
+    onlyRead: (from: number) =>
+      from === 2
+        ? 'Zapamiętajcie te tropy. Od drugiej rundy spróbujecie przechwycić układ rywali.'
+        : 'Zapamiętajcie te tropy.',
+    waitForGuess: 'Typ zatwierdzony. Czekamy na drugą redakcję.',
+    noClue: 'brak tropu',
+
+    revealed: (t: Team, code: string) => `Układ ${teamGenitive[t]}: ${code}`,
+    ownOutcome: (t: Team, hit: boolean, guess: string | null) =>
+      hit
+        ? `${teamName[t]} odgadła swój układ`
+        : `Wpadka ${teamGenitive[t]}, ${guess ? `typ ${guess}` : 'brak typu'}`,
+    rivalOutcome: (t: Team, hit: boolean, guess: string | null) =>
+      hit
+        ? `Przeciek dla ${teamGenitive[t]}, trafiony typ`
+        : `${teamName[t]} nie przechwyciła układu, ${guess ? `typ ${guess}` : 'brak typu'}`,
+    next: 'Dalej',
+    nextBy: (host: string) => `Dalej przejdzie ${host} albo zegar.`,
+
+    archive: (t: Team) => `Archiwum ${teamGenitive[t]}`,
+    ownArchive: 'Wasze tematy i tropy',
+    rivalArchive: 'Tropy rywali',
+    noClues: 'bez tropów',
+
+    chat: 'Czat redakcji',
+    messages: 'Wiadomości',
+    chatEmpty: 'Rywale nie widzą tego, co tu napiszecie.',
+    chatMuted: 'Napiszesz, gdy Twój układ zostanie odsłonięty.',
+    write: 'Napisz do redakcji',
+    send: 'Wyślij',
+  },
 } as const;
 
 export const rules: readonly { title: string; body: string }[] = [
@@ -203,6 +281,10 @@ export const rules: readonly { title: string; body: string }[] = [
   {
     title: 'Runda',
     body: 'Zaczyna Poranna. Jej informator losuje układ, na przykład 4-2-1, i mówi na głos trzy tropy: do tematu 4, potem 2 i 1. Wszyscy je zapisują. Gdy układ jest już znany, to samo robi Wieczorna.',
+  },
+  {
+    title: 'Przez internet',
+    body: 'Informatorzy obu redakcji piszą tropy jednocześnie, a potem wszyscy odgadują najpierw układ Porannej, a po nim Wieczornej. Redakcja naradza się na czacie, którego rywale nie widzą.',
   },
   {
     title: 'Typowanie',

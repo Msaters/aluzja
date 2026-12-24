@@ -1,5 +1,5 @@
-import { DEFAULT_RULES, type View } from '@przeciek/engine';
-import type { ClientMessage, CreatedRoom } from '@przeciek/protocol';
+import type { View } from '@przeciek/engine';
+import type { ChatMessage, ClientMessage, CreatedRoom } from '@przeciek/protocol';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type EndReason, type Hello, RoomConnection, type Status } from './connection';
 import { forgetSeat, invitedTo, loadTabSeat, saveSeat, showInAddress } from './seat';
@@ -8,14 +8,11 @@ export interface Room {
   readonly code: string;
   readonly status: Status;
   readonly view: View | null;
+  readonly chat: readonly ChatMessage[];
+  /** O ile zegar serwera wyprzedza zegar tego urządzenia, w milisekundach. */
+  readonly clockOffset: number;
 }
 export type Problem = EndReason | 'offline';
-
-/** Pokój na razie zawsze gra na żywo. Tryb online dostanie wybór razem ze swoimi ekranami. */
-const LIVE_SETUP: readonly ClientMessage[] = [
-  { type: 'setMode', mode: 'live' },
-  { type: 'setRules', rules: { ...DEFAULT_RULES, scoring: 'marks' } },
-];
 
 /** Po tych powodach nie ma już miejsca, na które dałoby się wrócić. */
 const SEAT_GONE: readonly Problem[] = ['left', 'roomExpired', 'roomNotFound', 'unknown_token'];
@@ -25,31 +22,27 @@ export function useRoom() {
   const [problem, setProblem] = useState<{ reason: Problem; code: string } | null>(null);
   const connection = useRef<RoomConnection | null>(null);
 
-  const enter = useCallback((code: string, hello: Hello, setup?: readonly ClientMessage[]) => {
+  const enter = useCallback((code: string, hello: Hello) => {
     connection.current?.close();
     setProblem(null);
-    setRoom({ code, status: 'connecting', view: null });
+    setRoom({ code, status: 'connecting', view: null, chat: [], clockOffset: 0 });
     const url = new URL(`/api/rooms/${code}/connect`, location.href.replace(/^http/, 'ws'));
     const update = (patch: Partial<Room>) => setRoom((r) => r && { ...r, ...patch });
-    connection.current = new RoomConnection(
-      url.href,
-      hello,
-      {
-        onStatus: (status) => update({ status }),
-        onView: (view) => update({ view }),
-        onToken: (token) => {
-          saveSeat({ code, token });
-          showInAddress(code);
-        },
-        onEnd: (reason) => {
-          if (SEAT_GONE.includes(reason)) forgetSeat(code);
-          if (reason === 'left') showInAddress(null);
-          setRoom(null);
-          setProblem(reason === 'left' ? null : { reason, code });
-        },
+    connection.current = new RoomConnection(url.href, hello, {
+      onStatus: (status) => update({ status }),
+      onView: (view, now) => update({ view, clockOffset: now - Date.now() }),
+      onChat: (chat) => update({ chat }),
+      onToken: (token) => {
+        saveSeat({ code, token });
+        showInAddress(code);
       },
-      setup,
-    );
+      onEnd: (reason) => {
+        if (SEAT_GONE.includes(reason)) forgetSeat(code);
+        if (reason === 'left') showInAddress(null);
+        setRoom(null);
+        setProblem(reason === 'left' ? null : { reason, code });
+      },
+    });
   }, []);
 
   const create = useCallback(
@@ -59,7 +52,7 @@ export function useRoom() {
         const response = await fetch('/api/rooms', { method: 'POST' });
         if (!response.ok) throw new Error(`${response.status}`);
         const { code }: CreatedRoom = await response.json();
-        enter(code, { type: 'join', name }, LIVE_SETUP);
+        enter(code, { type: 'join', name });
       } catch {
         setProblem({ reason: 'offline', code: '' });
       }

@@ -1,16 +1,5 @@
-import { type Browser, expect, type Page, test, type WebSocketRoute } from '@playwright/test';
-
-const button = (page: Page, name: string | RegExp) =>
-  page.getByRole('button', { name, exact: true });
-const title = (page: Page) => page.getByRole('heading', { level: 1 });
-const lost = (page: Page) => page.getByText('Brak połączenia. Próbujemy ponownie.');
-
-async function noSidewaysScroll(page: Page): Promise<void> {
-  const extra = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(extra).toBeLessThanOrEqual(0);
-}
+import { type Browser, expect, type Page, test } from '@playwright/test';
+import { button, checkScreen, createRoom, joinByLink, lost, phone, title } from './telefony';
 
 /** Przytrzymuje przycisk i odczytuje sekret. */
 async function peek(page: Page): Promise<string[]> {
@@ -26,54 +15,6 @@ async function peek(page: Page): Promise<string[]> {
 }
 const words = (rows: string[]) => rows.map((r) => r.replace(/^\d /, ''));
 const digits = (rows: string[]) => rows.map((r) => r[0] ?? '');
-
-interface Phone {
-  page: Page;
-  errors: string[];
-  /** Zrywa połączenie i nie pozwala go odnowić aż do `online`. */
-  offline: () => Promise<void>;
-  online: () => void;
-}
-
-/** Osobny kontekst przeglądarki to osobne urządzenie. */
-async function phone(browser: Browser): Promise<Phone> {
-  const page = await (await browser.newContext()).newPage();
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  let current: WebSocketRoute | undefined;
-  let down = false;
-  await page.routeWebSocket(/\/connect$/, (ws) => {
-    if (down) return void ws.close({ code: 1013 });
-    current = ws;
-    ws.connectToServer();
-  });
-  return {
-    page,
-    errors,
-    offline: async () => {
-      down = true;
-      await current?.close({ code: 1013 });
-    },
-    online: () => {
-      down = false;
-    },
-  };
-}
-
-async function createRoom(page: Page, name: string): Promise<string> {
-  await page.goto('/');
-  await button(page, 'Gra na kilku telefonach').click();
-  await page.getByLabel('Twoje imię').fill(name);
-  await button(page, 'Załóż pokój').click();
-  await expect(title(page)).toHaveText('Pokój');
-  return page.url();
-}
-
-async function joinByLink(page: Page, link: string, name: string): Promise<void> {
-  await page.goto(link);
-  await page.getByLabel('Twoje imię').fill(name);
-  await button(page, 'Dołącz').click();
-}
 
 /** Zakłada pokój na jednym telefonie, dołącza drugim i zaczyna partię. */
 async function startedGame(browser: Browser, settings: string[] = []) {
@@ -92,7 +33,7 @@ async function startedGame(browser: Browser, settings: string[] = []) {
   const topics = [];
   for (const { page } of [ola, jan]) {
     topics.push(await peek(page));
-    await noSidewaysScroll(page);
+    await checkScreen(page);
     await button(page, 'Przejdź do gry').click();
   }
   return { ola, jan, link, topics: topics as [string[], string[]] };
@@ -102,7 +43,7 @@ test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser 
   const [ola, jan] = [await phone(browser), await phone(browser)];
   const link = await createRoom(ola.page, 'Ola');
   await expect(button(ola.page, 'Zaczynamy')).toBeDisabled();
-  await noSidewaysScroll(ola.page);
+  await checkScreen(ola.page);
 
   // Drugie takie samo imię odpada, a po zmianie można dołączyć.
   await joinByLink(jan.page, link, 'ola');
@@ -140,8 +81,8 @@ test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser 
   await expect(button(jan.page, 'Przytrzymaj, żeby zobaczyć')).toHaveCount(0);
   await expect(button(jan.page, 'Teraz tura Wieczornej')).toHaveCount(0);
   await expect(button(ola.page, 'Odsłoń układ')).toHaveCount(0);
-  await noSidewaysScroll(ola.page);
-  await noSidewaysScroll(jan.page);
+  await checkScreen(ola.page);
+  await checkScreen(jan.page);
   await button(ola.page, 'Teraz tura Wieczornej').click();
 
   // Układ zakończonej tury jest już jawny, a tematy można podejrzeć ponownie.
@@ -164,7 +105,7 @@ test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser 
     expect((await page.getByRole('listitem').allInnerTexts()).sort()).toEqual(
       [...words(morning), ...words(rivals)].sort(),
     );
-    await noSidewaysScroll(page);
+    await checkScreen(page);
     expect(errors).toEqual([]);
   }
 
@@ -199,7 +140,7 @@ test('przy automatycznym liczeniu każda redakcja typuje po kryjomu na swoim tel
     await expect(title(page)).toHaveText('Układ odsłonięty');
     for (const name of [/^Wpadka Porannej/, /^Przeciek dla Wieczornej/])
       await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true');
-    await noSidewaysScroll(page);
+    await checkScreen(page);
   }
 });
 
@@ -250,7 +191,7 @@ test('dołączanie z kodem: literówka, zły kod i trwająca partia', async ({ b
   const { link } = await startedGame(browser);
   const code = link.split('#')[1] ?? '';
   await page.goto('/');
-  await button(page, 'Gra na kilku telefonach').click();
+  await button(page, 'Gra na kilku urządzeniach').click();
   await page.getByLabel('Twoje imię').fill('Ewa');
   const input = page.getByLabel('Kod pokoju');
   const problem = page.getByRole('alert');
@@ -263,7 +204,7 @@ test('dołączanie z kodem: literówka, zły kod i trwająca partia', async ({ b
   await page.getByLabel('Kod pokoju').fill(` ${code.toLowerCase()} `);
   await button(page, 'Dołącz').click();
   await expect(problem).toContainText('trwa partia');
-  await noSidewaysScroll(page);
+  await checkScreen(page);
 });
 
 test('w lobby można zmienić redakcję, wyjść i przekazać pokój', async ({ browser }) => {
@@ -277,8 +218,19 @@ test('w lobby można zmienić redakcję, wyjść i przekazać pokój', async ({ 
 
   await button(ola.page, 'Wyjdź z pokoju').click();
   await button(ola.page, 'Wyjdź').click();
-  await expect(button(ola.page, 'Gra na kilku telefonach')).toBeVisible();
+  await expect(button(ola.page, 'Gra na kilku urządzeniach')).toBeVisible();
   await expect(button(ola.page, /^Wróć do pokoju/)).toHaveCount(0);
   await expect(jan.page.getByText('Ola')).toHaveCount(0);
   await expect(button(jan.page, 'Ustawienia gry')).toBeVisible();
+});
+
+test('start, zasady i dołączanie są czytelne na każdej szerokości', async ({ page }) => {
+  await page.goto('/');
+  await checkScreen(page);
+  await button(page, 'Jak grać?').click();
+  await expect(page.getByText('Przez internet')).toBeVisible();
+  await checkScreen(page);
+  await page.goto('/#CDF347');
+  await expect(page.getByLabel('Twoje imię')).toBeVisible();
+  await checkScreen(page);
 });

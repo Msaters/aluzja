@@ -1,22 +1,29 @@
 import { rivalOf, type View } from '@przeciek/engine';
-import type { ClientMessage } from '@przeciek/protocol';
+import type { ChatMessage, ClientMessage } from '@przeciek/protocol';
 import { Finished, Tiebreak } from '../screens/End';
 import { Result } from '../screens/Result';
 import { text } from '../text';
 import { Button, ConfirmLink, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { Archive } from './Archive';
+import { Chat } from './Chat';
+import { Clock, type Timing } from './Clock';
 import { LiveTurn } from './LiveTurn';
 import { Lobby } from './Lobby';
+import { OnlineRound } from './OnlineRound';
 import s from './room.module.css';
 import type { Room } from './useRoom';
 
 interface PhaseProps {
   code: string;
   view: View;
+  chat: readonly ChatMessage[];
+  timing: Timing;
   send: (message: ClientMessage) => void;
   onLeave: () => void;
 }
 
-function Phase({ code, view, send, onLeave }: PhaseProps) {
+function Phase({ code, view, chat, timing, send, onLeave }: PhaseProps) {
+  const online = view.mode === 'online';
   switch (view.phase) {
     case 'lobby':
       return <Lobby code={code} view={view} send={send} onLeave={onLeave} />;
@@ -24,19 +31,38 @@ function Phase({ code, view, send, onLeave }: PhaseProps) {
       return view.turns?.[view.active].revealed ? (
         <Result view={view} send={send} />
       ) : (
-        <LiveTurn view={view} send={send} onLeave={onLeave} />
+        <LiveTurn view={view} timing={timing} send={send} onLeave={onLeave} />
       );
-    case 'tiebreak':
+    case 'clues':
+    case 'guess':
+    case 'reveal':
+      return <OnlineRound view={view} chat={chat} timing={timing} send={send} onLeave={onLeave} />;
+    case 'tiebreak': {
+      const aside = (
+        <>
+          <Clock timing={timing} />
+          {online && (
+            <>
+              <Archive team={rivalOf(view.team)} view={view} />
+              <Chat view={view} chat={chat} send={send} />
+            </>
+          )}
+        </>
+      );
       return view.topicGuess ? (
         <Screen team={view.team}>
           <Heading title={text.tiebreakTitle(view.team)}>{text.room.waitForTiebreak}</Heading>
+          {aside}
         </Screen>
       ) : (
         <Tiebreak
           team={view.team}
           onSubmit={(topics) => send({ type: 'guessTopics', topics: [...topics] })}
-        />
+        >
+          {aside}
+        </Tiebreak>
       );
+    }
     case 'finished': {
       const host = view.players.find((p) => p.id === view.hostId)?.name ?? '';
       const topics = { [view.team]: view.ownTopics, [rivalOf(view.team)]: view.rivalTopics };
@@ -52,13 +78,11 @@ function Phase({ code, view, send, onLeave }: PhaseProps) {
           ) : (
             <p className={ui.muted}>{text.room.waitForRematch(host)}</p>
           )}
+          {online && <Chat view={view} chat={chat} send={send} />}
           <ConfirmLink label={text.room.leave} ask={text.room.leaveGameAsk} onYes={onLeave} />
         </Finished>
       );
     }
-    default:
-      // Fazy trybu online dostaną ekrany w kolejnym etapie. Na razie nie da się go tu włączyć.
-      return null;
   }
 }
 
@@ -68,7 +92,8 @@ interface RoomScreenProps {
   onLeave: () => void;
 }
 
-export function RoomScreen({ room: { code, status, view }, send, onLeave }: RoomScreenProps) {
+export function RoomScreen({ room, send, onLeave }: RoomScreenProps) {
+  const { code, status, view, chat, clockOffset } = room;
   if (!view)
     return (
       <Screen>
@@ -83,7 +108,14 @@ export function RoomScreen({ room: { code, status, view }, send, onLeave }: Room
           {text.room.lost}
         </p>
       )}
-      <Phase code={code} view={view} send={send} onLeave={onLeave} />
+      <Phase
+        code={code}
+        view={view}
+        chat={chat}
+        timing={{ deadline: view.deadline, offset: clockOffset }}
+        send={send}
+        onLeave={onLeave}
+      />
     </>
   );
 }

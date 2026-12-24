@@ -1,0 +1,67 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { type Browser, expect, type Page, type WebSocketRoute } from '@playwright/test';
+
+export const button = (page: Page, name: string | RegExp) =>
+  page.getByRole('button', { name, exact: true });
+export const title = (page: Page) => page.getByRole('heading', { level: 1 });
+export const lost = (page: Page) => page.getByText('Brak połączenia. Próbujemy ponownie.');
+
+/** Ekran mieści się na szerokość i przechodzi automatyczną kontrolę dostępności, w tym kontrastu. */
+export async function checkScreen(page: Page): Promise<void> {
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(extra).toBeLessThanOrEqual(0);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([]);
+}
+
+export interface Phone {
+  page: Page;
+  errors: string[];
+  /** Zrywa połączenie i nie pozwala go odnowić aż do `online`. */
+  offline: () => Promise<void>;
+  online: () => void;
+}
+
+/** Osobny kontekst przeglądarki to osobne urządzenie. */
+export async function phone(browser: Browser): Promise<Phone> {
+  const page = await (await browser.newContext()).newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let current: WebSocketRoute | undefined;
+  let down = false;
+  await page.routeWebSocket(/\/connect$/, (ws) => {
+    if (down) return void ws.close({ code: 1013 });
+    current = ws;
+    ws.connectToServer();
+  });
+  return {
+    page,
+    errors,
+    offline: async () => {
+      down = true;
+      await current?.close({ code: 1013 });
+    },
+    online: () => {
+      down = false;
+    },
+  };
+}
+
+export async function createRoom(page: Page, name: string): Promise<string> {
+  await page.goto('/');
+  await button(page, 'Gra na kilku urządzeniach').click();
+  await page.getByLabel('Twoje imię').fill(name);
+  await button(page, 'Załóż pokój').click();
+  await expect(title(page)).toHaveText('Pokój');
+  return page.url();
+}
+
+export async function joinByLink(page: Page, link: string, name: string): Promise<void> {
+  await page.goto(link);
+  await page.getByLabel('Twoje imię').fill(name);
+  await button(page, 'Dołącz').click();
+}

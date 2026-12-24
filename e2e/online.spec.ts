@@ -1,0 +1,288 @@
+import { type Browser, expect, type Page, test } from '@playwright/test';
+import {
+  button,
+  checkScreen,
+  createRoom,
+  joinByLink,
+  lost,
+  type Phone,
+  phone,
+  title,
+} from './telefony';
+
+const NAMES = ['Ola', 'Jan', 'Ewa', 'Adam'] as const;
+type Name = (typeof NAMES)[number];
+type Phones = Record<Name, Phone>;
+const TEAM = { Ola: 'Porannej', Jan: 'Wieczornej', Ewa: 'Porannej', Adam: 'Wieczornej' } as const;
+
+const clueInputs = (page: Page) => page.getByRole('textbox', { name: /^Trop do numeru/ });
+const chatLog = (page: Page) => page.getByRole('log', { name: 'Wiadomości' });
+const ownTopics = async (page: Page, team: string) =>
+  page
+    .getByRole('region', { name: `Archiwum ${team}` })
+    .locator('strong')
+    .allInnerTexts();
+
+/** Czworo graczy, każdy na swoim urządzeniu: Ola i Ewa kontra Jan i Adam. */
+async function onlineGame(browser: Browser, settings: string[] = []): Promise<Phones> {
+  const list = await Promise.all(NAMES.map(() => phone(browser)));
+  const phones = Object.fromEntries(NAMES.map((n, i) => [n, list[i]])) as Phones;
+  const host = phones.Ola.page;
+  const link = await createRoom(host, 'Ola');
+  await button(host, 'Tryb gry: Przez internet').click();
+  await expect(host.getByText('muszą być przynajmniej 2 osoby')).toBeVisible();
+  await button(host, 'Ustawienia gry').click();
+  await expect(button(host, 'Liczenie punktów: Ręcznie')).toHaveCount(0);
+  for (const name of settings) {
+    await button(host, name).click();
+    await expect(button(host, name)).toHaveAttribute('aria-pressed', 'true');
+  }
+  await checkScreen(host);
+  await button(host, 'Gotowe').click();
+  for (const name of ['Jan', 'Ewa', 'Adam'] as const) {
+    await expect(button(host, 'Zaczynamy')).toBeDisabled();
+    await joinByLink(phones[name].page, link, name);
+    await expect(host.getByText(name, { exact: true })).toBeVisible();
+  }
+  await checkScreen(host);
+  await button(host, 'Zaczynamy').click();
+  for (const { page } of list) await expect(page.getByText('Runda 1')).toBeVisible();
+  return phones;
+}
+
+/** Kto w danej redakcji pisze teraz tropy. */
+async function informerOf(phones: Phones, names: readonly Name[]): Promise<[Name, Name]> {
+  for (const name of names) {
+    await expect(title(phones[name].page)).toHaveText(/Teraz podpowiadasz|pisze tropy/);
+    if ((await title(phones[name].page).innerText()) === 'Teraz podpowiadasz')
+      return [name, names.find((n) => n !== name) as Name];
+  }
+  throw new Error('Nikt nie podpowiada');
+}
+
+/** Wpisuje i wysyła tropy, a zwraca układ odczytany z pól informatora. */
+async function sendClues(page: Page, prefix: string): Promise<number[]> {
+  const code: number[] = [];
+  for (const [i, input] of (await clueInputs(page).all()).entries()) {
+    code.push(Number((await input.getAttribute('aria-label'))?.at(-1)));
+    await input.fill(`${prefix} ${i + 1}`);
+  }
+  await page.keyboard.press('Enter');
+  await expect(clueInputs(page)).toHaveCount(0);
+  return code;
+}
+
+async function guess(page: Page, code: readonly number[]): Promise<void> {
+  for (const [i, n] of code.entries()) await button(page, `Trop ${i + 1}: ${n}`).click();
+  await expect(page.getByRole('button', { pressed: true })).toHaveCount(3);
+  await button(page, 'Zatwierdź typ').click();
+}
+
+async function say(page: Page, message: string): Promise<void> {
+  await page.getByLabel('Napisz do redakcji').fill(message);
+  await page.keyboard.press('Enter');
+}
+
+const wrong = (code: readonly number[]) => [...code].reverse();
+const all = (phones: Phones) => NAMES.map((n) => phones[n]);
+
+test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const phones = await onlineGame(browser, ['Przecieki do wygranej: 1']);
+  const page = (name: Name) => phones[name].page;
+
+  // Runda 1: obaj informatorzy piszą naraz, a reszta czeka i może rozmawiać.
+  const [m1, m2] = await informerOf(phones, ['Ola', 'Ewa']);
+  const [e1, e2] = await informerOf(phones, ['Jan', 'Adam']);
+  await expect(title(page(m2))).toHaveText(`${m1} pisze tropy`);
+  await expect(clueInputs(page(m2))).toHaveCount(0);
+  const topics = await ownTopics(page(m2), TEAM[m2]);
+  expect(topics).toHaveLength(4);
+  await expect(page(e1).getByText(topics[0] ?? '', { exact: true })).toHaveCount(0);
+
+  await say(page(m2), 'Cześć, tu narada');
+  await expect(chatLog(page(m1))).toContainText(`${m2} Cześć, tu narada`);
+  await expect(page(m1).getByLabel('Napisz do redakcji')).toHaveCount(0);
+  await expect(chatLog(page(e2))).toHaveCount(0);
+
+  // Własny temat nie przejdzie jako trop.
+  await clueInputs(page(m1))
+    .first()
+    .fill(topics[0] ?? '');
+  await button(page(m1), 'Wyślij tropy').click();
+  await expect(page(m1).getByRole('alert')).toHaveText(
+    'Tropem nie może być żaden z Waszych tematów.',
+  );
+  await clueInputs(page(m1)).first().fill('cokolwiek');
+  await button(page(m1), 'Wyślij tropy').click();
+  await expect(page(m1).getByRole('alert')).toHaveText('Wpisz wszystkie trzy tropy.');
+  for (const name of NAMES) await checkScreen(page(name));
+
+  const morning1 = await sendClues(page(m1), 'poranek');
+  await expect(title(page(m1))).toHaveText('Tropy wysłane');
+  await expect(page(m2).getByText('poranek 1')).toHaveCount(0);
+  const evening1 = await sendClues(page(e1), 'wieczór');
+
+  // W pierwszej rundzie rywale tylko czytają tropy, a informator nie zdradza układu.
+  await expect(title(page(m2))).toHaveText('Odgadnijcie swój układ');
+  await expect(title(page(m1))).toHaveText('Redakcja odgaduje Twój układ');
+  await expect(page(e2).getByText('poranek 1')).toBeVisible();
+  await expect(button(page(e2), 'Zatwierdź typ')).toHaveCount(0);
+  await expect(button(page(m1), 'Zatwierdź typ')).toHaveCount(0);
+  await guess(page(m2), morning1);
+  for (const { page: p } of all(phones)) {
+    await expect(title(p)).toHaveText(`Układ Porannej: ${morning1.join('-')}`);
+    await expect(p.getByText('Poranna odgadła swój układ')).toBeVisible();
+    await checkScreen(p);
+  }
+  // Po odsłonięciu informator znów może pisać.
+  await say(page(m1), 'Dobra robota');
+  await expect(chatLog(page(m2))).toContainText('Dobra robota');
+  await button(page('Ola'), 'Dalej').click();
+  await guess(page(e2), evening1);
+  await expect(title(page('Ola'))).toHaveText(`Układ Wieczornej: ${evening1.join('-')}`);
+  await button(page('Ola'), 'Dalej').click();
+
+  // Runda 2: podpowiada ktoś inny, a tropy z pierwszej rundy są już w archiwum.
+  for (const { page: p } of all(phones)) await expect(p.getByText('Runda 2')).toBeVisible();
+  expect(await informerOf(phones, ['Ola', 'Ewa'])).toEqual([m2, m1]);
+  expect(await informerOf(phones, ['Jan', 'Adam'])).toEqual([e2, e1]);
+  const row = page(e1)
+    .getByRole('region', { name: 'Archiwum Porannej' })
+    .getByRole('listitem')
+    .nth((morning1[0] ?? 1) - 1);
+  await expect(row).toContainText('poranek 1');
+  await clueInputs(page(m2)).first().fill('poranek 1');
+  await clueInputs(page(m2)).nth(1).fill('drugi');
+  await clueInputs(page(m2)).nth(2).fill('trzeci');
+  await button(page(m2), 'Wyślij tropy').click();
+  await expect(page(m2).getByRole('alert')).toContainText('tylko raz');
+  const morning2 = await sendClues(page(m2), 'świt');
+  const evening2 = await sendClues(page(e2), 'noc');
+
+  // Poranna myli się co do siebie, a Wieczorna nie przechwytuje.
+  await expect(title(page(e1))).toHaveText('Przechwyćcie układ Porannej');
+  await guess(page(m1), wrong(morning2));
+  await expect(page(m1).getByText('Typ zatwierdzony.')).toBeVisible();
+  await guess(page(e1), wrong(morning2));
+  await expect(page(e2).getByText(/^Wpadka Porannej, typ/)).toBeVisible();
+  await expect(page(e2).getByText(/^Wieczorna nie przechwyciła/)).toBeVisible();
+  await button(page('Ola'), 'Dalej').click();
+
+  // Typ widzi cała redakcja, a rywale nie. Zatwierdzić może też informator rywali.
+  await button(page(m1), `Trop 1: ${evening2[0]}`).click();
+  await expect(button(page(m2), `Trop 1: ${evening2[0]}`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page(e1).getByRole('button', { pressed: true })).toHaveCount(0);
+  for (const i of [1, 2]) await button(page(m2), `Trop ${i + 1}: ${evening2[i]}`).click();
+  await button(page(m2), 'Zatwierdź typ').click();
+  await guess(page(e1), evening2);
+  await expect(page(e1).getByText('Przeciek dla Porannej, trafiony typ')).toBeVisible();
+  await button(page('Ola'), 'Dalej').click();
+
+  for (const { page: p, errors } of all(phones)) {
+    await expect(title(p)).toHaveText('Wygrywa Redakcja Poranna');
+    for (const topic of topics) await expect(p.getByText(topic, { exact: true })).toBeVisible();
+    await checkScreen(p);
+    expect(errors).toEqual([]);
+  }
+
+  // Rewanż zaczyna się od nowych tematów i pustego czatu.
+  await button(page('Ola'), 'Zagraj rewanż').click();
+  await expect(page('Ewa').getByText('Runda 1')).toBeVisible();
+  await expect(chatLog(page('Ewa'))).toHaveCount(0);
+  expect((await ownTopics(page('Ola'), 'Porannej')).some((t) => topics.includes(t))).toBe(false);
+});
+
+test('dogrywka rozstrzyga remis po odgadnięciu tematów rywali', async ({ browser }) => {
+  test.setTimeout(40_000);
+  const phones = await onlineGame(browser, [
+    'Przecieki do wygranej: 1',
+    'Rywale zgadują od rundy: 1',
+  ]);
+  const page = (name: Name) => phones[name].page;
+  const [m1, m2] = await informerOf(phones, ['Ola', 'Ewa']);
+  const [e1, e2] = await informerOf(phones, ['Jan', 'Adam']);
+  const topics = await ownTopics(page(m2), 'Porannej');
+  const morning = await sendClues(page(m1), 'poranek');
+  const evening = await sendClues(page(e1), 'wieczór');
+  for (const [code, own, rival] of [
+    [morning, m2, e2],
+    [evening, e2, m2],
+  ] as const) {
+    await guess(page(own), code);
+    await guess(page(rival), code);
+    await button(page('Ola'), 'Dalej').click();
+  }
+
+  // W dogrywce widać archiwum rywali i można się naradzić.
+  await expect(title(page('Jan'))).toHaveText('Dogrywka: Redakcja Wieczorna');
+  await expect(page('Jan').getByRole('region', { name: 'Archiwum Porannej' })).toContainText(
+    'poranek 1',
+  );
+  await say(page('Jan'), 'Wpisuję');
+  await expect(chatLog(page('Adam'))).toContainText('Jan Wpisuję');
+  await checkScreen(page('Jan'));
+  for (const [i, topic] of [...topics].reverse().entries())
+    await page('Jan')
+      .getByLabel(`Temat ${i + 1}`)
+      .fill(topic.toLowerCase());
+  await button(page('Jan'), 'Zatwierdź').click();
+  await expect(page('Adam').getByText('Odpowiedź wysłana.')).toBeVisible();
+  await button(page('Ola'), 'Zatwierdź').click();
+  for (const { page: p } of all(phones))
+    await expect(title(p)).toHaveText('Wygrywa Redakcja Wieczorna');
+});
+
+test('zegar odlicza, a gotowe tropy wysyłają się same w ostatniej chwili', async ({ browser }) => {
+  const phones = await onlineGame(browser, ['Czas na ruch: 1:00']);
+  const [informer, partner] = await informerOf(phones, ['Ola', 'Ewa']);
+  const { page } = phones[informer];
+  const clock = page.getByRole('timer', { name: 'Pozostały czas' });
+  await expect(clock).toHaveText(/^(1:00|0:5\d)$/);
+  await expect(phones[partner].page.getByRole('timer')).toBeVisible();
+
+  for (const [i, input] of (await clueInputs(page).all()).entries()) await input.fill(`trop ${i}`);
+  // Przesuwamy tylko zegar tego telefonu, bo serwer liczy czas po swojemu.
+  await page.evaluate(() => {
+    const now = Date.now;
+    Date.now = () => now() + 59_500;
+  });
+  await expect(title(page)).toHaveText('Tropy wysłane');
+});
+
+test('gracz po zerwaniu połączenia wraca do rundy razem z czatem', async ({ browser }) => {
+  const phones = await onlineGame(browser, ['Czas na ruch: Bez limitu']);
+  await expect(phones.Ola.page.getByRole('timer')).toHaveCount(0);
+  const [informer, partner] = await informerOf(phones, ['Jan', 'Adam']);
+  const absent = phones[partner];
+  await say(absent.page, 'Zaraz wracam');
+  await expect(chatLog(phones[informer].page)).toContainText('Zaraz wracam');
+  await absent.offline();
+  await expect(lost(absent.page)).toBeVisible();
+
+  const [m] = await informerOf(phones, ['Ola', 'Ewa']);
+  await sendClues(phones[m].page, 'poranek');
+  await sendClues(phones[informer].page, 'wieczór');
+  absent.online();
+  await expect(absent.page.getByText('poranek 1')).toBeVisible({ timeout: 10_000 });
+  await absent.page.reload();
+  await expect(absent.page.getByText('poranek 1')).toBeVisible();
+  await expect(chatLog(absent.page)).toContainText('Ty Zaraz wracam');
+});
+
+test('gospodarz zwalnia miejsce osoby, która zniknęła z lobby', async ({ browser }) => {
+  const [ola, jan] = [await phone(browser), await phone(browser)];
+  const link = await createRoom(ola.page, 'Ola');
+  await joinByLink(jan.page, link, 'Jan');
+  await expect(ola.page.getByText('Jan', { exact: true })).toBeVisible();
+  await expect(button(ola.page, 'Zwolnij miejsce: Jan')).toHaveCount(0);
+  await jan.offline();
+  await button(ola.page, 'Zwolnij miejsce: Jan').click();
+  await expect(ola.page.getByText('Jan', { exact: true })).toHaveCount(0);
+
+  // Usunięta osoba dowiaduje się, że miejsca już nie ma, i może dołączyć od nowa.
+  jan.online();
+  await expect(jan.page.getByRole('alert')).toBeVisible({ timeout: 10_000 });
+  await joinByLink(jan.page, link, 'Jan');
+  await expect(ola.page.getByText('Jan', { exact: true })).toBeVisible();
+});

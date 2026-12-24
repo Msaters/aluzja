@@ -4,6 +4,9 @@ import { random } from './random';
 
 export { Room } from './room';
 
+/** Skrót commita, z którego zbudowano serwer. Wpisuje go Vite. */
+declare const __COMMIT__: string;
+
 const CONNECT = /^\/api\/rooms\/([^/]+)\/connect$/;
 const error = (status: number, code: string): Response =>
   Response.json({ error: code }, { status });
@@ -23,7 +26,7 @@ export default {
     const { pathname } = new URL(request.url);
     const address = request.headers.get('cf-connecting-ip') ?? 'lokalnie';
 
-    if (pathname === '/api/health') return Response.json({ ok: true });
+    if (pathname === '/api/health') return Response.json({ ok: true, version: __COMMIT__ });
 
     if (pathname === '/api/rooms') {
       if (request.method !== 'POST') return error(405, 'method_not_allowed');

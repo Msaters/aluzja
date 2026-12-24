@@ -19,3 +19,23 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+  # Te same partie na silnikach iPhone'a (WebKit) i Firefoksa.
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: iphone, engine: webkit }
+          - { project: firefox, engine: firefox }
+    runs-on: ubuntu-latest
+    env:
+      ALL_BROWSERS: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run test:e2e -- --project ${{ matrix.project }}

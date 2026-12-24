@@ -1,6 +1,7 @@
-import { type Player, TEAMS, type Team, type View } from '@przeciek/engine';
+import { type Mode, minPerTeam, type Player, TEAMS, type Team, type View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
+import { Setting } from '../screens/Settings';
 import { text } from '../text';
 import { Button, ConfirmLink, Heading, Screen, TeamLabel, ui } from '../ui/ui';
 import { RoomSettings } from './RoomSettings';
@@ -36,9 +37,11 @@ interface TeamListProps {
   team: Team;
   view: View;
   onSwitch: () => void;
+  /** Podane tylko gospodarzowi. */
+  onRemove: ((playerId: string) => void) | null;
 }
 
-function TeamList({ team, view, onSwitch }: TeamListProps) {
+function TeamList({ team, view, onSwitch, onRemove }: TeamListProps) {
   const note = (p: Player) =>
     [
       p.id === view.you && text.room.you,
@@ -57,6 +60,16 @@ function TeamList({ team, view, onSwitch }: TeamListProps) {
             <li key={p.id} data-away={!p.connected}>
               {p.name}
               {note(p) && <small>{note(p)}</small>}
+              {onRemove && !p.connected && (
+                <button
+                  type="button"
+                  className={s.remove}
+                  aria-label={text.room.remove(p.name)}
+                  onClick={() => onRemove(p.id)}
+                >
+                  ×
+                </button>
+              )}
             </li>
           ))}
       </ul>
@@ -80,7 +93,9 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
   const [editing, setEditing] = useState(false);
   const isHost = view.hostId === view.you;
   const host = view.players.find((p) => p.id === view.hostId)?.name ?? '';
-  const ready = TEAMS.every((team) => view.players.some((p) => p.team === team && p.connected));
+  const min = minPerTeam(view.mode);
+  const present = (team: Team) => view.players.filter((p) => p.team === team && p.connected).length;
+  const ready = TEAMS.every((team) => present(team) >= min);
 
   if (editing && isHost)
     return <RoomSettings view={view} send={send} onDone={() => setEditing(false)} />;
@@ -96,14 +111,25 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
             team={team}
             view={view}
             onSwitch={() => send({ type: 'switchTeam', team })}
+            onRemove={isHost ? (playerId) => send({ type: 'remove', playerId }) : null}
           />
         ))}
       </div>
-      <p className={ui.muted}>{text.room.rules(view.rules)}</p>
+      {isHost && (
+        <Setting<Mode>
+          title={text.room.mode}
+          note={text.room.modeNotes[view.mode]}
+          options={['live', 'online']}
+          show={(mode) => text.room.modeNames[mode]}
+          value={view.mode}
+          onPick={(mode) => send({ type: 'setMode', mode })}
+        />
+      )}
+      <p className={ui.muted}>{text.room.rules(view.mode, view.rules, view.timerSec)}</p>
       <div className={ui.actions}>
         {isHost ? (
           <>
-            {!ready && <p className={ui.muted}>{text.room.notReady}</p>}
+            {!ready && <p className={ui.muted}>{text.room.notReady(min)}</p>}
             <Button disabled={!ready} onClick={() => send({ type: 'start' })}>
               {text.startGame}
             </Button>

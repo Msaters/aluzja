@@ -122,11 +122,12 @@ export const teamOf = (clients: readonly Client[], team: Team) =>
 export const informerOf = (clients: readonly Client[], team: Team) =>
   clients.find((c) => c.v.turns?.[team].informerId === c.v.you) as Client;
 
-/** Poranna: 1. i 3. osoba, Wieczorna: 2. i 4. Gospodarzem jest pierwsza. */
+/** Lobby gry przez internet. Poranna: 1. i 3. osoba, Wieczorna: 2. i 4. Gospodarzem jest pierwsza. */
 export async function lobby(names = ['Ola', 'Jan', 'Ewa', 'Piotr']) {
   const code = await createRoom();
   const clients: Client[] = [];
   for (const name of names) clients.push(await Client.join(code, name));
-  await all(clients, (v) => v.players.length === names.length);
+  clients[0]?.send({ type: 'setMode', mode: 'online' });
+  await all(clients, (v) => v.players.length === names.length && v.mode === 'online');
   return { code, clients };
 }
