@@ -112,6 +112,16 @@ export type TeamNames = Readonly<Record<Team, string | null>>;
 
 export type Winner = Team | 'draw';
 
+/** Partia odłożona na czas powrotu do pokoju. Wraca się do niej w tym samym miejscu. */
+export interface Paused
+  extends Pick<
+    State,
+    'phase' | 'round' | 'topics' | 'turns' | 'active' | 'lastInformer' | 'results' | 'topicGuesses'
+  > {
+  /** Kto w niej grał, czyli zna hasła swojej drużyny i nie może przejść do drugiej. */
+  readonly members: readonly Pick<Player, 'id' | 'name' | 'team'>[];
+}
+
 export interface State {
   readonly mode: Mode;
   readonly phase: Phase;
@@ -134,6 +144,10 @@ export interface State {
   readonly winner: Winner | null;
   /** Hasła użyte w tym pokoju, pomijane przy rewanżu, dopóki starcza nowych. */
   readonly usedWords: readonly string[];
+  /** Tylko w lobby, gdy gospodarz przerwał partię. */
+  readonly paused: Paused | null;
+  /** Kiedy (ms) ktoś ostatnio ruszył grę do przodu. */
+  readonly movedAt: number | null;
 }
 
 export type Action =
@@ -163,6 +177,13 @@ export type Action =
   | { type: 'guessTopics'; id: string; topics: readonly string[] }
   | { type: 'rematch'; id: string }
   | { type: 'toLobby'; id: string }
+  /** Odkłada trwającą partię i wraca z wszystkimi do pokoju. */
+  | { type: 'pauseGame'; id: string }
+  | { type: 'continueGame'; id: string }
+  /** Porzuca odłożoną partię. */
+  | { type: 'resetGame'; id: string }
+  /** Gracz daje znać, że jest, choć nie wykonał ruchu, na przykład pisząc na czacie. */
+  | { type: 'active'; id: string }
   | { type: 'timeout' };
 
 /** Wszystko, co pochodzi spoza gry: zegar, losowość i lista haseł. */

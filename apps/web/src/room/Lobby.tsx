@@ -18,6 +18,7 @@ import type { Setup } from '../game/session';
 import { HowTo } from '../screens/HowTo';
 import { Setting } from '../screens/Settings';
 import { text } from '../text';
+import { Ask } from '../ui/GameBar';
 import { LookSetting, ModeSwitch } from '../ui/LookSetting';
 import { useTeamNames, useWording } from '../ui/theme';
 import { loadTheme } from '../ui/themeChoice';
@@ -203,9 +204,12 @@ function TeamList({ team, view, onSwitch, onRename, onRemove, onAdd }: TeamListP
       {view.team === team ? (
         <Rename view={view} onRename={onRename} />
       ) : (
-        <button type="button" className={s.switch} onClick={onSwitch}>
-          {text.room.switchTeam}
-        </button>
+        // Kto grał w przerwanej partii, zna hasła swojej drużyny.
+        !view.paused?.locked && (
+          <button type="button" className={s.switch} onClick={onSwitch}>
+            {text.room.switchTeam}
+          </button>
+        )
       )}
     </section>
   );
@@ -222,17 +226,19 @@ interface LobbyProps {
 export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
   const words = useWording();
   const [editing, setEditing] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const { paused } = view;
   const isHost = view.hostId === view.you;
   const live = view.mode === 'live';
   const [inviting, setInviting] = useState(false);
   // Bez drugiego telefonu gra się na tym jednym, podając go sobie.
   const alone = live && devicesOf(view.players).length === 1;
   // Przez internet cały pokój mówi słowami z opcji gospodarza.
-  const theme = isHost && !live ? loadTheme() : view.rules.theme;
+  const theme = isHost && !live && !paused ? loadTheme() : view.rules.theme;
   // biome-ignore lint/correctness/useExhaustiveDependencies: tylko gdy zmienia się gospodarz albo tryb gry
   useEffect(() => {
     if (theme !== view.rules.theme) send({ type: 'setRules', rules: { ...view.rules, theme } });
-  }, [isHost, live]);
+  }, [isHost, live, paused]);
   const host = view.players.find((p) => p.id === view.hostId)?.name ?? '';
   const min = minPerTeam(view.mode);
   const present = (team: Team) => view.players.filter((p) => p.team === team && p.connected).length;
@@ -248,7 +254,7 @@ export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
     });
   };
 
-  if (editing && isHost)
+  if (editing && isHost && !paused)
     return <RoomSettings view={view} send={send} theme={theme} onDone={() => setEditing(false)} />;
 
   return (
@@ -256,8 +262,14 @@ export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
       <div className={ui.columns}>
         <div className={ui.column}>
           <div className={ui.top}>
-            <Heading title={text.room.lobby}>
-              {alone ? text.room.lobbyAlone : live ? text.room.lobbyLive : text.room.lobbyLead}
+            <Heading title={paused ? text.room.paused.title : text.room.lobby}>
+              {paused
+                ? text.room.paused.lead(paused.round)
+                : alone
+                  ? text.room.lobbyAlone
+                  : live
+                    ? text.room.lobbyLive
+                    : text.room.lobbyLead}
             </Heading>
             <ModeSwitch />
           </div>
@@ -285,20 +297,27 @@ export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
               <LinkButton onClick={() => setInviting(true)}>{text.room.addPhone}</LinkButton>
             )}
             <HowTo />
-            <ConfirmLink label={text.room.leave} ask={text.room.leaveLobbyAsk} onYes={onLeave} />
+            <ConfirmLink
+              label={text.room.leave}
+              ask={paused ? text.room.paused.leaveAsk : text.room.leaveLobbyAsk}
+              onYes={onLeave}
+            />
           </div>
         </div>
         <div className={ui.column}>
           {isHost && (
             <Group>
-              <Setting<Mode>
-                title={text.room.mode}
-                note={words.modeNotes[view.mode]}
-                options={['live', 'online']}
-                show={(mode) => text.room.modeNames[mode]}
-                value={view.mode}
-                onPick={(mode) => send({ type: 'setMode', mode })}
-              />
+              {/* Przerwana partia trzyma się swojego trybu i zasad, zmienić można tylko czas. */}
+              {!paused && (
+                <Setting<Mode>
+                  title={text.room.mode}
+                  note={words.modeNotes[view.mode]}
+                  options={['live', 'online']}
+                  show={(mode) => text.room.modeNames[mode]}
+                  value={view.mode}
+                  onPick={(mode) => send({ type: 'setMode', mode })}
+                />
+              )}
               {view.mode === 'online' && <TimerSetting view={view} send={send} />}
             </Group>
           )}
@@ -312,16 +331,44 @@ export function Lobby({ code, view, send, onPlayHere, onLeave }: LobbyProps) {
           <>
             {!ready && <p className={ui.muted}>{words.notReady(min)}</p>}
             <div className={s.start}>
-              <Button ghost onClick={() => setEditing(true)}>
-                {text.settingsTitle}
-              </Button>
-              <Button disabled={!ready} onClick={alone ? playHere : () => send({ type: 'start' })}>
-                {alone ? text.room.startHere : text.startGame}
-              </Button>
+              {paused ? (
+                <>
+                  <Button ghost onClick={() => setResetting(true)}>
+                    {text.room.paused.reset}
+                  </Button>
+                  <Button disabled={!ready} onClick={() => send({ type: 'continueGame' })}>
+                    {text.room.paused.resume}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button ghost onClick={() => setEditing(true)}>
+                    {text.settingsTitle}
+                  </Button>
+                  <Button
+                    disabled={!ready}
+                    onClick={alone ? playHere : () => send({ type: 'start' })}
+                  >
+                    {alone ? text.room.startHere : text.startGame}
+                  </Button>
+                </>
+              )}
             </div>
+            {resetting && (
+              <Ask
+                {...text.room.paused.resetAsk}
+                onYes={() => {
+                  send({ type: 'resetGame' });
+                  setResetting(false);
+                }}
+                onNo={() => setResetting(false)}
+              />
+            )}
           </>
         ) : (
-          <p className={ui.muted}>{text.room.waitForStart(host)}</p>
+          <p className={ui.muted}>
+            {paused ? text.room.paused.waitFor(host) : text.room.waitForStart(host)}
+          </p>
         )}
       </ActionBar>
     </Screen>

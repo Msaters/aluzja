@@ -16,6 +16,7 @@ import { Lobby } from './Lobby';
 import { Notebook } from './Notebook';
 import { OnlineRound } from './OnlineRound';
 import s from './room.module.css';
+import { StallNotice } from './StallNotice';
 import type { Room } from './useRoom';
 
 interface PhaseProps {
@@ -129,6 +130,7 @@ export function RoomScreen({ room, send, onPlayHere, onLeave }: RoomScreenProps)
     );
   // Na żywo każdy patrzy na swój ekran, więc widzi swój motyw. Przez internet wszyscy mają motyw gospodarza.
   const theme = view.mode === 'live' ? loadTheme() : view.rules.theme;
+  const timing = { deadline: view.deadline, offset: clockOffset };
   return (
     <GameTheme theme={theme} teamNames={view.teamNames}>
       {status === 'lost' && (
@@ -140,11 +142,12 @@ export function RoomScreen({ room, send, onPlayHere, onLeave }: RoomScreenProps)
         code={code}
         view={view}
         chat={chat}
-        timing={{ deadline: view.deadline, offset: clockOffset }}
+        timing={timing}
         send={send}
         onPlayHere={onPlayHere}
         onLeave={onLeave}
       />
+      <StallNotice view={view} timing={timing} send={send} />
     </GameTheme>
   );
 }

@@ -24,12 +24,13 @@ interface AskProps {
   title: string;
   note: string;
   yes: string;
+  no?: string;
   onYes: () => void;
   onNo: () => void;
 }
 
 /** Pytanie na wierzchu, bo w małą ikonę łatwo trafić przypadkiem. */
-function Ask({ title, note, yes, onYes, onNo }: AskProps) {
+export function Ask({ title, note, yes, no = text.stay, onYes, onNo }: AskProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -39,7 +40,7 @@ function Ask({ title, note, yes, onYes, onNo }: AskProps) {
       <h2>{title}</h2>
       <p>{note}</p>
       <div>
-        <Button onClick={() => dialog.current?.close()}>{text.stay}</Button>
+        <Button onClick={() => dialog.current?.close()}>{no}</Button>
         <Button ghost onClick={onYes}>
           {yes}
         </Button>

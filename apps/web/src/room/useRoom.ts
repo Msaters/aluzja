@@ -81,8 +81,8 @@ export function useRoom() {
   const leave = useCallback(() => {
     connection.current?.send({ type: 'leave' });
     connection.current?.close();
-    // Z lobby wychodzi się na dobre, a w trakcie partii miejsce czeka.
-    if (room?.view?.phase === 'lobby') forgetSeat(room.code);
+    // Z lobby wychodzi się na dobre, a w trakcie partii, także przerwanej, miejsce czeka.
+    if (room?.view?.phase === 'lobby' && !room.view.paused) forgetSeat(room.code);
     showInAddress(null);
     setRoom(null);
   }, [room]);

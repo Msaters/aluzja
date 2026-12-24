@@ -1,5 +1,6 @@
-import { canChat, currentScore } from './reduce';
+import { canChat, currentScore, pausedTeam } from './reduce';
 import { rivalOf, type Scores } from './rules';
+import { type Stall, stallOf } from './stall';
 import type {
   Code,
   Draft,
@@ -54,13 +55,21 @@ export interface View {
   readonly rivalGuessedTopics: boolean;
   readonly winner: Winner | null;
   readonly canChat: boolean;
+  /** Partia odłożona na czas pobytu w pokoju. `locked`: ten gracz już w niej grał i nie zmieni drużyny. */
+  readonly paused: { readonly round: number; readonly locked: boolean } | null;
+  /** Podpowiedź dla gospodarza, że gra na kogoś czeka. Pozostali dostają `null`. */
+  readonly stall: Stall | null;
 }
 
 /**
  * Buduje jedyne dane, które serwer wysyła graczowi. Pola wypisujemy po kolei zamiast
  * kopiować stan, żeby nowe tajne pole nie wyciekło przez przeoczenie.
  */
-export function viewFor(state: State, playerId: string): View | null {
+export function viewFor(
+  state: State,
+  playerId: string,
+  absentSince: ReadonlyMap<string, number> = new Map(),
+): View | null {
   const player = state.players.find((p) => p.id === playerId);
   if (!player) return null;
   const rival = rivalOf(player.team);
@@ -107,5 +116,10 @@ export function viewFor(state: State, playerId: string): View | null {
     rivalGuessedTopics: state.topicGuesses[rival] !== null,
     winner: state.winner,
     canChat: canChat(state, playerId),
+    paused: state.paused && {
+      round: state.paused.round,
+      locked: pausedTeam(state, player) !== undefined,
+    },
+    stall: state.hostId === playerId ? stallOf(state, absentSince) : null,
   };
 }

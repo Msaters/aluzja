@@ -458,3 +458,79 @@ test('gospodarz zwalnia miejsce osoby, która zniknęła z lobby', async ({ brow
   await joinByLink(jan.page, link, 'Jan');
   await expect(ola.page.getByText('Jan', { exact: true })).toBeVisible();
 });
+
+test('gdy zniknie jedyna zgadująca osoba, gospodarz przerywa partię, wraca do niej i ją resetuje', async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  const phones = await onlineGame(browser, [], 'Bez limitu');
+  const [informer, partner] = await informerOf(phones, ['Jan', 'Adam']);
+  const [m, guesser] = await informerOf(phones, ['Ola', 'Ewa']);
+  const morning = await sendClues(phones[m].page, 'poranek');
+  await sendClues(phones[informer].page, 'wieczór');
+  await guess(phones[guesser].page, morning);
+  const host = phones.Ola.page;
+  await button(host, 'Dalej').click();
+  await expect(title(phones[partner].page)).toHaveText('Odgadnijcie swój układ');
+
+  // Powiadomienie odlicza ekran gospodarza, więc wystarczy przesunąć jego zegar.
+  const skip = (ms: number) =>
+    host.evaluate((by) => {
+      const now = Date.now;
+      Date.now = () => now() + by;
+    }, ms);
+  const notice = host.getByRole('alert', { name: 'Gra stoi w miejscu' });
+  await phones[partner].offline();
+  await expect(lost(phones[partner].page)).toBeVisible();
+  await host.waitForTimeout(1_500);
+  await skip(30_000);
+  await host.waitForTimeout(1_500);
+  await expect(notice).toHaveCount(0);
+  await skip(20_000);
+  await expect(notice).toContainText(`Bez połączenia: ${partner}.`);
+  await checkScreen(host);
+  await expect(phones[informer].page.getByText('Gra stoi w miejscu')).toHaveCount(0);
+
+  // „Poczekaj” chowa powiadomienie na dwie minuty.
+  await button(notice, 'Poczekaj').click();
+  await expect(notice).toHaveCount(0);
+  await skip(121_000);
+  await button(notice, 'Wróć do pokoju').click();
+  const present = [host, phones.Ewa.page, phones[informer].page];
+  for (const p of present) await expect(title(p)).toHaveText('Gra przerwana');
+  await expect(button(host, 'Wróć do gry')).toBeDisabled();
+  await expect(button(host, 'Przejdź tutaj')).toHaveCount(0);
+  await expect(phones.Ewa.page.getByText('Dalej poprowadzi Ola.')).toBeVisible();
+  for (const p of present) await checkScreen(p);
+
+  // Zastępca wchodzi z zaproszenia na miejsce brakującej osoby i zgaduje za nią.
+  const replacement = (await phone(browser)).page;
+  await joinByLink(replacement, host.url(), 'Zosia');
+  await expect(title(replacement)).toHaveText('Gra przerwana');
+  await button(host, 'Wróć do gry').click();
+  await expect(title(replacement)).toHaveText('Odgadnijcie swój układ');
+  await expect(replacement.getByText('wieczór 1').filter({ visible: true }).first()).toBeVisible();
+  await replacement.reload();
+  await expect(title(replacement)).toHaveText('Odgadnijcie swój układ');
+
+  // Kto wrócił, widzi tę samą rundę. Gdy znikną obie osoby, da się zacząć od nowa.
+  phones[partner].online();
+  await expect(title(phones[partner].page)).toHaveText('Odgadnijcie swój układ', {
+    timeout: 10_000,
+  });
+  await phones[partner].offline();
+  await replacement.context().close();
+  // Każdy nowy widok poprawia przesunięty zegar, więc najpierw czekamy na wieść o zniknięciu.
+  await host.waitForTimeout(1_500);
+  await skip(50_000);
+  await button(notice, 'Wróć do pokoju').click();
+  await button(host, 'Zresetuj grę').click();
+  const ask = host.getByRole('dialog', { name: 'Zresetować grę?' });
+  await checkScreen(host);
+  await button(ask, 'Anuluj').click();
+  await expect(title(host)).toHaveText('Gra przerwana');
+  await button(host, 'Zresetuj grę').click();
+  await button(ask, 'Zresetuj').click();
+  for (const p of present) await expect(title(p)).toHaveText('Pokój');
+  await expect(button(host, 'Ustawienia gry')).toBeVisible();
+});
