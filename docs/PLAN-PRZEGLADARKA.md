@@ -78,14 +78,14 @@ Trzy zasady, których trzymamy się wszędzie:
 
 Gospodarz wybiera go w lobby. Wystarczy jeden telefon na redakcję, ale każdy może dołączyć własnym.
 
-| Krok        | Co robi aplikacja                                                                                                           | Co robią ludzie                                                                                   |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Start       | Losuje po 4 tematy i pokazuje je tylko właściwej redakcji                                                                   | Zapisują je albo zaglądają do telefonu                                                            |
-| Tura        | Losuje układ jednej redakcji, np. 4-2-1; widzi go tylko osoba, która zgłosi się jako informator, po przytrzymaniu przycisku | Informator mówi tropy na głos, reszta notuje i rozmawia                                           |
-| Typowanie   | Przy automatycznym liczeniu przyjmuje typ od każdej redakcji osobno i nie pokazuje go rywalom                               | Obie redakcje ustalają odpowiedź między sobą; rywale dopiero od 2. rundy                          |
-| Odsłonięcie | Pokazuje układ wszystkim, a przy automatycznym liczeniu także punkty                                                        | Przy ręcznym liczeniu zaznaczają przeciek albo wpadkę jednym dotknięciem, z możliwością cofnięcia |
-| Zmiana      | Dopiero teraz losuje układ drugiej redakcji, a po jej turze zaczyna nową rundę                                              | Zamieniają się rolami                                                                             |
-| Koniec      | Pilnuje ustawionej liczby przecieków i wpadek oraz 8 rund, potem odsłania tematy                                            | Mogą zagrać rewanż                                                                                |
+| Krok       | Co robi aplikacja                                                                                                           | Co robią ludzie                                                                         |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Start      | Losuje po 4 tematy i pokazuje je tylko właściwej redakcji                                                                   | Zapisują je albo zaglądają do telefonu                                                  |
+| Tura       | Losuje układ jednej redakcji, np. 4-2-1; widzi go tylko osoba, która zgłosi się jako informator, po przytrzymaniu przycisku | Informator mówi tropy na głos, reszta notuje i rozmawia                                 |
+| Zgadywanie | Przy automatycznym liczeniu przyjmuje typ od każdej redakcji osobno, a potem odsłania układ i przyznaje punkty              | Obie redakcje ustalają odpowiedź między sobą; rywale dopiero od 2. rundy                |
+| Wynik      | Przy ręcznym liczeniu niczego nie odsłania i czeka na zaznaczenie                                                           | Informator mówi prawdziwy układ, a przeciek albo wpadkę zaznacza się jednym dotknięciem |
+| Zmiana     | Dopiero teraz losuje układ drugiej redakcji, a po jej turze zaczyna nową rundę                                              | Zamieniają się rolami                                                                   |
+| Koniec     | Pilnuje ustawionej liczby przecieków i wpadek oraz 8 rund, potem odsłania tematy                                            | Mogą zagrać rewanż                                                                      |
 
 W tym trybie nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony. Losowanie, liczenie wyniku i ukrywanie sekretów to ten sam kod co w trybie online.
 
@@ -93,19 +93,19 @@ W tym trybie nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wy�
 
 Na starcie można wybrać grę na jednym telefonie, tablecie lub laptopie. Leży na środku, a gracze podchodzą do niego po kolei. Nie trzeba zakładać pokoju, podawać imion ani mieć internetu po otwarciu strony.
 
-| Krok              | Co widać na urządzeniu                                                                                                                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Ustawienia        | Przed startem: sposób liczenia punktów, ile przecieków wygrywa i ile wpadek przegrywa, od 1 do 5, domyślnie po 2, od której rundy zgadują rywale i czy informator widzi tylko numery |
-| Losowanie tematów | „Podchodzi Redakcja Poranna”. Tematy widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Wieczorną                                                      |
-| Początek tury     | „Podchodzi informator Porannej”. Przytrzymuje przycisk, zapamiętuje swój układ, np. 4-2-1, i zasłania ekran                                                                          |
-| Rozmowa           | Ekran wspólny: numer rundy, wynik i przycisk do ponownego podejrzenia własnych tematów                                                                                               |
-| Odsłonięcie       | Układ tej redakcji dla wszystkich, przeciek i wpadka według wybranego sposobu liczenia. Potem taka sama tura Wieczornej                                                              |
+| Krok              | Co widać na urządzeniu                                                                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ustawienia        | Przed startem i w trakcie partii: sposób liczenia punktów, ile przecieków wygrywa i ile wpadek przegrywa, od 1 do 5, domyślnie po 2, od której rundy zgadują rywale i czy informator widzi tylko numery |
+| Losowanie tematów | „Podchodzi Redakcja Poranna”. Tematy widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Wieczorną                                                                         |
+| Początek tury     | „Podchodzi informator Porannej”. Przytrzymuje przycisk, zapamiętuje swój układ, np. 4-2-1, i zasłania ekran                                                                                             |
+| Rozmowa           | Ekran wspólny: numer rundy, punkty, przyciski do ponownego podejrzenia tematów i układu oraz ustawienia                                                                                                 |
+| Wynik             | Na tym samym ekranie zaznacza się wpadkę i przeciek. Tylko przy automatycznym liczeniu aplikacja odsłania układ i porównuje z nim typy. Potem taka sama tura Wieczornej                                 |
 
 Trzy zabezpieczenia przed podejrzeniem:
 
 - Między osobami zawsze jest ekran zasłaniający, który mówi, kto ma podejść.
 - Sekret znika po puszczeniu przycisku oraz gdy strona traci fokus lub gaśnie ekran.
-- Informator może wrócić do swojego układu, dopóki nie zostanie odsłonięty, ale najpierw musi potwierdzić, z której jest redakcji.
+- Informator może wrócić do swojego układu aż do końca tury, ale najpierw musi potwierdzić, z której jest redakcji.
 
 Partia zapisuje się w przeglądarce, więc przypadkowe odświeżenie strony jej nie kasuje.
 
@@ -145,8 +145,8 @@ Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jes
 - [x] Start z wyborem „Jedno urządzenie”
 - [x] Podchodzenie po tematy: Poranna, potem Wieczorna
 - [x] Pełna tura Porannej, a dopiero po niej tura Wieczornej
-- [x] Ustawienia przed grą: sposób liczenia punktów, ile przecieków wygrywa, ile wpadek przegrywa, od której rundy zgadują rywale i co widzi informator
-- [x] Ekran wspólny, odsłonięcie, wynik, dogrywka i rewanż
+- [x] Ustawienia przed grą i w jej trakcie: sposób liczenia punktów, ile przecieków wygrywa, ile wpadek przegrywa, od której rundy zgadują rywale i co widzi informator
+- [x] Ekran wspólny z zaznaczaniem wyniku, dogrywka i rewanż
 - [x] Zapis partii w przeglądarce i działanie bez internetu po otwarciu strony
 - [x] Ekran nie gaśnie w trakcie partii, jeśli przeglądarka na to pozwala
 
@@ -167,15 +167,17 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 
 ### Etap 4. Tryb na żywo na kilku telefonach
 
-- [ ] Lobby z kodem, linkiem do wysłania i wyborem trybu
-- [ ] Token zapamiętany w przeglądarce i samoczynny powrót do pokoju
-- [ ] Tematy redakcji i układ informatora na własnych telefonach
-- [ ] Trzy sposoby liczenia punktów, wspólne odsłonięcie i kolejna runda
+- [x] Lobby z kodem, linkiem do wysłania, podziałem na redakcje i ustawieniami
+- [x] Token zapamiętany w przeglądarce i samoczynny powrót do pokoju
+- [x] Tematy redakcji i układ informatora na własnych telefonach
+- [x] Trzy sposoby liczenia punktów i kolejna runda
+- [ ] Próba na prawdziwych telefonach
 
 **Gotowe, gdy** dwie redakcje z dwoma telefonami i kartkami rozegrają całą partię.
 
 ### Etap 5. Ekrany trybu online
 
+- [ ] Wybór trybu przy zakładaniu pokoju
 - [ ] Tropy, typowanie, przechwytywanie i odsłonięcie
 - [ ] Narada redakcji (czat), dogrywka i koniec gry
 - [ ] Krótkie „Jak grać?”
@@ -185,7 +187,7 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 
 ### Etap 6. Odporność
 
-- [ ] Ponowne łączenie z widocznym stanem połączenia
+- [x] Ponowne łączenie z widocznym stanem połączenia
 - [ ] Zastępstwo za informatora nieobecnego ponad 30 sekund
 - [ ] Przekazanie roli gospodarza, gdy wyjdzie
 
@@ -235,8 +237,9 @@ Potwierdzone 24 grudnia 2026:
 4. **Tryb na żywo:** aplikacja losuje tematy i układy, a tropy i narady odbywają się na głos i na kartce.
 5. **Jedno urządzenie:** w trybie na żywo cała grupa może grać na jednym telefonie, do którego gracze podchodzą po kolei po tematy i układy.
 6. **Kolejność na żywo:** najpierw cała tura jednej redakcji z odgadywaniem i wynikiem, a dopiero potem losuje druga.
-7. **Koniec gry:** liczbę przecieków do wygranej i wpadek do przegranej ustawia się przed startem, domyślnie po 2. Wynik sprawdza się po turach obu redakcji.
+7. **Koniec gry:** liczbę przecieków do wygranej i wpadek do przegranej ustawia się w grze, domyślnie po 2. Wynik sprawdza się po turach obu redakcji.
 8. **Zgadywanie rywali:** w ustawieniach wybiera się, czy zaczynają od drugiej rundy (domyślnie), czy od pierwszej.
 9. **Widok informatora:** na jednym urządzeniu widzi domyślnie same numery, a tematy obok nich można włączyć w ustawieniach.
-10. **Liczenie punktów na żywo:** ręcznie, automatycznie albo bez punktów. Na jednym urządzeniu domyślnie ręcznie.
+10. **Liczenie punktów na żywo:** ręcznie (domyślnie), automatycznie albo bez punktów. Układ odsłania się tylko przy automatycznym, bo w pozostałych informator podaje go na głos.
 11. **Tajność typów:** redakcja nie widzi typu rywali aż do odsłonięcia układu.
+12. **Ustawienia w trakcie partii:** na żywo można je zmienić w każdej chwili, a zdobyte punkty zostają. Na kilku telefonach robi to gospodarz.

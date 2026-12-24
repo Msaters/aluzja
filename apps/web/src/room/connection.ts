@@ -39,7 +39,8 @@ export class RoomConnection {
   private failures = 0;
   private retry: ReturnType<typeof setTimeout> | undefined;
   private answer: ReturnType<typeof setTimeout> | undefined;
-  private readonly heartbeat = setInterval(() => this.check(), HEARTBEAT_MS);
+  // Tylko trwające połączenie: o tempie ponawiania decyduje `reconnect`.
+  private readonly heartbeat = setInterval(() => this.ws && this.check(), HEARTBEAT_MS);
 
   constructor(
     private readonly url: string,

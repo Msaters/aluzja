@@ -16,9 +16,20 @@ npm ci
 npm run dev
 ```
 
-Działa już gra na jednym urządzeniu: gracze podchodzą po kolei po tematy i układy, a partia zapisuje się w przeglądarce. Serwer pokoi też jest gotowy, ale nie ma jeszcze swoich ekranów.
-
 Strona i serwer działają pod jednym adresem, który wypisze terminal (zwykle `http://localhost:5173`).
+
+Działa już tryb na żywo w dwóch wersjach:
+
+- **Na jednym urządzeniu:** gracze podchodzą po kolei po tematy i układy, a partia zapisuje się w przeglądarce.
+- **Na kilku telefonach:** jedna osoba zakłada pokój, a pozostali dołączają kodem albo linkiem.
+
+### Próba na kilku telefonach
+
+1. Podłącz komputer i telefony do tej samej sieci Wi-Fi.
+2. Uruchom `npm run dev:lan`. Jeśli zapora systemu Windows zapyta o dostęp, zezwól na sieć prywatną.
+3. Na telefonach otwórz adres, który terminal wypisze przy słowie `Network`, na przykład `http://192.168.1.20:5173`.
+
+Na jednym komputerze wystarczą dwa okna przeglądarki, każde z innym imieniem.
 
 | Polecenie           | Co robi                                                                            |
 | ------------------- | ---------------------------------------------------------------------------------- |
