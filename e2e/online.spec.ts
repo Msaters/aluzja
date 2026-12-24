@@ -25,13 +25,21 @@ const ownTopics = async (page: Page, team: string) =>
     .allInnerTexts();
 
 /** Czworo graczy, każdy na swoim urządzeniu: Ola i Ewa kontra Jan i Adam. */
-async function onlineGame(browser: Browser, settings: string[] = []): Promise<Phones> {
+async function onlineGame(
+  browser: Browser,
+  settings: string[] = [],
+  time = '1:30',
+): Promise<Phones> {
   const list = await Promise.all(NAMES.map(() => phone(browser)));
   const phones = Object.fromEntries(NAMES.map((n, i) => [n, list[i]])) as Phones;
   const host = phones.Ola.page;
   const link = await createRoom(host, 'Ola');
   await button(host, 'Tryb gry: Przez internet').click();
   await expect(host.getByText('muszą być przynajmniej 2 osoby')).toBeVisible();
+  // Czas na ruch wybiera się od razu w lobby.
+  await expect(button(host, 'Czas na ruch: 1:30')).toHaveAttribute('aria-pressed', 'true');
+  await button(host, `Czas na ruch: ${time}`).click();
+  await expect(button(host, `Czas na ruch: ${time}`)).toHaveAttribute('aria-pressed', 'true');
   await button(host, 'Ustawienia gry').click();
   await expect(button(host, 'Liczenie punktów: Ręcznie')).toHaveCount(0);
   for (const name of settings) {
@@ -237,7 +245,7 @@ test('dogrywka rozstrzyga remis po odgadnięciu tematów rywali', async ({ brows
 });
 
 test('zegar odlicza, a gotowe tropy wysyłają się same w ostatniej chwili', async ({ browser }) => {
-  const phones = await onlineGame(browser, ['Czas na ruch: 1:00']);
+  const phones = await onlineGame(browser, [], '1:00');
   const [informer, partner] = await informerOf(phones, ['Ola', 'Ewa']);
   const { page } = phones[informer];
   const clock = page.getByRole('timer', { name: 'Pozostały czas' });
@@ -275,7 +283,7 @@ test('zegar odlicza, a gotowe tropy wysyłają się same w ostatniej chwili', as
 });
 
 test('gracz po zerwaniu połączenia wraca do rundy razem z czatem', async ({ browser }) => {
-  const phones = await onlineGame(browser, ['Czas na ruch: Bez limitu']);
+  const phones = await onlineGame(browser, [], 'Bez limitu');
   await expect(phones.Ola.page.getByRole('timer')).toHaveCount(0);
   const [informer, partner] = await informerOf(phones, ['Jan', 'Adam']);
   const absent = phones[partner];

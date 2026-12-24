@@ -203,6 +203,17 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 
 **Gotowe, gdy** testy przechodzą na GitHubie i nie ma znanych błędów blokujących grę.
 
+### Etap 7a. Strona instalowana jak aplikacja
+
+- [x] Ikona, nazwa i osobne okno na Androidzie, iPhonie i Windowsie, za darmo i bez sklepów
+- [x] Gra na jednym urządzeniu działa bez internetu po pierwszym otwarciu strony
+- [x] Instalacja ze strony startowej, a tam, gdzie przeglądarka na to nie pozwala, instrukcja krok po kroku
+- [ ] Próba instalacji na prawdziwych urządzeniach
+
+**Gotowe, gdy** gra zainstalowana na telefonie i na Windowsie dołącza do tego samego pokoju.
+
+Aplikacja jest przypisana do adresu strony, więc po każdej zmianie adresu trzeba ją zainstalować od nowa.
+
 ### Etap 8. Wersja testowa w internecie
 
 - [x] Wdrożenie na darmowy adres `workers.dev`, z samoczynnym wgrywaniem zmian z gałęzi `main`

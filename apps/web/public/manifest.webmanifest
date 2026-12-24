@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Przeciek",
+  "short_name": "Przeciek",
+  "description": "Drużynowa gra słowna dla dwóch redakcji",
+  "lang": "pl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafafb",
+  "theme_color": "#fafafb",
+  "categories": ["games"],
+  "icons": [
+    { "src": "/ikona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/ikona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

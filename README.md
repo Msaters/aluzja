@@ -33,9 +33,13 @@ Można grać na trzy sposoby:
 
 Na jednym komputerze wystarczą dwa okna przeglądarki, każde z innym imieniem.
 
+### Instalacja jak aplikacja
+
+Na stronie startowej jest „Zainstaluj na tym urządzeniu”. Przeciek dostaje wtedy ikonę i własne okno, a gra na jednym urządzeniu działa bez internetu. Zajmuje się tym `apps/web/src/sw.js`, który istnieje tylko w zbudowanej grze: `npm run build`, a potem `npm run preview -w @przeciek/web`.
+
 ### Adres w internecie
 
-Gra działa pod adresem [przeciek.msaters123-0e5.workers.dev](https://przeciek.msaters123-0e5.workers.dev), na darmowym planie [Cloudflare](https://dash.cloudflare.com). Każda zmiana na gałęzi `main` sama tam trafia, bo repo jest połączone z kontem (Workers & Pages → Create application → GitHub). Ustawienia projektu:
+Gra działa pod adresem [przeciek.przeciek.workers.dev](https://przeciek.przeciek.workers.dev), na darmowym planie [Cloudflare](https://dash.cloudflare.com). Każda zmiana na gałęzi `main` sama tam trafia, bo repo jest połączone z kontem (Workers & Pages → Create application → GitHub). Ustawienia projektu:
 
 | Pole           | Wartość                           |
 | -------------- | --------------------------------- |

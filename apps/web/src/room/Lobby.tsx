@@ -7,6 +7,7 @@ import { Button, ConfirmLink, Heading, Screen, TeamLabel, ui } from '../ui/ui';
 import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
 import { inviteLink } from './seat';
+import { TimerSetting } from './TimerSetting';
 
 function Invite({ code }: { code: string }) {
   const [result, setResult] = useState<'copied' | 'failed' | null>(null);
@@ -125,6 +126,7 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
           onPick={(mode) => send({ type: 'setMode', mode })}
         />
       )}
+      {isHost && view.mode === 'online' && <TimerSetting view={view} send={send} />}
       <p className={ui.muted}>{text.room.rules(view.mode, view.rules, view.timerSec)}</p>
       <div className={ui.actions}>
         {isHost ? (

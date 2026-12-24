@@ -1,26 +1,23 @@
 # Pytania i rzeczy do zrobienia przez Ciebie
 
-Stan na 24 grudnia 2026. Nic z tej listy nie zatrzymuje pracy. Przy każdym punkcie jest to, co przyjąłem na razie.
+Stan na 24 grudnia 2026.
 
-## Do sprawdzenia na kontach
+## Ustalone
 
-1. **Czy konto jest na darmowym planie, bez podpiętej karty?** Nie mam stąd wglądu w ustawienia konta. W panelu Cloudflare, w Workers & Pages → Plans, powinno być zaznaczone „Free”, a w Billing nie powinno być żadnej karty ani subskrypcji. Gra używa tylko rzeczy dostępnych za darmo. Po przekroczeniu dziennego limitu darmowy plan przestaje odpowiadać do 1:00 w nocy (zimą), zamiast naliczać opłaty.
-2. **Czy na GitHubie masz podpiętą kartę?** Testy korzystają z [darmowej puli GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions), około 2000 minut miesięcznie, a dotąd zużyły mniej niż 150. Bez karty po wyczerpaniu puli testy po prostu staną. Jeśli karta jest, ustaw w Settings → Billing budżet Actions na 0 $.
-3. **Czy zmienić adres gry?** Teraz to `przeciek.msaters123-0e5.workers.dev`, a jego środek pochodzi od Twojego e-maila. Najlepiej zmienić go przed wysłaniem linku znajomym, bo wtedy zmienia się adres gry. Robi się to w [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) przyciskiem „Change” obok „Your subdomain”. Napisz mi potem nowy adres.
-4. **Czy wyłączyć próbne budowanie innych gałęzi?** Cloudflare próbuje budować też gałęzie robocze i dostaje się wtedy czerwony znaczek na GitHubie. Gry to nie psuje. Wyłącza się to w projekcie `przeciek`: Settings → Build → Branch control, odznacz „Enable Preview Builds”.
+- Konto Cloudflare jest na darmowym planie.
+- Adres gry to [przeciek.przeciek.workers.dev](https://przeciek.przeciek.workers.dev).
+- Czas na ruch przez internet to 90 sekund, a gospodarz zmienia go w lobby.
+- Następny krok to strona instalowana jak aplikacja, za darmo i bez sklepów.
 
-## Do sprawdzenia na prawdziwych urządzeniach
+## Po kolei
 
-5. **Jak gra działa na Twoich telefonach, zwłaszcza na iPhonie?** U siebie testuję tylko w przeglądarkach na komputerze, które udają telefon. Najbardziej ciekawi mnie: przytrzymanie przycisku z tematami, wysyłanie zaproszenia, powrót po zablokowaniu ekranu i klawiatura zasłaniająca pola tropów.
-6. **Czy da się zagrać jedną partię przez internet w cztery osoby?** To pokaże, czy czas i trudność haseł są dobre.
+1. **Zainstaluj grę na telefonie i na Windowsie.** Na stronie startowej wybierz „Zainstaluj na tym urządzeniu”.
+2. **Zagraj próbną partię na prawdziwych telefonach, najlepiej też na iPhonie.** Najbardziej ciekawi mnie: przytrzymanie przycisku z tematami, wysyłanie zaproszenia, powrót po zablokowaniu ekranu i klawiatura zasłaniająca pola tropów.
+3. **Wypisz hasła za trudne albo za łatwe.** Lista jest w `data/hasla.csv`.
 
-## Decyzje o grze
+## Pytania
 
-7. **Czas na ruch przez internet:** przyjąłem 90 sekund, a gospodarz może wybrać od 1 do 3 minut albo grę bez limitu. Pasuje?
-8. **Kto przechodzi dalej po odsłonięciu układu:** gospodarz, a gdy nic nie kliknie, zegar po 15 sekundach. Pasuje?
-9. **Które hasła są za trudne albo za łatwe?** Lista jest w `data/hasla.csv`. Wystarczy, że wypiszesz złe.
-
-## Co dalej
-
-10. **Co robimy po tej wersji?** Do wyboru: ostateczny wygląd, strona instalowana jak aplikacja albo wersja angielska. Zacząłbym od strony instalowanej jak aplikacja (PWA). Dostaje ikonę na ekranie głównym Androida, iPhone'a i Windowsa, jest darmowa i nie wymaga sklepów ani Maca. Osobne aplikacje do sklepów można dorobić później.
-11. **Czy masz dostęp do komputera Mac?** Bez niego aplikacji na iPhone'a nie da się zbudować na miejscu, a wydanie jej w App Store wymaga płatnego konta Apple. Na razie iPhone gra przez stronę i to nic nie kosztuje.
+4. **Czy na GitHubie albo w Cloudflare masz podpiętą kartę?** Testy korzystają z [darmowej puli GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions), około 2000 minut miesięcznie. Bez karty po wyczerpaniu puli testy po prostu staną. Jeśli karta jest, ustaw w Settings → Billing budżet Actions na 0 $.
+5. **Kto przechodzi dalej po odsłonięciu układu?** Teraz gospodarz, a gdy nic nie kliknie, zegar po 15 sekundach. Pasuje?
+6. **Czy wyłączyć próbne budowanie innych gałęzi?** Daje tylko czerwony znaczek na GitHubie. Wyłącza się to w projekcie `przeciek`: Settings → Build → Branch control, odznacz „Enable Preview Builds”.
+7. **Co robimy potem?** Proponuję ostateczny wygląd. Druga możliwość to wersja angielska.

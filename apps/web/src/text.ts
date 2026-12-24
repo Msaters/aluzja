@@ -13,6 +13,7 @@ export const text = {
   resume: 'Wróć do partii',
   resumeNote: (round: number) => `Zapisana partia, runda ${round}`,
   howTo: 'Jak grać?',
+  install: 'Zainstaluj na tym urządzeniu',
   back: 'Wróć',
 
   settingsTitle: 'Ustawienia gry',
@@ -269,7 +270,36 @@ export const text = {
   },
 } as const;
 
-export const rules: readonly { title: string; body: string }[] = [
+export interface GuideEntry {
+  readonly title: string;
+  readonly body: string;
+}
+
+/** Nazwy przycisków pochodzą z polskich stron pomocy Apple, Google i Microsoftu. */
+export const installing: readonly GuideEntry[] = [
+  {
+    title: 'Co to daje',
+    body: 'Przeciek dostaje własną ikonę i otwiera się w osobnym oknie. Gra na jednym urządzeniu działa wtedy także bez internetu.',
+  },
+  {
+    title: 'iPhone i iPad',
+    body: 'Otwórz grę w Safari. Wybierz „Udostępnij”, potem „Do ekranu głównego”, włącz „Otwórz jako aplikację www” i stuknij „Dodaj”. Link z zaproszeniem otworzy się w Safari, więc w aplikacji wpisz kod pokoju.',
+  },
+  {
+    title: 'Android',
+    body: 'W Chrome otwórz menu z trzema kropkami, wybierz „Zainstaluj i utwórz skrót”, a potem „Zainstaluj”.',
+  },
+  {
+    title: 'Windows, Chrome',
+    body: 'Otwórz menu z trzema kropkami, a w nim „Przesyłaj, zapisuj i udostępniaj”. Wybierz „Zainstaluj stronę jako aplikację”.',
+  },
+  {
+    title: 'Windows, Edge',
+    body: 'Otwórz menu z trzema kropkami, a w nim „Więcej narzędzi” i „Aplikacje”. Wybierz „Zainstaluj tę witrynę jako aplikację”.',
+  },
+];
+
+export const rules: readonly GuideEntry[] = [
   {
     title: 'Cel',
     body: 'Dwa przecieki wygrywają, a dwie wpadki przegrywają. Obie liczby możecie zmienić w ustawieniach.',

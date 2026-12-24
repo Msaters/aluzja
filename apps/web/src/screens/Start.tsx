@@ -1,5 +1,5 @@
 import type { Session } from '../game/session';
-import { rules, text } from '../text';
+import { type GuideEntry, text } from '../text';
 import { Button, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import s from './Start.module.css';
 
@@ -13,9 +13,20 @@ interface StartProps {
   onRoom: (() => void) | null;
   onResume: () => void;
   onHowTo: () => void;
+  /** `null`, gdy gra jest już zainstalowana albo nie da się jej zainstalować. */
+  onInstall: (() => void) | null;
 }
 
-export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onHowTo }: StartProps) {
+export function Start({
+  saved,
+  seatIn,
+  onNew,
+  onReturn,
+  onRoom,
+  onResume,
+  onHowTo,
+  onInstall,
+}: StartProps) {
   const unfinished = saved && saved.step.kind !== 'finished' ? saved : null;
   return (
     <Screen>
@@ -41,20 +52,27 @@ export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onHowT
           </Button>
         )}
         <LinkButton onClick={onHowTo}>{text.howTo}</LinkButton>
+        {onInstall && <LinkButton onClick={onInstall}>{text.install}</LinkButton>}
       </div>
     </Screen>
   );
 }
 
-export function HowTo({ onBack }: { onBack: () => void }) {
+interface GuideProps {
+  title: string;
+  entries: readonly GuideEntry[];
+  onBack: () => void;
+}
+
+export function Guide({ title, entries, onBack }: GuideProps) {
   return (
     <Screen>
-      <Heading title={text.howTo} />
+      <Heading title={title} />
       <dl className={s.rules}>
-        {rules.map((rule) => (
-          <div key={rule.title}>
-            <dt>{rule.title}</dt>
-            <dd>{rule.body}</dd>
+        {entries.map((entry) => (
+          <div key={entry.title}>
+            <dt>{entry.title}</dt>
+            <dd>{entry.body}</dd>
           </div>
         ))}
       </dl>

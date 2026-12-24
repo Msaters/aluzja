@@ -133,7 +133,7 @@ Hasła to pojedyncze, znane rzeczowniki, ułożone na potrzeby tej gry. W jednej
 
 Jeden serwer prowadzi pokoje dla wszystkich platform i sam pilnuje zasad. Do gracza trafiają tylko te dane, które wolno mu zobaczyć.
 
-Strona internetowa powstaje pierwsza, a aplikacje na telefon i Windows korzystają z jej kodu. Konta graczy nie są potrzebne: wystarczy imię i kod pokoju.
+Strona internetowa działa też jako aplikacja: można ją zainstalować na Androidzie, iPhonie i Windowsie bez sklepów. Konta graczy nie są potrzebne: wystarczy imię i kod pokoju.
 
 Ustalone 24 grudnia 2026:
 

@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 /** Z `GAME_URL` testy sprawdzają grę wgraną do internetu zamiast uruchamiać własną. */
 const deployed = process.env.GAME_URL;
 const url = deployed ?? 'http://localhost:5180';
+/** Zbudowana gra, bo dopiero w niej działa instalacja i uruchamianie bez internetu. */
+const built = deployed ?? 'http://localhost:5181';
+const reuseExistingServer = !process.env.CI;
 
 /** Każdy zestaw testów udaje inny adres IP, żeby razem nie trafiły na limit zakładania pokoi. */
 const address = (n: number) =>
@@ -10,6 +13,7 @@ const address = (n: number) =>
 
 export default defineConfig({
   testDir: 'e2e',
+  testIgnore: '**/instalacja.spec.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
@@ -18,12 +22,25 @@ export default defineConfig({
   use: { baseURL: url, actionTimeout: 4_000, trace: 'retain-on-failure' },
   webServer: deployed
     ? undefined
-    : {
-        command: 'npm run dev -w @przeciek/web -- --port 5180 --strictPort',
-        url,
-        reuseExistingServer: !process.env.CI,
-      },
+    : [
+        {
+          command: 'npm run dev -w @przeciek/web -- --port 5180 --strictPort',
+          url,
+          reuseExistingServer,
+        },
+        {
+          command: 'npm run build && npm run preview -w @przeciek/web -- --port 5181 --strictPort',
+          url: built,
+          reuseExistingServer,
+        },
+      ],
   projects: [
+    {
+      name: 'zbudowana-gra',
+      testMatch: '**/instalacja.spec.ts',
+      testIgnore: [],
+      use: { ...devices['Pixel 7'], baseURL: built, ...address(6) },
+    },
     { name: 'telefon', use: { ...devices['Pixel 7'], ...address(1) } },
     {
       name: 'waski-telefon',

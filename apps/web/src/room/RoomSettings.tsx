@@ -1,11 +1,9 @@
 import type { View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
-import { RulesForm, Setting } from '../screens/Settings';
+import { RulesForm } from '../screens/Settings';
 import { text } from '../text';
 import { Button, Heading, Screen, ui } from '../ui/ui';
-
-/** Zero oznacza grę bez limitu. */
-const TIMERS = [60, 90, 120, 180, 0] as const;
+import { TimerSetting } from './TimerSetting';
 
 interface RoomSettingsProps {
   view: View;
@@ -23,16 +21,8 @@ export function RoomSettings({ view, send, onDone }: RoomSettingsProps) {
         online={view.mode === 'online'}
         onChange={(rules) => send({ type: 'setRules', rules })}
       />
-      {view.phase === 'lobby' && (
-        <Setting<number>
-          title={text.room.timer}
-          note={text.room.timerNote[view.mode]}
-          options={TIMERS}
-          show={(seconds) => (seconds ? text.minutes(seconds) : text.room.noTimer)}
-          value={view.timerSec ?? 0}
-          onPick={(seconds) => send({ type: 'setTimer', seconds: seconds || null })}
-        />
-      )}
+      {/* Przez internet czas wybiera się od razu w lobby. */}
+      {view.phase === 'lobby' && view.mode === 'live' && <TimerSetting view={view} send={send} />}
       <div className={ui.actions}>
         <Button onClick={onDone}>{text.room.done}</Button>
       </div>
