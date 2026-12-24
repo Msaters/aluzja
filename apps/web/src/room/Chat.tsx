@@ -3,6 +3,7 @@ import { type ChatMessage, type ClientMessage, MAX_CHAT_LENGTH } from '@przeciek
 import { type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { text } from '../text';
 import { Icon } from '../ui/Icon';
+import { useWording } from '../ui/theme';
 import { ui } from '../ui/ui';
 import s from './room.module.css';
 
@@ -36,6 +37,7 @@ export function ChatPeek({ view, chat }: Pick<ChatProps, 'view' | 'chat'>) {
 
 /** Narada redakcji. Rywale tych wiadomości nie dostają. */
 export function Chat({ view, chat, send }: ChatProps) {
+  const words = useWording();
   const [draft, setDraft] = useState('');
   const list = useRef<HTMLDivElement>(null);
   const lastId = chat.at(-1)?.id;
@@ -50,8 +52,8 @@ export function Chat({ view, chat, send }: ChatProps) {
   };
 
   return (
-    <section id={CHAT} className={`${ui.card} ${s.chat}`} aria-label={text.online.chat}>
-      <h2>{text.online.chat}</h2>
+    <section id={CHAT} className={`${ui.card} ${s.chat}`} aria-label={words.chat}>
+      <h2>{words.chat}</h2>
       {chat.length > 0 ? (
         // biome-ignore lint/a11y/noNoninteractiveTabindex: przewijaną listę trzeba móc przewinąć klawiaturą
         <div ref={list} role="log" aria-label={text.online.messages} tabIndex={0}>
@@ -71,8 +73,8 @@ export function Chat({ view, chat, send }: ChatProps) {
             maxLength={MAX_CHAT_LENGTH}
             autoComplete="off"
             enterKeyHint="send"
-            aria-label={text.online.write}
-            placeholder={text.online.write}
+            aria-label={words.write}
+            placeholder={words.write}
             onChange={(e) => setDraft(e.target.value)}
           />
           <button type="submit">{text.online.send}</button>

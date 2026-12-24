@@ -221,6 +221,17 @@ describe('tryb na żywo', () => {
     expect(online).toMatchObject({ timerSec: 90, rules: { scoring: 'guesses', leaks: 3 } });
   });
 
+  it('gospodarz wybiera motyw, a nieznany nie przechodzi', () => {
+    const change = (theme: string, id = 'a'): Action => ({
+      type: 'setRules',
+      id,
+      rules: { ...DEFAULT_RULES, theme: theme as Rules['theme'] },
+    });
+    expect(play(lobby(ctx), ctx, change('cynk')).rules.theme).toBe('cynk');
+    expect(errorOf(lobby(ctx), ctx, change('nieznany'))).toBe('rules_invalid');
+    expect(errorOf(lobby(ctx), ctx, change('cynk', 'b'))).toBe('not_allowed');
+  });
+
   it('tematy pochodzą tylko z wybranych paczek, a zużyta paczka nie kasuje pamięci o innych', () => {
     const change = (packs: readonly string[]): Action => ({
       type: 'setRules',

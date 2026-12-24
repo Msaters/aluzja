@@ -194,14 +194,15 @@ test('telefon po zerwaniu połączenia i odświeżeniu wraca na swoje miejsce', 
 test('szybkie zmiany ustawień nie giną, gdy serwer odpowiada wolno', async ({ browser }) => {
   const { page } = await phone(browser, 500);
   await createRoom(page, 'Ola');
+  await button(page, 'Motyw: Cynk').click();
   await button(page, 'Ustawienia gry').click();
-  await button(page, 'Wpadki do przegranej: 1').click();
+  await page.getByRole('button', { name: /^(Wpadki|Niewypały) do przegranej: 1$/ }).click();
   await button(page, /^Polska/).click();
   await button(page, /^Dwa słowa/).click();
   await button(page, /^Klasyczna/).click();
   await button(page, 'Gotowe').click();
-  await expect(page.getByText(/wpadki do przegranej: 1/)).toContainText(
-    'Hasła: Polska, Dwa słowa.',
+  await expect(page.getByText(/niewypały do przegranej: 1/)).toContainText(
+    'Motyw: Cynk. Hasła: Polska, Dwa słowa.',
   );
 });
 
@@ -280,6 +281,35 @@ test('drużyna wymyśla własną nazwę i widzą ją obie strony', async ({ brow
   await button(jan.page, 'Przejdź do gry').click();
   await expect(title(jan.page)).toHaveText('Tura drużyny Bardzo Długie Nazwy!');
   await expect(jan.page.getByText(/Porann|Wieczorn/)).toHaveCount(0);
+  await checkScreen(jan.page);
+});
+
+test('motyw wybiera gospodarz, a widzi go cały pokój', async ({ browser }) => {
+  const [ola, jan] = [await phone(browser), await phone(browser)];
+  const link = await createRoom(ola.page, 'Ola');
+  await joinByLink(jan.page, link, 'Jan');
+  await expect(jan.page.getByRole('region', { name: 'Redakcja Poranna' })).toBeVisible();
+  await expect(jan.page.getByRole('button', { name: /^Motyw/ })).toHaveCount(0);
+  await button(ola.page, 'Motyw: Zmowa').click();
+  for (const { page } of [ola, jan]) {
+    await expect(page.getByRole('region', { name: 'szajka Lisy' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'szajka Kruki' })).toBeVisible();
+    await expect(page.getByText('Motyw: Zmowa.')).toBeVisible();
+    await checkScreen(page);
+  }
+  // Własna nazwa wygrywa z nazwą z motywu.
+  await button(jan.page, 'Zmień nazwę').click();
+  await jan.page.getByLabel('Nazwa Waszej drużyny').fill('Żbiki');
+  await button(jan.page, 'Zapisz').click();
+  await expect(ola.page.getByRole('region', { name: 'drużyna Żbiki' })).toBeVisible();
+  await button(jan.page, 'Zasady w skrócie').click();
+  await expect(jan.page.getByText('jedna osoba zostaje hersztem')).toBeVisible();
+  await button(jan.page, 'Zamknij').click();
+
+  await button(ola.page, 'Zaczynamy').click();
+  await expect(title(ola.page)).toHaveText('Tematy Lisów');
+  await button(jan.page, 'Przejdź do gry').click();
+  await expect(title(jan.page)).toHaveText('Tura Lisów');
   await checkScreen(jan.page);
 });
 

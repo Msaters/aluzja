@@ -1,6 +1,7 @@
 import { rivalOf, type Team, type View } from '@przeciek/engine';
 import { useState } from 'react';
 import { text } from '../text';
+import { useWording } from '../ui/theme';
 import { BarButton, Button, Choice, Sheet, ui } from '../ui/ui';
 import { Archive } from './Archive';
 import { Clock, type Timing } from './Clock';
@@ -8,8 +9,11 @@ import { type Entry, entriesOf } from './entries';
 import s from './Notebook.module.css';
 
 function Rounds({ entries, mine }: { entries: readonly Entry[]; mine: boolean }) {
+  const words = useWording();
   if (entries.length === 0)
-    return <p className={ui.muted}>{mine ? text.notebook.emptyOurs : text.notebook.emptyTheirs}</p>;
+    return (
+      <p className={ui.muted}>{mine ? words.notebook.emptyOurs : text.notebook.emptyTheirs}</p>
+    );
   return (
     <table className={s.rounds}>
       <thead>
@@ -25,8 +29,8 @@ function Rounds({ entries, mine }: { entries: readonly Entry[]; mine: boolean })
             <th scope="rowgroup" colSpan={3}>
               <div>
                 {text.round(round)}
-                {leak && <span>{mine ? text.notebook.theirLeak : text.notebook.ourLeak}</span>}
-                {slip && <span>{mine ? text.notebook.ourSlip : text.notebook.theirSlip}</span>}
+                {leak && <span>{mine ? words.notebook.theirLeak : words.notebook.ourLeak}</span>}
+                {slip && <span>{mine ? words.notebook.ourSlip : words.notebook.theirSlip}</span>}
               </div>
             </th>
           </tr>

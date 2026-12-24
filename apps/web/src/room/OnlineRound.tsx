@@ -14,7 +14,7 @@ import { codeText, text } from '../text';
 import { Icon, type IconName } from '../ui/Icon';
 import { LookLink } from '../ui/LookSetting';
 import { useLook } from '../ui/look';
-import { useTeamNames } from '../ui/teamNames';
+import { useTeamNames, useWording } from '../ui/theme';
 import { Button, ConfirmLink, ScoreLine, TeamLabel, ui } from '../ui/ui';
 import { Archive, earlierClues } from './Archive';
 import { Chat, ChatPeek } from './Chat';
@@ -78,23 +78,21 @@ function ClueList({ turn, topics }: ClueListProps) {
 }
 
 function Writing({ view, turn, send, timing }: PhaseProps & { timing: Timing }) {
+  const words = useWording();
   const { style } = useLook();
   const informer = view.players.find((p) => p.id === turn.informerId);
   if (informer?.id !== view.you)
     return (
       <>
-        <Title
-          icon="pencil"
-          lead={turn.cluesReady ? text.online.waitForRivalClues : text.online.whileWriting}
-        >
+        <Title icon="pencil" lead={turn.cluesReady ? words.waitForRivalClues : words.whileWriting}>
           {turn.cluesReady ? text.online.cluesSent : text.online.writes(informer?.name ?? '')}
         </Title>
         {style === 'stol' && (
           <div className={s.stage} data-part="stage" aria-hidden="true">
             <div className={s.backs}>
-              <Icon name="drop" />
-              <Icon name="drop" />
-              <Icon name="drop" />
+              <Icon name={words.plusIcon} />
+              <Icon name={words.plusIcon} />
+              <Icon name={words.plusIcon} />
             </div>
           </div>
         )}
@@ -103,7 +101,7 @@ function Writing({ view, turn, send, timing }: PhaseProps & { timing: Timing }) 
   if (turn.cluesReady || !turn.code)
     return (
       <>
-        <Title icon="pencil" lead={text.online.waitForRivalClues}>
+        <Title icon="pencil" lead={words.waitForRivalClues}>
           {text.online.cluesSent}
         </Title>
         <div className={s.stage} data-part="stage">
@@ -137,6 +135,7 @@ function canPlace(view: View, turn: TurnView): boolean {
 }
 
 function Guessing({ view, turn, send }: PhaseProps) {
+  const words = useWording();
   const names = useTeamNames();
   const target = view.active;
   const own = target === view.team;
@@ -146,7 +145,7 @@ function Guessing({ view, turn, send }: PhaseProps) {
     return (
       <>
         <Title icon="eye" lead={text.online.teamGuessesLead}>
-          {text.online.teamGuesses}
+          {words.teamGuesses}
         </Title>
         <div className={s.stage} data-part="stage">
           <ClueList turn={turn} topics={topics} />
@@ -156,7 +155,7 @@ function Guessing({ view, turn, send }: PhaseProps) {
   if (!own && !rivalsGuess(view))
     return (
       <>
-        <Title icon="ear" lead={text.online.onlyRead(view.rules.rivalsFrom)}>
+        <Title icon="ear" lead={words.onlyRead(view.rules.rivalsFrom)}>
           {text.tableTitle(names[target])}
         </Title>
         <div className={s.stage} data-part="stage">
@@ -164,11 +163,11 @@ function Guessing({ view, turn, send }: PhaseProps) {
         </div>
       </>
     );
-  const title = own ? text.online.guessOwn : text.online.intercept(names[target]);
+  const title = own ? text.online.guessOwn : words.intercept(names[target]);
   if (!canPlace(view, turn))
     return (
       <>
-        <Title icon={own ? 'bulb' : 'ear'} lead={text.online.waitForGuess}>
+        <Title icon={own ? 'bulb' : 'ear'} lead={words.waitForGuess}>
           {title}
         </Title>
         <div className={s.stage} data-part="stage">
@@ -217,9 +216,10 @@ function OutcomeRow({
   bad: Outcome;
   children: string;
 }) {
+  const words = useWording();
   return (
     <li data-scored={outcome !== null && outcome === bad}>
-      {outcome === bad && <Icon name={bad === 'hit' ? 'drop' : 'cross'} />}
+      {outcome === bad && <Icon name={bad === 'hit' ? words.plusIcon : 'cross'} />}
       <span>{children}</span>
     </li>
   );
@@ -230,6 +230,7 @@ function Revealed({
   result,
   send,
 }: { view: View; result: Result } & Pick<PhaseProps, 'send'>) {
+  const words = useWording();
   const names = useTeamNames();
   const { team } = result;
   const rival = rivalOf(team);
@@ -237,20 +238,18 @@ function Revealed({
   const host = view.players.find((p) => p.id === view.hostId);
   return (
     <>
-      <Title icon="drop">{text.online.revealed(names[team], result.code.join('-'))}</Title>
+      <Title icon={words.plusIcon} lead={words.story(result.own === 'hit', result.rival === 'hit')}>
+        {text.online.revealed(names[team], result.code.join('-'))}
+      </Title>
       <div className={s.stage} data-part="stage">
         <ClueList turn={result} topics={team === view.team ? view.ownTopics : null} />
         <ul className={s.outcomes}>
           <OutcomeRow outcome={result.own} bad="miss">
-            {text.online.ownOutcome(names[team], result.own === 'hit', guessed(result.ownGuess))}
+            {words.ownOutcome(names[team], result.own === 'hit', guessed(result.ownGuess))}
           </OutcomeRow>
           {rivalsGuess(view) && (
             <OutcomeRow outcome={result.rival} bad="hit">
-              {text.online.rivalOutcome(
-                names[rival],
-                result.rival === 'hit',
-                guessed(result.rivalGuess),
-              )}
+              {words.rivalOutcome(names[rival], result.rival === 'hit', guessed(result.rivalGuess))}
             </OutcomeRow>
           )}
         </ul>

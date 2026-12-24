@@ -16,8 +16,8 @@ import { Settings } from './screens/Settings';
 import { Guide, Start } from './screens/Start';
 import { Table } from './screens/Table';
 import { HAS_SERVER } from './server';
-import { installing, teamNamesOf, text } from './text';
-import { TeamNamesContext } from './ui/teamNames';
+import { installing, text } from './text';
+import { GameTheme } from './ui/theme';
 import { Button } from './ui/ui';
 
 interface GameProps {
@@ -160,9 +160,9 @@ export function App() {
     );
   if (place === 'game' && session)
     return (
-      <TeamNamesContext value={teamNamesOf(session.state.teamNames)}>
+      <GameTheme theme={session.state.rules.theme} teamNames={session.state.teamNames}>
         <Game session={session} send={send} onLeave={() => setPlace('start')} />
-      </TeamNamesContext>
+      </GameTheme>
     );
   return (
     <Start

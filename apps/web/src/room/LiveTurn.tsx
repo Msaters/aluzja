@@ -8,7 +8,7 @@ import { text } from '../text';
 import { HoldToReveal } from '../ui/HoldToReveal';
 import { LookLink } from '../ui/LookSetting';
 import { SecretList } from '../ui/SecretList';
-import { useTeamNames } from '../ui/teamNames';
+import { useTeamNames, useWording } from '../ui/theme';
 import {
   Button,
   ConfirmLink,
@@ -32,6 +32,7 @@ interface LiveTurnProps {
 
 /** Trwająca tura na własnym telefonie gracza albo całej redakcji. */
 export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
+  const words = useWording();
   const names = useTeamNames();
   // Partia zaczyna się od tematów, a potem można do nich wrócić w każdej chwili.
   const [open, setOpen] = useState<'topics' | 'settings' | null>(
@@ -91,10 +92,10 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
       )}
       {picks &&
         (confirmed ? (
-          <p className={ui.muted}>{missing ? text.room.waitForRivals : text.tableReady}</p>
+          <p className={ui.muted}>{missing ? words.waitForGuess : text.tableReady}</p>
         ) : (
           <section className={s.guess} aria-label={text.codeOf(names[target])}>
-            <p className={ui.muted}>{own ? text.guessOwn : text.guessRival}</p>
+            <p className={ui.muted}>{own ? words.guessOwn : text.guessRival}</p>
             <Board
               key={`${view.round}-${target}`}
               draft={turn.draft}
@@ -123,7 +124,7 @@ export function LiveTurn({ view, timing, send, onLeave }: LiveTurnProps) {
         )}
         {informer && !counted && !isInformer && (
           <p className={ui.muted}>
-            {rules.scoring === 'marks' ? text.room.informerMarks : text.room.informerEnds}
+            {rules.scoring === 'marks' ? words.informerMarks : words.informerEnds}
           </p>
         )}
         {isInformer && !counted && <TurnEnd view={view} send={send} />}

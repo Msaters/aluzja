@@ -6,15 +6,17 @@ import {
   sameTeamNames,
   TEAMS,
   type Team,
+  type Theme,
   type View,
 } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
 import { HowTo } from '../screens/HowTo';
 import { Setting } from '../screens/Settings';
+import { ThemeSetting } from '../screens/ThemeSetting';
 import { text } from '../text';
 import { LookSetting } from '../ui/LookSetting';
-import { useTeamNames } from '../ui/teamNames';
+import { useTeamNames, useWording } from '../ui/theme';
 import { Button, ConfirmLink, Heading, Screen, TeamLabel, ui } from '../ui/ui';
 import { RoomSettings } from './RoomSettings';
 import s from './room.module.css';
@@ -155,7 +157,11 @@ interface LobbyProps {
 }
 
 export function Lobby({ code, view, send, onLeave }: LobbyProps) {
+  const words = useWording();
   const [editing, setEditing] = useState(false);
+  // Wybór gospodarza, zanim wróci w widoku. Bez niego szybkie wejście w ustawienia by go cofnęło.
+  const [picked, setPicked] = useState<Theme | null>(null);
+  const theme = picked ?? view.rules.theme;
   const isHost = view.hostId === view.you;
   const host = view.players.find((p) => p.id === view.hostId)?.name ?? '';
   const min = minPerTeam(view.mode);
@@ -163,7 +169,7 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
   const ready = TEAMS.every((team) => present(team) >= min);
 
   if (editing && isHost)
-    return <RoomSettings view={view} send={send} onDone={() => setEditing(false)} />;
+    return <RoomSettings view={view} send={send} theme={theme} onDone={() => setEditing(false)} />;
 
   return (
     <Screen>
@@ -184,7 +190,7 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
       {isHost && (
         <Setting<Mode>
           title={text.room.mode}
-          note={text.room.modeNotes[view.mode]}
+          note={words.modeNotes[view.mode]}
           options={['live', 'online']}
           show={(mode) => text.room.modeNames[mode]}
           value={view.mode}
@@ -192,12 +198,20 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
         />
       )}
       {isHost && view.mode === 'online' && <TimerSetting view={view} send={send} />}
+      {isHost && (
+        <ThemeSetting
+          theme={theme}
+          onPick={(next) => {
+            if (send({ type: 'setRules', rules: { ...view.rules, theme: next } })) setPicked(next);
+          }}
+        />
+      )}
       <LookSetting />
-      <p className={ui.muted}>{text.room.rules(view.mode, view.rules, view.timerSec)}</p>
+      <p className={ui.muted}>{words.gameRules(view.mode, view.rules, view.timerSec)}</p>
       <div className={ui.actions}>
         {isHost ? (
           <>
-            {!ready && <p className={ui.muted}>{text.room.notReady(min)}</p>}
+            {!ready && <p className={ui.muted}>{words.notReady(min)}</p>}
             <Button disabled={!ready} onClick={() => send({ type: 'start' })}>
               {text.startGame}
             </Button>

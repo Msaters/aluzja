@@ -1,6 +1,6 @@
 import type { Team, View } from '@przeciek/engine';
 import { text } from '../text';
-import { useTeamNames } from '../ui/teamNames';
+import { useTeamNames } from '../ui/theme';
 import { TeamLabel, ui } from '../ui/ui';
 import s from './room.module.css';
 

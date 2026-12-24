@@ -257,6 +257,39 @@ test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page 
   await expect(page.getByRole('region', { name: 'Bardzo Długie Nazwy!' })).toBeVisible();
 });
 
+test('partia w innym motywie mówi jego słowami od ustawień po wynik', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Gra na jednym urządzeniu').click();
+  await expect(button(page, 'Motyw: Przeciek')).toHaveAttribute('aria-pressed', 'true');
+  for (const theme of [
+    'Trzy po trzy',
+    'Cynk',
+    'Podsłuch',
+    'Zmowa',
+    'Na cztery wiatry',
+    'Gołębnik',
+    'Drugie dno',
+  ]) {
+    await button(page, `Motyw: ${theme}`).click();
+    await expect(button(page, `Motyw: ${theme}`)).toHaveAttribute('aria-pressed', 'true');
+    await checkScreen(page);
+  }
+  await expect(page.getByLabel('Pierwsza drużyna')).toHaveAttribute('placeholder', 'Walizki');
+  await button(page, 'Rewizje do wygranej: 1').click();
+  await button(page, 'Rywale zgadują od rundy: 1').click();
+  await button(page, 'Liczenie punktów: Automatycznie').click();
+  await button(page, 'Zaczynamy').click();
+
+  await handOver(page, 'Podchodzi siatka Walizki');
+  await handOver(page, 'Podchodzi siatka Parasole');
+  await handOver(page, 'Podchodzi przemytnik Walizek');
+  await page.reload();
+  await button(page, 'Wróć do partii').click();
+  await expect(page.getByRole('region', { name: 'Parasole' })).toContainText('Konfiskaty');
+  await expect(page.getByText(/redakcj|informator|wpadk|przeciek/i)).toHaveCount(0);
+  await checkScreen(page);
+});
+
 test('można wybrać paczki haseł, a po partii ocenić hasła', async ({ page }) => {
   // Oceny z testów nie mogą trafić do wyników prawdziwych graczy.
   if (process.env.GAME_URL)

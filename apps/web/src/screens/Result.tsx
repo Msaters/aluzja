@@ -1,6 +1,6 @@
 import { type Draft, isComplete, rivalsGuess, TEAMS, type View } from '@przeciek/engine';
 import { codeText, text } from '../text';
-import { useTeamNames } from '../ui/teamNames';
+import { useTeamNames, useWording } from '../ui/theme';
 import { Button, Heading, ScoreCard, Screen, TeamLabel, ui } from '../ui/ui';
 import { type MarkAction, Marks, nextLabel } from './Marks';
 import s from './Result.module.css';
@@ -15,6 +15,7 @@ interface ResultProps {
 /** Wynik policzony z typów. Pomyłkę we wpisywaniu można tu poprawić. */
 export function Result({ view, send }: ResultProps) {
   const names = useTeamNames();
+  const words = useWording();
   const result = view.results.at(-1);
   return (
     <Screen>
@@ -30,6 +31,7 @@ export function Result({ view, send }: ResultProps) {
             <TeamLabel team={result.team} />
             <span className={s.code}>{result.code.join('-')}</span>
           </div>
+          {result.own && <p>{words.story(result.own === 'hit', result.rival === 'hit')}</p>}
           <Marks
             target={result.team}
             outcomes={result}

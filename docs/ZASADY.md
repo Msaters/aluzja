@@ -16,6 +16,21 @@ Motyw prasowy odróżnia grę od Decrypto, bo nie ma w nim szyfrantów, szpiegó
 | Odgadnięcie układu rywali  | Przeciek                       |
 | Błąd we własnej redakcji   | Wpadka                         |
 
+Słowa z tej tabeli to domyślny motyw. Przed grą gospodarz albo osoba zakładająca partię na jednym urządzeniu może wybrać inny. Motyw obowiązuje cały pokój, żeby wszyscy mówili tak samo. Zmienia nazwy drużyn i ich znaki, nazwy roli, plusa i minusa oraz opisy sytuacji. Temat, trop, układ i zasady są wszędzie te same. Własna nazwa drużyny ma pierwszeństwo przed nazwą z motywu.
+
+| Motyw            | Drużyny                       | Podpowiada | Plus      | Minus      |
+| ---------------- | ----------------------------- | ---------- | --------- | ---------- |
+| Przeciek         | Redakcje: Poranna i Wieczorna | Informator | Przeciek  | Wpadka     |
+| Trzy po trzy     | Ekipy: Trele i Morele         | Gawędziarz | Olśnienie | Gafa       |
+| Cynk             | Pracownie: Miedź i Kobalt     | Laborant   | Cynk      | Niewypał   |
+| Podsłuch         | Stacje: Szepty i Echa         | Nadawca    | Podsłuch  | Zakłócenie |
+| Zmowa            | Szajki: Lisy i Kruki          | Herszt     | Donos     | Wsypa      |
+| Na cztery wiatry | Załogi: Halny i Bryza         | Sternik    | Podmuch   | Mielizna   |
+| Gołębnik         | Gromady: Sroki i Gołębie      | Posłaniec  | List      | Zguba      |
+| Drugie dno       | Siatki: Walizki i Parasole    | Przemytnik | Rewizja   | Konfiskata |
+
+Wszystkie słowa motywów są w pliku `apps/web/src/themes.ts`.
+
 Pobieżne wyszukiwanie nie pokazało gry o tej nazwie. Przed publikacją trzeba jeszcze sprawdzić rejestry znaków towarowych i sklepy z aplikacjami.
 
 ## Zasady gry

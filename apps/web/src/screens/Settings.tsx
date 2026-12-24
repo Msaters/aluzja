@@ -11,11 +11,14 @@ import {
   tidy,
 } from '@przeciek/engine';
 import { useState } from 'react';
-import { teamNamesOf, text } from '../text';
+import { text } from '../text';
+import { teamNamesOf } from '../themes';
 import { LookSetting } from '../ui/LookSetting';
+import { GameTheme, useWording } from '../ui/theme';
 import { Button, Choice, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { PackSetting } from './PackSetting';
 import s from './Settings.module.css';
+import { ThemeSetting } from './ThemeSetting';
 
 const LIMITS = Array.from({ length: MAX_LIMIT - MIN_LIMIT + 1 }, (_, i) => MIN_LIMIT + i);
 
@@ -62,6 +65,7 @@ interface RulesFormProps {
 
 /** Zasady wybierane przed startem. Obowiązują całą partię i rewanże. */
 export function RulesForm({ rules, online = false, onChange }: RulesFormProps) {
+  const words = useWording();
   const change = (patch: Partial<Rules>) => onChange({ ...rules, ...patch });
   return (
     <>
@@ -69,7 +73,7 @@ export function RulesForm({ rules, online = false, onChange }: RulesFormProps) {
       {!online && (
         <Setting
           title={text.scoring}
-          note={text.scoringNotes[rules.scoring]}
+          note={words.scoringNotes[rules.scoring]}
           options={SCORING}
           show={(scoring) => text.scoringNames[scoring]}
           value={rules.scoring}
@@ -80,8 +84,8 @@ export function RulesForm({ rules, online = false, onChange }: RulesFormProps) {
         (['leaks', 'slips'] as const).map((kind) => (
           <Setting
             key={kind}
-            title={text.limit[kind]}
-            note={text.limitNote[kind]}
+            title={words.limit[kind]}
+            note={words.limitNote[kind]}
             options={LIMITS}
             value={rules[kind]}
             onPick={(n) => change({ [kind]: n })}
@@ -96,7 +100,7 @@ export function RulesForm({ rules, online = false, onChange }: RulesFormProps) {
       />
       {!online && (
         <Setting
-          title={text.informerSees}
+          title={words.informerSees}
           note={text.informerSeesNote}
           options={[true, false]}
           show={(numbersOnly) => (numbersOnly ? text.numbersOnly : text.numbersAndTopics)}
@@ -125,46 +129,49 @@ export function Settings({
 }: SettingsProps) {
   const [rules, setRules] = useState(initial);
   const [names, setNames] = useState(initialNames);
-  const defaults = teamNamesOf(NO_TEAM_NAMES);
+  const defaults = teamNamesOf(NO_TEAM_NAMES, rules.theme);
   const cleaned = {
     morning: tidy(names.morning ?? '') || null,
     evening: tidy(names.evening ?? '') || null,
   };
   const same = sameTeamNames(cleaned);
   return (
-    <Screen>
-      <Heading title={text.settingsTitle} />
-      <LookSetting />
-      <section className={ui.setting} aria-label={text.teamNames}>
-        <h2>{text.teamNames}</h2>
-        <p className={ui.muted}>{text.teamNamesNote}</p>
-        <div className={s.names}>
-          {TEAMS.map((team) => (
-            <label key={team} className={ui.field}>
-              {text.teamNameField[team]}
-              <input
-                value={names[team] ?? ''}
-                placeholder={defaults[team].name}
-                maxLength={MAX_NAME_LENGTH}
-                autoComplete="off"
-                onChange={(e) => setNames({ ...names, [team]: e.target.value })}
-              />
-            </label>
-          ))}
+    <GameTheme theme={rules.theme} teamNames={cleaned}>
+      <Screen>
+        <Heading title={text.settingsTitle} />
+        <LookSetting />
+        <ThemeSetting theme={rules.theme} onPick={(theme) => setRules({ ...rules, theme })} />
+        <section className={ui.setting} aria-label={text.teamNames}>
+          <h2>{text.teamNames}</h2>
+          <p className={ui.muted}>{text.teamNamesNote}</p>
+          <div className={s.names}>
+            {TEAMS.map((team) => (
+              <label key={team} className={ui.field}>
+                {text.teamNameField[team]}
+                <input
+                  value={names[team] ?? ''}
+                  placeholder={defaults[team].name}
+                  maxLength={MAX_NAME_LENGTH}
+                  autoComplete="off"
+                  onChange={(e) => setNames({ ...names, [team]: e.target.value })}
+                />
+              </label>
+            ))}
+          </div>
+          {same && (
+            <p className={ui.problem} role="alert">
+              {text.sameTeamNames}
+            </p>
+          )}
+        </section>
+        <RulesForm rules={rules} onChange={setRules} />
+        <div className={ui.actions}>
+          <Button disabled={same} onClick={() => onConfirm(rules, cleaned)}>
+            {confirmLabel}
+          </Button>
+          <LinkButton onClick={onBack}>{text.back}</LinkButton>
         </div>
-        {same && (
-          <p className={ui.problem} role="alert">
-            {text.sameTeamNames}
-          </p>
-        )}
-      </section>
-      <RulesForm rules={rules} onChange={setRules} />
-      <div className={ui.actions}>
-        <Button disabled={same} onClick={() => onConfirm(rules, cleaned)}>
-          {confirmLabel}
-        </Button>
-        <LinkButton onClick={onBack}>{text.back}</LinkButton>
-      </div>
-    </Screen>
+      </Screen>
+    </GameTheme>
   );
 }

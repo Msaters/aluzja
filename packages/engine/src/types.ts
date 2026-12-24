@@ -73,6 +73,19 @@ export interface Score {
  */
 export type Scoring = 'guesses' | 'marks' | 'none';
 
+/** Motywy, czyli zestawy słów: jak w grze nazywają się drużyny, plusy, minusy i role. */
+export const THEMES = [
+  'przeciek',
+  'trzy-po-trzy',
+  'cynk',
+  'podsluch',
+  'zmowa',
+  'wiatry',
+  'golebnik',
+  'drugie-dno',
+] as const;
+export type Theme = (typeof THEMES)[number];
+
 /** To, co wybiera się przed startem. */
 export interface Rules {
   /** Tryb online zawsze liczy z typów. */
@@ -87,6 +100,8 @@ export interface Rules {
   readonly numbersOnly: boolean;
   /** Z których paczek losuje się tematy. Zmiana w trakcie partii działa od następnej. */
   readonly packs: readonly Pack[];
+  /** Wspólny dla całego pokoju, żeby wszyscy mówili tymi samymi słowami. */
+  readonly theme: Theme;
 }
 
 /** Nazwy wymyślone przez graczy. `null` oznacza nazwę domyślną. */
