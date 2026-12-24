@@ -1,14 +1,20 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
   type Action,
+  canChat,
   createState,
   type ErrorCode,
   parseWords,
   reduce,
   type State,
+  TEAMS,
+  type Team,
+  tidy,
   viewFor,
 } from '@przeciek/engine';
 import {
+  CHAT_HISTORY,
+  type ChatMessage,
   CLOSE,
   type ClientMessage,
   PING,
@@ -23,19 +29,29 @@ import { MessageLimit } from './message-limit';
 import { random } from './random';
 
 /** Zmień nazwę, gdy zmieni się kształt zapisu: pokoje sprzed zmiany przestaną wtedy istnieć. */
-export const KEY = 'pokoj-1';
+export const KEY = 'pokoj-2';
+const CHAT_KEY = 'czat-1';
 /** Pokój znika po dobie bez żadnego ruchu. */
 export const ROOM_TTL_MS = 24 * 60 * 60 * 1000;
+/** Po takiej nieobecności informatora zastępuje następna osoba, bo czekają na niego wszyscy. */
+export const INFORMER_ABSENCE_MS = 30_000;
+/** Gospodarz ma więcej czasu, bo często wychodzi na chwilę wysłać zaproszenie. */
+export const HOST_ABSENCE_MS = 120_000;
 /** Osiem osób, każda z zapasem na drugą kartę i niedomknięte stare połączenie. */
 export const MAX_CONNECTIONS = 24;
 
 const words = parseWords(csv);
+
+type Chat = Readonly<Record<Team, readonly ChatMessage[]>>;
+const NO_CHAT: Chat = { morning: [], evening: [] };
 
 interface Saved {
   readonly state: State;
   /** Tajny token gracza i jego jawny identyfikator. */
   readonly tokens: ReadonlyMap<string, string>;
   readonly touchedAt: number;
+  /** Od kiedy gracz jest bez połączenia. */
+  readonly absentSince: ReadonlyMap<string, number>;
 }
 
 /**
@@ -45,19 +61,28 @@ interface Saved {
  */
 export class Room extends DurableObject<Env> {
   private saved: Saved | null;
+  private chat: Chat;
+  /** Ustawiony alarm. Po uśpieniu nieznany, więc najwyżej ustawimy go drugi raz. */
+  private alarmAt = Number.POSITIVE_INFINITY;
   private readonly limits = new WeakMap<WebSocket, MessageLimit>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
     this.saved = ctx.storage.kv.get<Saved>(KEY) ?? null;
-    if (this.saved) this.saved = this.withRealConnections(this.saved);
+    this.chat = ctx.storage.kv.get<Chat>(CHAT_KEY) ?? NO_CHAT;
+    this.fixConnections();
   }
 
   /** Zakłada pokój. Zwraca `false`, gdy kod jest już zajęty. */
   create(): boolean {
     if (this.saved) return false;
-    this.save({ state: createState(), tokens: new Map(), touchedAt: Date.now() });
+    this.save({
+      state: createState(),
+      tokens: new Map(),
+      touchedAt: Date.now(),
+      absentSince: new Map(),
+    });
     return true;
   }
 
@@ -102,13 +127,14 @@ export class Room extends DurableObject<Env> {
   }
 
   override async alarm(): Promise<void> {
-    if (!this.saved) return;
-    const { state, touchedAt } = this.saved;
+    this.alarmAt = Number.POSITIVE_INFINITY;
     const now = Date.now();
-    if (now >= touchedAt + ROOM_TTL_MS) return this.expire();
+    if (!this.saved || now >= this.saved.touchedAt + ROOM_TTL_MS) return this.expire();
+    this.replaceAbsent();
     // Alarm może przyjść drugi raz albo po ruchu, który przesunął termin.
-    if (state.deadline !== null && now >= state.deadline) this.act({ type: 'timeout' });
-    await this.ctx.storage.setAlarm(nextAlarm(this.saved));
+    const { deadline } = this.saved.state;
+    if (deadline !== null && now >= deadline) this.act({ type: 'timeout' });
+    this.scheduleAlarm();
   }
 
   private handle(ws: WebSocket, message: ClientMessage): ServerError | null {
@@ -117,6 +143,7 @@ export class Room extends DurableObject<Env> {
     if (message.type === 'join') return playerId ? 'not_allowed' : this.join(ws, message.name);
     if (message.type === 'resume') return playerId ? 'not_allowed' : this.resume(ws, message.token);
     if (!playerId) return 'not_joined';
+    if (message.type === 'chat') return this.say(playerId, message.text);
     const error = this.act({ ...message, id: playerId });
     if (!error && message.type === 'leave') this.closeAll(playerId, CLOSE.left);
     return error;
@@ -146,6 +173,50 @@ export class Room extends DurableObject<Env> {
     ws.serializeAttachment(playerId);
     send(ws, { type: 'joined', token });
     this.broadcast();
+    // Jeśli wcześniej nie miał kto przejąć roli nieobecnego, to teraz już jest.
+    this.replaceAbsent();
+    const team = this.teamOf(playerId);
+    if (team) send(ws, { type: 'chat', chat: this.chat[team] });
+  }
+
+  /** Czat widzi tylko własna redakcja, a o tym, kto może pisać, decyduje silnik. */
+  private say(playerId: string, rawText: string): ServerError | null {
+    const state = this.saved?.state;
+    const team = this.teamOf(playerId);
+    if (!state || !team || state.phase === 'lobby') return 'wrong_phase';
+    if (!canChat(state, playerId)) return 'not_allowed';
+    const text = tidy(rawText);
+    if (!text) return 'bad_message';
+    const id = (this.chat[team].at(-1)?.id ?? 0) + 1;
+    const messages = [...this.chat[team], { id, playerId, text }].slice(-CHAT_HISTORY);
+    this.saveChat({ ...this.chat, [team]: messages });
+    return null;
+  }
+
+  private saveChat(chat: Chat): void {
+    this.chat = chat;
+    this.ctx.storage.kv.put(CHAT_KEY, chat);
+    for (const ws of this.ctx.getWebSockets()) {
+      const team = this.teamOf(playerOf(ws));
+      if (team) send(ws, { type: 'chat', chat: chat[team] });
+    }
+  }
+
+  private teamOf(playerId: string | null): Team | undefined {
+    return this.saved?.state.players.find((p) => p.id === playerId)?.team;
+  }
+
+  /** Oddaje role tych, którzy zniknęli na dłużej. Odmowa silnika znaczy, że nie ma komu. */
+  private replaceAbsent(): void {
+    if (!this.saved) return;
+    const { state, absentSince } = this.saved;
+    const now = Date.now();
+    const gone = (id: string, limit: number) =>
+      now >= (absentSince.get(id) ?? Number.POSITIVE_INFINITY) + limit;
+    if (gone(state.hostId, HOST_ABSENCE_MS)) this.act({ type: 'replaceHost' });
+    for (const team of TEAMS)
+      if (gone(state.turns?.[team].informerId ?? '', INFORMER_ABSENCE_MS))
+        this.act({ type: 'replaceInformer', team });
   }
 
   private disconnected(ws: WebSocket): void {
@@ -166,17 +237,30 @@ export class Room extends DurableObject<Env> {
     const now = Date.now();
     const result = reduce(this.saved.state, action, { now, random, words });
     if (!result.ok) return result.error;
-    if (result.state !== this.saved.state)
-      this.save({ ...this.saved, state: result.state, touchedAt: now });
+    const before = this.saved.state;
+    if (result.state === before) return null;
+    this.save({ ...this.saved, state: result.state, touchedAt: now });
+    // Nowe tematy to nowa partia, więc stara rozmowa już do niej nie pasuje.
+    if (result.state.topics !== before.topics) this.saveChat(NO_CHAT);
     return null;
   }
 
-  private save(next: Saved): void {
-    const newDeadline = next.state.deadline !== (this.saved?.state.deadline ?? null);
-    // Bez terminu alarm już czeka na wygaśnięcie pokoju i sam przesunie się dalej.
-    if (!this.saved || newDeadline) this.ctx.storage.setAlarm(nextAlarm(next));
-    this.ctx.storage.kv.put(KEY, next);
-    this.saved = next;
+  private save(changed: Saved): void {
+    const absent = changed.state.players.filter((p) => !p.connected);
+    const now = Date.now();
+    const absentSince = new Map(absent.map((p) => [p.id, changed.absentSince.get(p.id) ?? now]));
+    this.saved = { ...changed, absentSince };
+    this.ctx.storage.kv.put(KEY, this.saved);
+    this.scheduleAlarm();
+  }
+
+  /** Późniejszy termin nie wymaga zmiany: wcześniejszy alarm sam przesunie się dalej. */
+  private scheduleAlarm(): void {
+    if (!this.saved) return;
+    const at = nextAlarm(this.saved);
+    if (at >= this.alarmAt) return;
+    this.alarmAt = at;
+    this.ctx.storage.setAlarm(at);
   }
 
   private broadcast(): void {
@@ -198,23 +282,38 @@ export class Room extends DurableObject<Env> {
   }
 
   /** Po restarcie serwera zapis może twierdzić, że ktoś jest połączony, choć już go nie ma. */
-  private withRealConnections(saved: Saved): Saved {
-    const players = saved.state.players.map((p) => ({
+  private fixConnections(): void {
+    if (!this.saved) return;
+    const { state } = this.saved;
+    const players = state.players.map((p) => ({
       ...p,
       connected: this.connectionsOf(p.id).length > 0,
     }));
-    return { ...saved, state: { ...saved.state, players } };
+    if (players.some((p, i) => p.connected !== state.players[i]?.connected))
+      this.save({ ...this.saved, state: { ...state, players } });
   }
 
   private async expire(): Promise<void> {
     this.saved = null;
+    this.chat = NO_CHAT;
     for (const ws of this.ctx.getWebSockets()) ws.close(CLOSE.roomExpired);
     await this.ctx.storage.deleteAll();
   }
 }
 
-const nextAlarm = ({ state, touchedAt }: Saved): number =>
-  state.deadline ?? touchedAt + ROOM_TTL_MS;
+/** Najbliższa chwila, w której pokój ma coś do zrobienia bez udziału graczy. */
+function nextAlarm({ state, touchedAt, absentSince }: Saved): number {
+  const now = Date.now();
+  const absences = [...absentSince.values()].flatMap((since) => [
+    since + INFORMER_ABSENCE_MS,
+    since + HOST_ABSENCE_MS,
+  ]);
+  return Math.min(
+    touchedAt + ROOM_TTL_MS,
+    state.deadline ?? Number.POSITIVE_INFINITY,
+    ...absences.filter((at) => at > now),
+  );
+}
 const playerOf = (ws: WebSocket): string | null => ws.deserializeAttachment();
 const isOpen = (ws: WebSocket): boolean => ws.readyState === WebSocket.OPEN;
 

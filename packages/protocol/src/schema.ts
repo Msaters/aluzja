@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ClientMessage } from './messages';
+import { type ClientMessage, MAX_CHAT_LENGTH } from './messages';
 
 /** Najdłuższy uczciwy komunikat, czyli cztery tematy z dogrywki, ma dużo poniżej 1 KB. */
 export const MAX_MESSAGE_LENGTH = 2_000;
@@ -7,13 +7,15 @@ export const MAX_MESSAGE_LENGTH = 2_000;
 const team = z.enum(['morning', 'evening']);
 const outcome = z.enum(['hit', 'miss']).nullable();
 /** Dokładne reguły sprawdza silnik i to on zwraca czytelny błąd. Tu odpadają tylko śmieci. */
-const text = z.string().max(200);
+const text = z.string().max(MAX_CHAT_LENGTH);
 const just = <T extends string>(type: T) => z.object({ type: z.literal(type) });
 
 const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('join'), name: text }),
   z.object({ type: z.literal('resume'), token: text }),
+  z.object({ type: z.literal('chat'), text }),
   just('leave'),
+  z.object({ type: z.literal('remove'), playerId: text }),
   z.object({ type: z.literal('switchTeam'), team }),
   z.object({ type: z.literal('setMode'), mode: z.enum(['online', 'live']) }),
   z.object({ type: z.literal('setTimer'), seconds: z.number().nullable() }),

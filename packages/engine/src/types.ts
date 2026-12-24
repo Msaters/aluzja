@@ -113,7 +113,9 @@ export type Action =
   | { type: 'setRules'; id: string; rules: Rules }
   | { type: 'start'; id: string }
   | { type: 'submitClues'; id: string; clues: readonly string[] }
+  | { type: 'remove'; id: string; playerId: string }
   | { type: 'replaceInformer'; team: Team }
+  | { type: 'replaceHost' }
   | { type: 'claimInformer'; id: string }
   | { type: 'select'; id: string; target: Team; slot: number; value: number | null }
   | { type: 'confirm'; id: string; target: Team }

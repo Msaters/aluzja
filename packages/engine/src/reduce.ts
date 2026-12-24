@@ -364,6 +364,8 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
     if (state.phase !== 'clues' || !state.turns) return fail('wrong_phase');
     if (state.turns[action.team].clues) return fail('not_allowed');
     const informerId = nextInformer(state, action.team);
+    // Zamiana ma sens tylko na kogoś, kto jest obecny.
+    if (!state.players.some((p) => p.id === informerId && p.connected)) return fail('not_allowed');
     if (!informerId || informerId === state.turns[action.team].informerId)
       return fail('not_allowed');
     const turns = { ...state.turns, [action.team]: newTurn(informerId, ctx.random) };
@@ -373,6 +375,11 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
       lastInformer: { ...state.lastInformer, [action.team]: informerId },
       deadline: deadlineAfter(state.timerSec, ctx.now),
     });
+  }
+
+  if (action.type === 'replaceHost') {
+    const heir = state.players.find((p) => p.connected && p.id !== state.hostId);
+    return heir ? ok({ ...state, hostId: heir.id }) : fail('not_allowed');
   }
 
   const player = state.players.find((p) => p.id === action.id);
@@ -395,6 +402,13 @@ export function reduce(state: State, action: Action, ctx: Context): Reduced {
       if (lobby) return ok(handOverHost({ ...state, players }));
       const heir = players.find((p) => p.connected);
       return ok({ ...state, players, hostId: isHost && heir ? heir.id : state.hostId });
+    }
+    case 'remove': {
+      // Zwalnia miejsce kogoś, kto zniknął bez wychodzenia. Obecnych nie da się wyrzucić.
+      if (!lobby) return fail('wrong_phase');
+      const absent = state.players.find((p) => p.id === action.playerId && !p.connected);
+      if (!isHost || !absent) return fail('not_allowed');
+      return ok({ ...state, players: state.players.filter((p) => p !== absent) });
     }
     case 'switchTeam': {
       if (!lobby) return fail('wrong_phase');

@@ -1,11 +1,7 @@
 import { evictDurableObject } from 'cloudflare:test';
 import { DEFAULT_RULES, type Team } from '@przeciek/engine';
 import { expect, it } from 'vitest';
-import { all, Client, lobby, roomOf, storedState, until } from './client';
-
-const teamOf = (clients: Client[], team: Team) => clients.filter((c) => c.v.team === team);
-const informerOf = (clients: Client[], team: Team) =>
-  clients.find((c) => c.v.turns?.[team].informerId === c.v.you) as Client;
+import { all, Client, informerOf, lobby, roomOf, storedState, teamOf, until } from './client';
 
 /** Zaznacza trzy cyfry i czeka, aż zobaczy je cała redakcja. */
 async function pick(clients: Client[], by: Client, target: Team, code: readonly number[]) {

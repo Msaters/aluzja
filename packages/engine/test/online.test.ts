@@ -80,6 +80,26 @@ describe('lobby', () => {
   });
 });
 
+describe('nieobecni', () => {
+  const absent = (id: string): Action => ({ type: 'setConnected', id, connected: false });
+
+  it('miejsce nieobecnego zwalnia tylko gospodarz i tylko w lobby', () => {
+    const remove = (playerId: string, id = 'a'): Action => ({ type: 'remove', id, playerId });
+    const s = play(lobby(ctx), ctx, absent('c'));
+    expect(errorOf(s, ctx, remove('b'))).toBe('not_allowed');
+    expect(errorOf(s, ctx, remove('c', 'b'))).toBe('not_allowed');
+    expect(play(s, ctx, remove('c')).players.map((p) => p.id)).toEqual(['a', 'b', 'd']);
+    expect(errorOf(play(start(), ctx, absent('c')), ctx, remove('c'))).toBe('wrong_phase');
+  });
+
+  it('gospodarza zastępuje pierwsza obecna osoba, o ile ktoś jest', () => {
+    const s = play(start(), ctx, absent('a'), absent('b'));
+    expect(play(s, ctx, { type: 'replaceHost' }).hostId).toBe('c');
+    const empty = play(s, ctx, absent('c'), absent('d'));
+    expect(errorOf(empty, ctx, { type: 'replaceHost' })).toBe('not_allowed');
+  });
+});
+
 describe('runda online', () => {
   it('w pierwszej rundzie rywale nie przechwytują', () => {
     const s = sendClues(start());

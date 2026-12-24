@@ -1,7 +1,8 @@
 import { runInDurableObject } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
-import type { State, View } from '@przeciek/engine';
+import type { State, Team, View } from '@przeciek/engine';
 import {
+  type ChatMessage,
   type ClientMessage,
   type CreatedRoom,
   PONG,
@@ -38,6 +39,7 @@ export class Client {
   readonly raw: string[] = [];
   readonly errors: ServerError[] = [];
   view: View | null = null;
+  chat: readonly ChatMessage[] = [];
   now = 0;
   token = '';
   closed: number | null = null;
@@ -49,6 +51,7 @@ export class Client {
       if (data === PONG) return;
       const message: ServerMessage = JSON.parse(String(data));
       if (message.type === 'joined') this.token = message.token;
+      if (message.type === 'chat') this.chat = message.chat;
       if (message.type === 'error') this.errors.push(message.error);
       if (message.type === 'view') {
         this.view = message.view;
@@ -112,6 +115,12 @@ export async function until(condition: () => boolean): Promise<void> {
 
 export const all = (clients: readonly Client[], condition: (view: View) => boolean) =>
   until(() => clients.every((c) => c.view !== null && condition(c.view)));
+
+/** Osoby redakcji i jej informator, widziane z ich własnych połączeń. */
+export const teamOf = (clients: readonly Client[], team: Team) =>
+  clients.filter((c) => c.v.team === team);
+export const informerOf = (clients: readonly Client[], team: Team) =>
+  clients.find((c) => c.v.turns?.[team].informerId === c.v.you) as Client;
 
 /** Poranna: 1. i 3. osoba, Wieczorna: 2. i 4. Gospodarzem jest pierwsza. */
 export async function lobby(names = ['Ola', 'Jan', 'Ewa', 'Piotr']) {

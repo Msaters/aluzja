@@ -34,6 +34,8 @@ function randomAction(s: State, random: () => number, step: number): Action {
     () => ({ type: 'guessTopics', id, topics: [of(words).word, of(words).word, 'x', 'y'] }),
     () => ({ type: 'setConnected', id, connected: random() > 0.3 }),
     () => ({ type: 'replaceInformer', team: target }),
+    () => ({ type: 'replaceHost' }),
+    () => ({ type: 'remove', id, playerId: of(s.players).id }),
     () => (random() < 0.15 ? { type: 'timeout' } : { type: 'next', id }),
   ])();
 }
