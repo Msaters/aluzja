@@ -40,7 +40,7 @@ Zależność od Cloudflare ograniczamy tak, że zasady gry leżą w osobnym paki
 
 Na start 0 zł. [Darmowy plan](https://developers.cloudflare.com/durable-objects/platform/pricing/) daje dziennie 100 000 żądań, 13 000 GB-s pracy i 100 000 zapisanych wierszy. Pliki strony są [bezpłatne i bez limitu](https://developers.cloudflare.com/workers/platform/pricing/).
 
-Najciaśniejszy będzie limit zapisów. Przy około 200 zapisach na partię wystarczy na mniej więcej 500 partii dziennie. To szacunek, który sprawdzimy w etapie 7. Po przekroczeniu limitu gra przestaje działać do północy UTC, a płatny plan kosztuje od 5 USD miesięcznie.
+Najciaśniejszy będzie limit zapisów. Przy około 200 zapisach na partię wystarczy na mniej więcej 500 partii dziennie. To szacunek, który sprawdzimy w etapie 8. Po przekroczeniu limitu gra przestaje działać do północy UTC, a płatny plan kosztuje od 5 USD miesięcznie.
 
 ## 2. Architektura
 
@@ -88,6 +88,25 @@ Gospodarz wybiera go w lobby. Wystarczy jeden telefon na redakcję, ale każdy m
 
 W tym trybie nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony. Losowanie, liczenie wyniku i ukrywanie sekretów to ten sam kod co w trybie online.
 
+#### Jedno urządzenie dla wszystkich
+
+Na starcie można wybrać grę na jednym telefonie, tablecie lub laptopie. Leży na środku, a gracze podchodzą do niego po kolei. Nie trzeba zakładać pokoju, podawać imion ani mieć internetu po otwarciu strony.
+
+| Krok              | Co widać na urządzeniu                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Losowanie tematów | „Podchodzi Redakcja Poranna”. Tematy widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Wieczorną                   |
+| Początek rundy    | „Podchodzi informator Porannej”, a po nim informator Wieczornej. Każdy przytrzymuje przycisk, zapamiętuje swój układ, np. 4-2-1, i zasłania ekran |
+| Rozmowa           | Ekran wspólny: numer rundy, wynik i przycisk do ponownego podejrzenia własnych tematów                                                            |
+| Odsłonięcie       | Układy obu redakcji dla wszystkich, przecieki i wpadki dopisywane jednym dotknięciem                                                              |
+
+Trzy zabezpieczenia przed podejrzeniem:
+
+- Między osobami zawsze jest ekran zasłaniający, który mówi, kto ma podejść.
+- Sekret znika po puszczeniu przycisku oraz gdy strona traci fokus lub gaśnie ekran.
+- Informator może wrócić do swojego układu, dopóki nie zostanie odsłonięty, ale najpierw musi potwierdzić, z której jest redakcji.
+
+Partia zapisuje się w przeglądarce, więc przypadkowe odświeżenie strony jej nie kasuje.
+
 ### Komunikaty
 
 | Kierunek       | Komunikaty                                                                                                                                                                           |
@@ -103,7 +122,7 @@ Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jes
 
 - [x] Monorepo na npm workspaces, TypeScript, Biome
 - [x] Pusta strona i serwer uruchamiane jednym poleceniem `npm run dev`
-- [ ] GitHub Actions: typy, lint i testy
+- [x] GitHub Actions: typy, lint i testy
 
 **Gotowe, gdy** świeżo pobrany kod rusza po `npm install` i `npm run dev`, a testy na GitHubie są zielone.
 
@@ -118,7 +137,21 @@ Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jes
 
 **Gotowe, gdy** testy pokrywają każdą regułę z opisu zasad, a tysiące losowych partii kończą się bez błędu.
 
-### Etap 2. Serwer pokoju
+### Etap 2. Tryb na żywo na jednym urządzeniu: pierwsza grywalna wersja
+
+- [ ] Wspólne elementy: przycisk, karta, wybór cyfry, wynik, odsłanianie przez przytrzymanie
+- [ ] Start z wyborem „Jedno urządzenie”
+- [ ] Podchodzenie po tematy: Poranna, potem Wieczorna
+- [ ] Podchodzenie informatorów po układy w każdej rundzie
+- [ ] Ekran wspólny, odsłonięcie, wynik, dogrywka i rewanż
+- [ ] Zapis partii w przeglądarce i działanie bez internetu
+- [ ] Ekran nie gaśnie w trakcie partii, jeśli przeglądarka na to pozwala
+
+**Gotowe, gdy** grupa z jednym telefonem i kartkami rozegra całą partię bez podejrzenia cudzych sekretów.
+
+Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a sprawdza w praktyce hasła i losowanie.
+
+### Etap 3. Serwer pokoju
 
 - [ ] Tworzenie pokoju i dołączanie kodem
 - [ ] Durable Object z zapisem stanu po każdej akcji
@@ -128,19 +161,15 @@ Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jes
 
 **Gotowe, gdy** test rozgrywa partię przez prawdziwe połączenia WebSocket, także z rozłączeniem i restartem obiektu w trakcie.
 
-### Etap 3. Tryb na żywo: pierwsza grywalna wersja
+### Etap 4. Tryb na żywo na kilku telefonach
 
-- [ ] Wspólne elementy: przycisk, karta, pole, wybór cyfry, wynik
-- [ ] Start i lobby z linkiem do wysłania i wyborem trybu
-- [ ] Tematy redakcji i układ informatora, zasłonięte do czasu przytrzymania
-- [ ] Nieobowiązkowe typy, odsłonięcie, wynik i kolejna runda
-- [ ] Ekran nie gaśnie w trakcie partii, jeśli przeglądarka na to pozwala
+- [ ] Lobby z kodem, linkiem do wysłania i wyborem trybu
+- [ ] Tematy redakcji i układ informatora na własnych telefonach
+- [ ] Nieobowiązkowe typy, wspólne odsłonięcie, wynik i kolejna runda
 
 **Gotowe, gdy** dwie redakcje z dwoma telefonami i kartkami rozegrają całą partię.
 
-Ten tryb idzie pierwszy, bo ma mniej ekranów, a sprawdza w praktyce hasła, losowanie i pokoje.
-
-### Etap 4. Ekrany trybu online
+### Etap 5. Ekrany trybu online
 
 - [ ] Tropy, typowanie, przechwytywanie i odsłonięcie
 - [ ] Narada redakcji (czat), dogrywka i koniec gry
@@ -149,7 +178,7 @@ Ten tryb idzie pierwszy, bo ma mniej ekranów, a sprawdza w praktyce hasła, los
 
 **Gotowe, gdy** całą partię da się rozegrać ręcznie na telefonie i komputerze.
 
-### Etap 5. Odporność
+### Etap 6. Odporność
 
 - [ ] Ponowne łączenie z widocznym stanem połączenia
 - [ ] Zastępstwo za informatora nieobecnego ponad 30 sekund
@@ -158,15 +187,15 @@ Ten tryb idzie pierwszy, bo ma mniej ekranów, a sprawdza w praktyce hasła, los
 
 **Gotowe, gdy** partia przetrwa odświeżenie strony, wygaszenie telefonu i wyjście gospodarza.
 
-### Etap 6. Testy całości
+### Etap 7. Testy całości
 
-- [ ] Playwright: pełna partia w obu trybach, w 4 przeglądarkach naraz, w Chromium, Firefoksie i WebKicie
+- [ ] Playwright: pełna partia na jednym urządzeniu oraz w obu trybach sieciowych, w 4 przeglądarkach naraz, w Chromium, Firefoksie i WebKicie
 - [ ] Obsługa klawiaturą, kontrast, czytniki ekranu
 - [ ] Szerokości od 360 px do dużego monitora
 
 **Gotowe, gdy** testy przechodzą na GitHubie i nie ma znanych błędów blokujących grę.
 
-### Etap 7. Wersja testowa w internecie
+### Etap 8. Wersja testowa w internecie
 
 - [ ] Wdrożenie na darmowy adres `workers.dev`
 - [ ] Partia próbna ze znajomymi na różnych urządzeniach
@@ -175,7 +204,7 @@ Ten tryb idzie pierwszy, bo ma mniej ekranów, a sprawdza w praktyce hasła, los
 
 **Gotowe, gdy** co najmniej jedna prawdziwa partia 4–8 osób skończy się bez pomocy z naszej strony.
 
-Etapy idą po kolei. Wersję z etapu 3 można wdrożyć od razu na próbę, bez czekania na tryb online.
+Etapy idą po kolei. Wersję z etapu 2 można wypróbować od razu, bez czekania na serwer i tryb online.
 
 ## 4. Ryzyka
 
@@ -185,12 +214,11 @@ Etapy idą po kolei. Wersję z etapu 3 można wdrożyć od razu na próbę, bez 
 | Zerwane połączenia na telefonach               | Zapis stanu, automatyczny powrót, zastępstwo informatora                                 |
 | Zgadywanie kodów pokojów                       | Losowe kody z dużą liczbą kombinacji i limit prób                                        |
 | Podobieństwo do Decrypto                       | Własna nazwa, motyw, hasła, teksty i grafika; przed zarabianiem konsultacja z prawnikiem |
-| Wyczerpanie darmowego limitu                   | Pomiar w etapie 7 i jasny komunikat dla graczy                                           |
+| Wyczerpanie darmowego limitu                   | Pomiar w etapie 8 i jasny komunikat dla graczy                                           |
 
 ## 5. Co będzie potrzebne od Ciebie
 
-- **Przed etapem 0:** puste prywatne repozytorium na GitHubie z dostępem dla Claude.
-- **Przed etapem 7:** darmowe konto Cloudflare.
+- **Przed etapem 8:** darmowe konto Cloudflare.
 - **Przed aplikacją na iPhone'a:** dostęp do komputera z macOS albo budowanie w chmurze, bo [narzędzia Apple działają tylko na macOS](https://v2.tauri.app/start/prerequisites/).
 
 ## 6. Ustalone reguły
@@ -201,3 +229,4 @@ Potwierdzone 24 grudnia 2026:
 2. **Informator a przechwytywanie:** może pomagać w przechwytywaniu układu rywali, ale nie pisze na czacie, dopóki jego własny układ jest tajny.
 3. **Kod pokoju:** 6 losowych znaków bez mylących się par, takich jak O i 0.
 4. **Tryb na żywo:** aplikacja losuje tematy i układy, zaznaczanie typów jest nieobowiązkowe, a tropy i narady odbywają się na głos i na kartce.
+5. **Jedno urządzenie:** w trybie na żywo cała grupa może grać na jednym telefonie, do którego gracze podchodzą po kolei po tematy i układy.

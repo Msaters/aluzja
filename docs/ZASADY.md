@@ -69,6 +69,16 @@ Tryb na żywo jest dla osób siedzących razem: aplikacja losuje, a gra toczy si
 
 Zasady wygranej są te same co w trybie online. Nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony.
 
+### Jedno urządzenie
+
+Cała grupa może grać na jednym telefonie, tablecie lub laptopie, do którego gracze podchodzą po kolei.
+
+1. Najpierw podchodzi Redakcja Poranna i sprawdza swoje 4 tematy, potem robi to Wieczorna.
+2. Na początku każdej rundy podchodzi informator Porannej, a po nim informator Wieczornej. Każdy widzi tylko swój układ.
+3. Sekret widać wyłącznie podczas przytrzymania przycisku. Między osobami ekran jest zasłonięty i mówi, kto ma podejść.
+4. W trakcie rundy redakcja może jeszcze raz podejrzeć swoje tematy.
+5. Po rozmowie gra odsłania oba układy, a gracze dopisują przecieki i wpadki.
+
 ## Ekrany i przebieg rozgrywki
 
 Pełna partia mieści się w siedmiu ekranach, pokazanych na [szkicach](https://claude.ai/artifact/7qZCHogWndJepTbQh1vjQ5).
