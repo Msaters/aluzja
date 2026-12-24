@@ -266,6 +266,8 @@ test('drużyna wymyśla własną nazwę i widzą ją obie strony', async ({ brow
 
 test('start, zasady i dołączanie są czytelne na każdej szerokości', async ({ page }) => {
   await page.goto('/');
+  // Przetłumaczone hasła i tropy każdy widziałby inaczej.
+  await expect(page.locator('html')).toHaveAttribute('translate', 'no');
   await checkScreen(page);
   await button(page, 'Grasz pierwszy raz? Zasady w skrócie').click();
   const rules = page.getByRole('dialog', { name: 'Zasady w skrócie' });
