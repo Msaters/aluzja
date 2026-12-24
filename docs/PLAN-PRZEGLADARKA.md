@@ -18,7 +18,7 @@ Cel: 4–8 osób wchodzi z telefonu lub komputera na stronę, dołącza do jedne
 | Zapis stanu   | SQLite wbudowany w Durable Object                   | Partia przetrwa restart serwera; osobna baza nie jest potrzebna                                 |
 | Testy         | Vitest 4.1, Playwright 1.66                         | Zasady testowane bez przeglądarki, pełna partia w kilku przeglądarkach naraz                    |
 | Jakość kodu   | Biome 2.6                                           | Formatowanie i lint w jednym narzędziu                                                          |
-| Automatyzacja | GitHub Actions                                      | Testy przy każdej zmianie                                                                       |
+| Automatyzacja | GitHub Actions                                      | Testy w pull requestach                                                                         |
 
 Trzy wybory wersji są celowe:
 

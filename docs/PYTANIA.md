@@ -25,6 +25,6 @@ Stan na 24 grudnia 2026.
 
 ## Pytania
 
-4. **Czy na GitHubie albo w Cloudflare masz podpiętą kartę?** Testy korzystają z [darmowej puli GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions), około 2000 minut miesięcznie. Bez karty po wyczerpaniu puli testy po prostu staną. Jeśli karta jest, ustaw w Settings → Billing budżet Actions na 0 $.
+4. **Czy na GitHubie masz podpiętą kartę?** Sprawdzisz to w [Payment information](https://github.com/settings/billing/payment_information). Bez karty nic nie da się naliczyć: po zużyciu [darmowych 12 USD](https://docs.github.com/en/billing/concepts/product-billing/github-actions) testy po prostu staną do pierwszego dnia miesiąca. Jeśli karta jest, ustaw w [Budgets](https://github.com/settings/billing/budgets) budżet Actions na 0 USD.
 5. **Kto przechodzi dalej po odsłonięciu układu?** Teraz gospodarz, a gdy nic nie kliknie, zegar po 15 sekundach. Pasuje?
 6. **Czy wyłączyć próbne budowanie innych gałęzi?** Daje tylko czerwony znaczek na GitHubie. Wyłącza się to w projekcie `przeciek`: Settings → Build → Branch control, odznacz „Enable Preview Builds”.
