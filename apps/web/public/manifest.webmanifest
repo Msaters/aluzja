@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Przeciek",
-  "short_name": "Przeciek",
-  "description": "Drużynowa gra słowna dla dwóch redakcji",
+  "name": "Aluzja",
+  "short_name": "Aluzja",
+  "description": "Drużynowa gra słowna dla dwóch drużyn",
   "lang": "pl",
   "start_url": "/",
   "scope": "/",

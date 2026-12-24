@@ -1,4 +1,4 @@
-# Przeciek: plan budowy wersji przeglądarkowej
+# Aluzja: plan budowy wersji przeglądarkowej
 
 Stan na 24 grudnia 2026.
 
@@ -60,32 +60,32 @@ przeciek/
 Trzy zasady, których trzymamy się wszędzie:
 
 1. **Decyduje serwer.** Przeglądarka wysyła tylko zamiar, np. „zatwierdzam 4-2-1”. Serwer sprawdza, czy wolno, i zmienia stan.
-2. **Tajne dane nie opuszczają serwera.** Funkcja `viewFor(stan, gracz)` buduje osobny widok dla każdego. Tematów rywali ani cudzego układu nie ma nawet w danych, które można podejrzeć w przeglądarce.
+2. **Tajne dane nie opuszczają serwera.** Funkcja `viewFor(stan, gracz)` buduje osobny widok dla każdego. Haseł rywali ani cudzego układu nie ma nawet w danych, które można podejrzeć w przeglądarce.
 3. **Silnik jest przewidywalny.** `reduce(stan, akcja)` dostaje losowość i czas z zewnątrz, więc każdą sytuację da się odtworzyć w teście.
 
 ### Przebieg partii online
 
-| Faza                               | Kto działa                                                       | Przejście dalej                                              |
-| ---------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |
-| `lobby`                            | Wszyscy wybierają redakcję                                       | Gospodarz startuje; w każdej redakcji są co najmniej 2 osoby |
-| `clues`                            | Obaj informatorzy piszą tropy                                    | Oba zestawy wysłane albo koniec czasu                        |
-| `guess` (Poranna, potem Wieczorna) | Redakcja typuje swój układ, a od 2. rundy rywale go przechwytują | Oba typy zatwierdzone albo koniec czasu                      |
-| `reveal`                           | Wszyscy widzą układ i wynik                                      | Gospodarz klika „Dalej” albo mija 15 sekund                  |
-| `tiebreak`                         | Każda redakcja zgaduje tematy rywali                             | Tylko przy remisie punktowym                                 |
-| `finished`                         | Wynik i odsłonięte tematy                                        | Rewanż albo powrót do lobby                                  |
+| Faza                                 | Kto działa                                                      | Przejście dalej                                              |
+| ------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------ |
+| `lobby`                              | Wszyscy wybierają drużynę                                       | Gospodarz startuje; w każdej drużynie są co najmniej 2 osoby |
+| `clues`                              | Obaj podpowiadający piszą tropy                                 | Oba zestawy wysłane albo koniec czasu                        |
+| `guess` (Drużyna A, potem Drużyna B) | Drużyna typuje swój układ, a od 2. rundy rywale go przechwytują | Oba typy zatwierdzone albo koniec czasu                      |
+| `reveal`                             | Wszyscy widzą układ i wynik                                     | Gospodarz klika „Dalej” albo mija 15 sekund                  |
+| `tiebreak`                           | Każda drużyna zgaduje hasła rywali                              | Tylko przy remisie punktowym                                 |
+| `finished`                           | Wynik i odsłonięte hasła                                        | Rewanż albo powrót do lobby                                  |
 
 ### Tryb na żywo
 
-Gospodarz wybiera go w lobby. Wystarczy jeden telefon na redakcję, ale każdy może dołączyć własnym.
+Gospodarz wybiera go w lobby. Wystarczy jeden telefon na drużynę, ale każdy może dołączyć własnym.
 
-| Krok       | Co robi aplikacja                                                                                                           | Co robią ludzie                                                                         |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Start      | Losuje po 4 tematy i pokazuje je tylko właściwej redakcji                                                                   | Zapisują je albo zaglądają do telefonu                                                  |
-| Tura       | Losuje układ jednej redakcji, np. 4-2-1; widzi go tylko osoba, która zgłosi się jako informator, po przytrzymaniu przycisku | Informator mówi tropy na głos, reszta notuje i rozmawia                                 |
-| Zgadywanie | Przy automatycznym liczeniu przyjmuje typ od każdej redakcji osobno, a potem odsłania układ i przyznaje punkty              | Obie redakcje ustalają odpowiedź między sobą; rywale dopiero od 2. rundy                |
-| Wynik      | Przy ręcznym liczeniu niczego nie odsłania i czeka na zaznaczenie                                                           | Informator mówi prawdziwy układ, a przeciek albo wpadkę zaznacza się jednym dotknięciem |
-| Zmiana     | Dopiero teraz losuje układ drugiej redakcji, a po jej turze zaczyna nową rundę                                              | Zamieniają się rolami                                                                   |
-| Koniec     | Pilnuje ustawionej liczby przecieków i wpadek oraz 8 rund, potem odsłania tematy                                            | Mogą zagrać rewanż                                                                      |
+| Krok       | Co robi aplikacja                                                                                                              | Co robią ludzie                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Start      | Losuje po 4 hasła i pokazuje je tylko właściwej drużynie                                                                       | Zapisują je albo zaglądają do telefonu                                                        |
+| Tura       | Losuje układ jednej drużyny, np. 4-2-1; widzi go tylko osoba, która zgłosi się jako podpowiadający, po przytrzymaniu przycisku | Podpowiadający mówi tropy na głos, reszta notuje i rozmawia                                   |
+| Zgadywanie | Przy automatycznym liczeniu przyjmuje typ od każdej drużyny osobno, a potem odsłania układ i przyznaje punkty                  | Obie drużyny ustalają odpowiedź między sobą; rywale dopiero od 2. rundy                       |
+| Wynik      | Przy ręcznym liczeniu niczego nie odsłania i czeka na zaznaczenie                                                              | Podpowiadający mówi prawdziwy układ, a trafienie albo pomyłkę zaznacza się jednym dotknięciem |
+| Zmiana     | Dopiero teraz losuje układ drugiej drużyny, a po jej turze zaczyna nową rundę                                                  | Zamieniają się rolami                                                                         |
+| Koniec     | Pilnuje ustawionej liczby trafień i pomyłek oraz 8 rund, potem odsłania hasła                                                  | Mogą zagrać rewanż                                                                            |
 
 W tym trybie nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony. Losowanie, liczenie wyniku i ukrywanie sekretów to ten sam kod co w trybie online.
 
@@ -93,19 +93,19 @@ W tym trybie nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wy�
 
 Na starcie można wybrać grę na jednym telefonie, tablecie lub laptopie. Leży na środku, a gracze podchodzą do niego po kolei. Nie trzeba zakładać pokoju, podawać imion ani mieć internetu po otwarciu strony.
 
-| Krok              | Co widać na urządzeniu                                                                                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ustawienia        | Przed startem i w trakcie partii: sposób liczenia punktów, ile przecieków wygrywa i ile wpadek przegrywa, od 1 do 5, domyślnie po 2, od której rundy zgadują rywale i czy informator widzi tylko numery |
-| Losowanie tematów | „Podchodzi Redakcja Poranna”. Tematy widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Wieczorną                                                                         |
-| Początek tury     | „Podchodzi informator Porannej”. Przytrzymuje przycisk, zapamiętuje swój układ, np. 4-2-1, i zasłania ekran                                                                                             |
-| Rozmowa           | Ekran wspólny: numer rundy, punkty, przyciski do ponownego podejrzenia tematów i układu oraz ustawienia                                                                                                 |
-| Wynik             | Na tym samym ekranie zaznacza się wpadkę i przeciek. Tylko przy automatycznym liczeniu aplikacja odsłania układ i porównuje z nim typy. Potem taka sama tura Wieczornej                                 |
+| Krok            | Co widać na urządzeniu                                                                                                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ustawienia      | Przed startem i w trakcie partii: sposób liczenia punktów, ile trafień wygrywa i ile pomyłek przegrywa, od 1 do 5, domyślnie po 2, od której rundy zgadują rywale i czy podpowiadający widzi tylko numery |
+| Losowanie haseł | „Podchodzi drużyna A”. Hasła widać tylko podczas przytrzymania przycisku. Potem ekran zasłania się i zaprasza Drużynę B                                                                                   |
+| Początek tury   | „Podchodzi podpowiadający drużyny A”. Przytrzymuje przycisk, zapamiętuje swój układ, np. 4-2-1, i zasłania ekran                                                                                          |
+| Rozmowa         | Ekran wspólny: numer rundy, punkty, przyciski do ponownego podejrzenia haseł i układu oraz ustawienia                                                                                                     |
+| Wynik           | Na tym samym ekranie zaznacza się pomyłkę i trafienie. Tylko przy automatycznym liczeniu aplikacja odsłania układ i porównuje z nim typy. Potem taka sama tura Drużyny B                                  |
 
 Trzy zabezpieczenia przed podejrzeniem:
 
 - Między osobami zawsze jest ekran zasłaniający, który mówi, kto ma podejść.
 - Sekret znika po puszczeniu przycisku oraz gdy strona traci fokus lub gaśnie ekran.
-- Informator może wrócić do swojego układu aż do końca tury, ale najpierw musi potwierdzić, z której jest redakcji.
+- Podpowiadający może wrócić do swojego układu aż do końca tury, ale najpierw musi potwierdzić, z której jest drużyny.
 
 Partia zapisuje się w przeglądarce, więc przypadkowe odświeżenie strony jej nie kasuje.
 
@@ -130,9 +130,9 @@ Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jes
 
 ### Etap 1. Silnik zasad
 
-- [x] Losowanie tematów (różne kategorie w redakcji) i układów
-- [x] Sprawdzanie tropów: puste, powtórzone, równe własnemu tematowi
-- [x] Rozliczanie wpadek i przecieków, brak przechwytywania w 1. rundzie
+- [x] Losowanie haseł (różne kategorie w drużynie) i układów
+- [x] Sprawdzanie tropów: puste, powtórzone, równe własnemu hasłu
+- [x] Rozliczanie pomyłek i trafień, brak przechwytywania w 1. rundzie
 - [x] Koniec gry, limit 8 rund, punkty i dogrywka
 - [x] Tryb na żywo: losowanie, typy nieobowiązkowe, ręczne dopisywanie i cofanie wyniku
 - [x] `viewFor` z testem, że żaden widok nie zawiera cudzych sekretów
@@ -143,9 +143,9 @@ Serwer po każdej zmianie wysyła cały widok zamiast samych różnic. Widok jes
 
 - [x] Wspólne elementy: przycisk, karta, wybór cyfry, wynik, odsłanianie przez przytrzymanie
 - [x] Start z wyborem „Jedno urządzenie”
-- [x] Podchodzenie po tematy: Poranna, potem Wieczorna
-- [x] Pełna tura Porannej, a dopiero po niej tura Wieczornej
-- [x] Ustawienia przed grą i w jej trakcie: sposób liczenia punktów, ile przecieków wygrywa, ile wpadek przegrywa, od której rundy zgadują rywale i co widzi informator
+- [x] Podchodzenie po hasła: Drużyna A, potem Drużyna B
+- [x] Pełna tura Drużyny A, a dopiero po niej tura Drużyny B
+- [x] Ustawienia przed grą i w jej trakcie: sposób liczenia punktów, ile trafień wygrywa, ile pomyłek przegrywa, od której rundy zgadują rywale i co widzi podpowiadający
 - [x] Ekran wspólny z zaznaczaniem wyniku, dogrywka i rewanż
 - [x] Zapis partii w przeglądarce i działanie bez internetu po otwarciu strony
 - [x] Ekran nie gaśnie w trakcie partii, jeśli przeglądarka na to pozwala
@@ -167,22 +167,22 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 
 ### Etap 4. Tryb na żywo na kilku telefonach
 
-- [x] Lobby z kodem, linkiem do wysłania, podziałem na redakcje i ustawieniami
+- [x] Lobby z kodem, linkiem do wysłania, podziałem na drużyny i ustawieniami
 - [x] Token zapamiętany w przeglądarce i samoczynny powrót do pokoju
-- [x] Tematy redakcji i układ informatora na własnych telefonach
+- [x] Hasła drużyny i układ podpowiadającego na własnych telefonach
 - [x] Trzy sposoby liczenia punktów i kolejna runda
 - [ ] Próba na prawdziwych telefonach
 
-**Gotowe, gdy** dwie redakcje z dwoma telefonami i kartkami rozegrają całą partię.
+**Gotowe, gdy** dwie drużyny z dwoma telefonami i kartkami rozegrają całą partię.
 
 ### Etap 5. Ekrany trybu online
 
 - [x] Wybór trybu i limitu czasu w lobby
 - [x] Tropy, typowanie, przechwytywanie i odsłonięcie
-- [x] Narada redakcji (czat), dogrywka i koniec gry
+- [x] Narada drużyny (czat), dogrywka i koniec gry
 - [x] „Zasady w skrócie” na stronie startowej, przy dołączaniu i w lobby
 - [x] Własne nazwy drużyn we wszystkich trybach
-- [x] Dziennik jak na papierowej karcie: tropy obu redakcji, nasz typ, prawdziwy numer oraz plusy i minusy
+- [x] Dziennik jak na papierowej karcie: tropy obu drużyn, nasz typ, prawdziwy numer oraz plusy i minusy
 - [x] Teksty w jednym pliku, żeby później łatwo dodać angielski
 
 **Gotowe, gdy** całą partię da się rozegrać ręcznie na telefonie i komputerze.
@@ -190,7 +190,7 @@ Ta wersja idzie pierwsza, bo nie potrzebuje serwera ani konta Cloudflare, a spra
 ### Etap 6. Odporność
 
 - [x] Ponowne łączenie z widocznym stanem połączenia
-- [x] Zastępstwo za informatora nieobecnego ponad 30 sekund
+- [x] Zastępstwo za podpowiadającego nieobecnego ponad 30 sekund
 - [x] Przekazanie roli gospodarza, gdy wyjdzie z pokoju albo nie ma go 2 minuty
 - [x] Zwalnianie w lobby miejsca osoby, która zniknęła
 
@@ -234,7 +234,7 @@ Etapy idą po kolei, tylko wdrożenie z etapu 8 zrobiliśmy wcześniej, żeby sp
 | Ryzyko                                         | Co robimy                                                                                |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Podejrzenie haseł przez narzędzia przeglądarki | Osobne widoki po stronie serwera i test na wycieki                                       |
-| Zerwane połączenia na telefonach               | Zapis stanu, automatyczny powrót, zastępstwo informatora                                 |
+| Zerwane połączenia na telefonach               | Zapis stanu, automatyczny powrót, zastępstwo podpowiadającego                            |
 | Zgadywanie kodów pokojów                       | Losowe kody z dużą liczbą kombinacji i limit prób                                        |
 | Podobieństwo do Decrypto                       | Własna nazwa, motyw, hasła, teksty i grafika; przed zarabianiem konsultacja z prawnikiem |
 | Wyczerpanie darmowego limitu                   | Pomiar w etapie 8 i jasny komunikat dla graczy                                           |
@@ -248,15 +248,15 @@ Etapy idą po kolei, tylko wdrożenie z etapu 8 zrobiliśmy wcześniej, żeby sp
 
 Potwierdzone 24 grudnia 2026:
 
-1. **Typ redakcji:** wszyscy typujący widzą wspólny wybór na żywo, a zatwierdzić może każdy z nich.
-2. **Informator a przechwytywanie:** może pomagać w przechwytywaniu układu rywali, ale nie pisze na czacie, dopóki jego własny układ jest tajny.
+1. **Typ drużyny:** wszyscy typujący widzą wspólny wybór na żywo, a zatwierdzić może każdy z nich.
+2. **Podpowiadający a przechwytywanie:** może pomagać w przechwytywaniu układu rywali, ale nie pisze na czacie, dopóki jego własny układ jest tajny.
 3. **Kod pokoju:** 6 losowych znaków bez mylących się par, takich jak O i 0.
-4. **Tryb na żywo:** aplikacja losuje tematy i układy, a tropy i narady odbywają się na głos i na kartce.
-5. **Jedno urządzenie:** w trybie na żywo cała grupa może grać na jednym telefonie, do którego gracze podchodzą po kolei po tematy i układy.
-6. **Kolejność na żywo:** najpierw cała tura jednej redakcji z odgadywaniem i wynikiem, a dopiero potem losuje druga.
-7. **Koniec gry:** liczbę przecieków do wygranej i wpadek do przegranej ustawia się w grze, domyślnie po 2. Wynik sprawdza się po turach obu redakcji.
+4. **Tryb na żywo:** aplikacja losuje hasła i układy, a tropy i narady odbywają się na głos i na kartce.
+5. **Jedno urządzenie:** w trybie na żywo cała grupa może grać na jednym telefonie, do którego gracze podchodzą po kolei po hasła i układy.
+6. **Kolejność na żywo:** najpierw cała tura jednej drużyny z odgadywaniem i wynikiem, a dopiero potem losuje druga.
+7. **Koniec gry:** liczbę trafień do wygranej i pomyłek do przegranej ustawia się w grze, domyślnie po 2. Wynik sprawdza się po turach obu drużyn.
 8. **Zgadywanie rywali:** w ustawieniach wybiera się, czy zaczynają od drugiej rundy (domyślnie), czy od pierwszej.
-9. **Widok informatora:** na jednym urządzeniu widzi domyślnie same numery, a tematy obok nich można włączyć w ustawieniach.
-10. **Liczenie punktów na żywo:** ręcznie (domyślnie), automatycznie albo bez punktów. Układ odsłania się tylko przy automatycznym, bo w pozostałych informator podaje go na głos.
-11. **Tajność typów:** redakcja nie widzi typu rywali aż do odsłonięcia układu.
+9. **Widok podpowiadającego:** na jednym urządzeniu widzi domyślnie same numery, a hasła obok nich można włączyć w ustawieniach.
+10. **Liczenie punktów na żywo:** ręcznie (domyślnie), automatycznie albo bez punktów. Układ odsłania się tylko przy automatycznym, bo w pozostałych podpowiadający podaje go na głos.
+11. **Tajność typów:** drużyna nie widzi typu rywali aż do odsłonięcia układu.
 12. **Ustawienia w trakcie partii:** na żywo można je zmienić w każdej chwili, a zdobyte punkty zostają. Na kilku telefonach robi to gospodarz.

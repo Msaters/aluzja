@@ -32,7 +32,8 @@ function sentences(words: Wording, theme: (typeof THEMES)[number]): string[] {
   ];
 }
 
-const DEFAULT_WORDS = /redakcj|informator|przeciek|wpad(k|ek)|przechwy/i;
+/** Słowa prasowe mogą padać tylko w motywie Przeciek. */
+const PRESS_WORDS = /redakcj|informator|przeciek|wpad(k|ek)|przechwy/i;
 
 describe('motywy', () => {
   it('nazwy motywów, drużyn i punktów się nie powtarzają', () => {
@@ -51,7 +52,7 @@ describe('motywy', () => {
     for (const sentence of said) {
       expect(sentence.trim()).not.toBe('');
       expect(sentence).not.toMatch(/undefined|\[object|—/);
-      if (theme !== DEFAULT_RULES.theme) expect(sentence).not.toMatch(DEFAULT_WORDS);
+      if (theme !== 'przeciek') expect(sentence).not.toMatch(PRESS_WORDS);
     }
     expect(words.crests.morning).not.toBe(words.crests.evening);
     const stories = [true, false].flatMap((own) => [
