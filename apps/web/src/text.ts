@@ -5,13 +5,13 @@ import type { Mode as LookMode, Style } from './ui/look';
 
 /** Nazwa drużyny w formach, których potrzebują zdania. Nazw wymyślonych przez graczy nie odmieniamy. */
 export interface TeamName {
-  /** Sama nazwa: „Poranna”. */
+  /** Sama nazwa: „Lisy”. */
   readonly name: string;
-  /** Czyj: układ „Porannej” albo układ „drużyny Nocne Marki”. */
+  /** Czyj: układ „Lisów” albo układ „drużyny Nocne Marki”. */
   readonly of: string;
-  /** W środku zdania: wygrywa „Redakcja Poranna” albo „drużyna Nocne Marki”. */
+  /** W środku zdania: wygrywa „szajka Lisy” albo „drużyna Nocne Marki”. */
   readonly full: string;
-  /** Na początku zdania: „Poranna” albo „Drużyna Nocne Marki” odgadła swój układ. */
+  /** Na początku zdania: „Szajka Lisy” albo „Drużyna Nocne Marki” odgadła swój układ. */
   readonly subject: string;
 }
 
@@ -19,7 +19,7 @@ export interface TeamName {
 export const codeText = (code: readonly (number | null)[]) => code.join('-\u2060');
 
 export const text = {
-  title: 'Przeciek',
+  title: 'Aluzja',
   lead: 'Podpowiedz swoim tak, żeby rywale nie zrozumieli.',
   startNote: 'Dwie drużyny, od czterech do ośmiu osób.',
   newGame: 'Gra na jednym urządzeniu',
@@ -52,7 +52,7 @@ export const text = {
   board: {
     clues: 'Tropy',
     numbers: 'Numery',
-    unknown: 'Temat nieznany',
+    unknown: 'Hasło nieznane',
     clue: (slot: number, clue: string | null, n: number | null) =>
       `Weź trop ${slot}${clue ? `, ${clue}` : ''}, ${n === null ? 'bez numeru' : `numer ${n}`}`,
   },
@@ -94,9 +94,9 @@ export const text = {
   scoringNames: { marks: 'Ręcznie', guesses: 'Automatycznie', none: 'Bez punktów' },
   rivalsFrom: 'Rywale zgadują od rundy',
   rivalsFromNote: 'W pierwszej nie znają jeszcze tropów, więc mogą tylko strzelać.',
-  informerSeesNote: 'Przy samych numerach musi pamiętać, jaki temat kryje się pod każdym z nich.',
+  informerSeesNote: 'Przy samych numerach musi pamiętać, jakie hasło kryje się pod każdym z nich.',
   numbersOnly: 'Same numery',
-  numbersAndTopics: 'Numery i tematy',
+  numbersAndTopics: 'Numery i hasła',
   startGame: 'Zaczynamy',
   saveSettings: 'Zapisz i graj dalej',
 
@@ -107,16 +107,16 @@ export const text = {
   toTable: 'Wróć do stołu',
 
   topicsTitle: (t: TeamName) => `Podchodzi ${t.full}`,
-  topicsLead: 'Razem albo po jednej osobie. Zapamiętajcie lub zapiszcie swoje cztery tematy.',
+  topicsLead: 'Razem albo po jednej osobie. Zapamiętajcie lub zapiszcie swoje cztery hasła.',
   codeLead: 'Tylko jedna osoba, w każdej rundzie inna. Podaj po jednym tropie w tej kolejności.',
   codeLeadNumbers:
-    'Tylko jedna osoba, w każdej rundzie inna. To numery Waszych tematów. Podaj po jednym tropie w tej kolejności.',
+    'Tylko jedna osoba, w każdej rundzie inna. To numery Waszych haseł. Podaj po jednym tropie w tej kolejności.',
 
   round: (n: number) => `Runda ${n}`,
   minutes: (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`,
   tableTitle: (t: TeamName) => `Tropy ${t.of}`,
   tableReady: 'Typy są zatwierdzone. Możecie razem odsłonić układ.',
-  peekTopics: 'Tematy',
+  peekTopics: 'Hasła',
   peekCode: 'Układ',
   history: 'Poprzednie układy',
   openGuesses: 'Wpiszcie typy',
@@ -126,7 +126,7 @@ export const text = {
   guessCover: (t: TeamName) =>
     `Weźcie urządzenie tak, żeby rywale nie widzieli ekranu. Odgadujecie układ ${t.of}.`,
   startGuess: 'Zaczynamy typować',
-  guessRival: 'Dopasujcie numer tematu rywali do każdego tropu.',
+  guessRival: 'Dopasujcie numer hasła rywali do każdego tropu.',
   confirmGuess: 'Zatwierdź i zasłoń',
   clue: (n: number) => `Trop ${n}`,
 
@@ -141,15 +141,15 @@ export const text = {
   endGame: 'Zakończ grę',
 
   tiebreakTitle: (t: TeamName) => `Dogrywka: ${t.full}`,
-  tiebreakLead: 'Wpiszcie cztery tematy rywali. Kolejność i polskie znaki nie mają znaczenia.',
-  topic: (n: number) => `Temat ${n}`,
+  tiebreakLead: 'Wpiszcie cztery hasła rywali. Kolejność i polskie znaki nie mają znaczenia.',
+  topic: (n: number) => `Hasło ${n}`,
   submit: 'Zatwierdź',
 
   won: (t: TeamName) => `Wygrywa ${t.full}`,
   draw: 'Remis',
   over: 'Koniec gry',
   afterRounds: (n: number) => (n === 1 ? 'Po 1 rundzie' : `Po ${n} rundach`),
-  secretTopics: 'Tajne tematy',
+  secretTopics: 'Tajne hasła',
   rate: {
     title: 'Oceńcie hasła',
     lead: 'Zaznaczcie te, które dobrze się podpowiadało, i te, które były nudne albo za trudne. Reszta może zostać pusta. Zapisujemy same liczby głosów.',
@@ -202,10 +202,10 @@ export const text = {
     leaveLobbyAsk: 'Wyjść? Twoje miejsce się zwolni.',
     leaveGameAsk: 'Wyjść? Miejsce poczeka, więc możesz wrócić do tej partii.',
 
-    topics: (t: TeamName) => `Tematy ${t.of}`,
+    topics: (t: TeamName) => `Hasła ${t.of}`,
     topicsLead: 'Zapiszcie je tak, żeby rywale nie widzieli ekranu.',
     toGame: 'Przejdź do gry',
-    ourTopics: 'Nasze tematy',
+    ourTopics: 'Nasze hasła',
 
     ownTurn: 'Wasza tura',
     turnOf: (t: TeamName) => `Tura ${t.of}`,
@@ -213,7 +213,7 @@ export const text = {
     claim: 'Ja podpowiadam',
     informs: 'podpowiada',
     informerIs: (name: string) =>
-      `Podpowiada ${name}. Zapiszcie trzy tropy i ustalcie, których tematów dotyczą.`,
+      `Podpowiada ${name}. Zapiszcie trzy tropy i ustalcie, których haseł dotyczą.`,
     takeOver: 'Podpowiadaj za tę osobę, z nowym układem',
     rivalsTurn: 'Zapiszcie tropy rywali i spróbujcie odgadnąć ich układ.',
     rivalsTurnListen: 'Zapiszcie tropy rywali. Od drugiej rundy spróbujecie odgadnąć ich układ.',
@@ -260,7 +260,7 @@ export const text = {
     clueProblems: {
       clue_missing: 'Wpisz wszystkie trzy tropy.',
       clue_too_long: 'Trop może mieć najwyżej 40 znaków.',
-      clue_is_topic: 'Tropem nie może być żaden z Waszych tematów.',
+      clue_is_topic: 'Tropem nie może być żadne z Waszych haseł.',
       clue_is_number: 'Tropem nie może być sama liczba.',
       clue_repeated: 'Każdego tropu można użyć tylko raz w całej partii.',
     } as Partial<Record<ErrorCode, string>>,
@@ -278,7 +278,7 @@ export const text = {
     nextBy: (host: string) => `Dalej przejdzie ${host} albo zegar.`,
 
     archive: (t: TeamName) => `Archiwum ${t.of}`,
-    ownArchive: 'Wasze tematy i tropy',
+    ownArchive: 'Wasze hasła i tropy',
     rivalArchive: 'Tropy rywali',
     noClues: 'bez tropów',
 
@@ -299,7 +299,7 @@ export interface GuideEntry {
 export const installing: readonly GuideEntry[] = [
   {
     title: 'Co to daje',
-    body: 'Przeciek dostaje własną ikonę i otwiera się w osobnym oknie. Gra na jednym urządzeniu działa wtedy także bez internetu.',
+    body: 'Aluzja dostaje własną ikonę i otwiera się w osobnym oknie. Gra na jednym urządzeniu działa wtedy także bez internetu.',
   },
   {
     title: 'iPhone i iPad',

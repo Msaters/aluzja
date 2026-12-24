@@ -17,7 +17,7 @@ test('opis aplikacji ma nazwę, własne okno i ikony w podanych rozmiarach', asy
     }
     return { ...manifest, icons };
   });
-  expect(manifest).toMatchObject({ name: 'Przeciek', display: 'standalone', start_url: '/' });
+  expect(manifest).toMatchObject({ name: 'Aluzja', display: 'standalone', start_url: '/' });
   for (const { declared, real } of manifest.icons) expect(real).toBe(declared);
   const sizes = manifest.icons.map((i: { declared: string }) => i.declared);
   expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']));
@@ -35,7 +35,7 @@ test('po pierwszej wizycie gra na jednym urządzeniu działa bez internetu', asy
   await page.reload();
   await button(page, 'Gra na jednym urządzeniu').click();
   await button(page, 'Zaczynamy').click();
-  await expect(title(page)).toHaveText('Podchodzi Redakcja Poranna');
+  await expect(title(page)).toHaveText('Podchodzi drużyna A');
   expect(await page.evaluate(() => document.fonts.check('16px "Gabarito Variable"'))).toBe(true);
 
   // Pokój potrzebuje serwera, więc bez internetu gra mówi, co się stało.

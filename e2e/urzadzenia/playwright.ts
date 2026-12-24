@@ -59,7 +59,7 @@ export async function android(photos: string): Promise<Device> {
     open: async (url) => {
       await page.goto(url);
       // Chrome bywa po starcie na liście kart. Strona wtedy działa, ale nie widać jej na ekranie.
-      const card = onScreen('New tab') && onScreen('Przeciek');
+      const card = onScreen('New tab') && onScreen('Aluzja');
       if (card) adb('shell', 'input', 'tap', ...card);
     },
     // Dotyk i pisanie przez Androida pokazują też klawiaturę ekranową.

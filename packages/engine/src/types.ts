@@ -73,8 +73,9 @@ export interface Score {
  */
 export type Scoring = 'guesses' | 'marks' | 'none';
 
-/** Motywy, czyli zestawy słów: jak w grze nazywają się drużyny, plusy, minusy i role. */
+/** Zestawy słów, na początku zwykłe, a po nich motywy: jak w grze nazywają się drużyny, plusy, minusy i role. */
 export const THEMES = [
+  'zwykly',
   'przeciek',
   'trzy-po-trzy',
   'cynk',

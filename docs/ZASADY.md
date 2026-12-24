@@ -1,76 +1,77 @@
-# Projekt gry: zasady, motyw i ekrany
+# Projekt gry: zasady, słowa i ekrany
 
-## Nazwa i motyw
+## Nazwa i słowa
 
-Nazwa robocza to **Przeciek**. Dwie konkurencyjne redakcje przygotowują jutrzejsze wydanie. Informator podpowiada swojej redakcji, które tematy idą na pierwszą stronę, a rywale próbują wyłapać przeciek.
+Gra nazywa się **Aluzja**. Dwie drużyny podpowiadają swoim, a rywale słuchają: trop ma być jasny dla swoich i niejasny dla przeciwników.
 
-Motyw prasowy odróżnia grę od Decrypto, bo nie ma w nim szyfrantów, szpiegów ani starych komputerów.
+Gra mówi zwykłymi słowami, bez przebrania i bez fabuły.
 
-| Element gry                | Nazwa w Przecieku              |
-| -------------------------- | ------------------------------ |
-| Drużyna                    | Redakcja (Poranna i Wieczorna) |
-| Tajne słowo                | Temat                          |
-| Osoba podająca skojarzenia | Informator                     |
-| Skojarzenie                | Trop                           |
-| Trzycyfrowy kod            | Układ strony, np. 4-2-1        |
-| Odgadnięcie układu rywali  | Przeciek                       |
-| Błąd we własnej redakcji   | Wpadka                         |
+| Element gry                | Nazwa w grze             |
+| -------------------------- | ------------------------ |
+| Drużyna                    | Drużyna A i Drużyna B    |
+| Tajne słowo                | Hasło                    |
+| Osoba podająca skojarzenia | Podpowiadający           |
+| Skojarzenie                | Trop                     |
+| Trzycyfrowy kod            | Układ, na przykład 4-2-1 |
+| Odgadnięcie układu rywali  | Trafienie                |
+| Błąd we własnej drużynie   | Pomyłka                  |
 
-Słowa z tej tabeli to domyślny motyw. Przed grą gospodarz albo osoba zakładająca partię na jednym urządzeniu może wybrać inny. Motyw obowiązuje cały pokój, żeby wszyscy mówili tak samo. Zmienia nazwy drużyn i ich znaki, nazwy roli, plusa i minusa oraz opisy sytuacji. Temat, trop, układ i zasady są wszędzie te same. Własna nazwa drużyny ma pierwszeństwo przed nazwą z motywu.
+Tak jest domyślnie. Dla chętnych jest osiem motywów, które wybiera gospodarz albo osoba zakładająca partię na jednym urządzeniu. Motyw obowiązuje cały pokój, żeby wszyscy mówili tak samo. Zmienia nazwy drużyn i ich znaki, nazwy roli, plusa i minusa oraz opisy sytuacji. Hasło, trop, układ i zasady są wszędzie te same. Własna nazwa drużyny ma pierwszeństwo przed nazwą z motywu.
 
-| Motyw            | Drużyny                       | Podpowiada | Plus      | Minus      |
-| ---------------- | ----------------------------- | ---------- | --------- | ---------- |
-| Przeciek         | Redakcje: Poranna i Wieczorna | Informator | Przeciek  | Wpadka     |
-| Trzy po trzy     | Ekipy: Trele i Morele         | Gawędziarz | Olśnienie | Gafa       |
-| Cynk             | Pracownie: Miedź i Kobalt     | Laborant   | Cynk      | Niewypał   |
-| Podsłuch         | Stacje: Szepty i Echa         | Nadawca    | Podsłuch  | Zakłócenie |
-| Zmowa            | Szajki: Lisy i Kruki          | Herszt     | Donos     | Wsypa      |
-| Na cztery wiatry | Załogi: Halny i Bryza         | Sternik    | Podmuch   | Mielizna   |
-| Gołębnik         | Gromady: Sroki i Gołębie      | Posłaniec  | List      | Zguba      |
-| Drugie dno       | Siatki: Walizki i Parasole    | Przemytnik | Rewizja   | Konfiskata |
+| Motyw            | Drużyny                       | Podpowiada     | Plus      | Minus      |
+| ---------------- | ----------------------------- | -------------- | --------- | ---------- |
+| Bez motywu       | Drużyna A i Drużyna B         | Podpowiadający | Trafienie | Pomyłka    |
+| Przeciek         | Redakcje: Poranna i Wieczorna | Informator     | Przeciek  | Wpadka     |
+| Trzy po trzy     | Ekipy: Trele i Morele         | Gawędziarz     | Olśnienie | Gafa       |
+| Cynk             | Pracownie: Miedź i Kobalt     | Laborant       | Cynk      | Niewypał   |
+| Podsłuch         | Stacje: Szepty i Echa         | Nadawca        | Podsłuch  | Zakłócenie |
+| Zmowa            | Szajki: Lisy i Kruki          | Herszt         | Donos     | Wsypa      |
+| Na cztery wiatry | Załogi: Halny i Bryza         | Sternik        | Podmuch   | Mielizna   |
+| Gołębnik         | Gromady: Sroki i Gołębie      | Posłaniec      | List      | Zguba      |
+| Drugie dno       | Siatki: Walizki i Parasole    | Przemytnik     | Rewizja   | Konfiskata |
 
 Wszystkie słowa motywów są w pliku `apps/web/src/themes.ts`.
 
-Pobieżne wyszukiwanie nie pokazało gry o tej nazwie. Przed publikacją trzeba jeszcze sprawdzić rejestry znaków towarowych i sklepy z aplikacjami.
+Stan nazwy na 24 grudnia 2026: w polskim App Store nie ma aplikacji „Aluzja”, a wyszukiwarka nie pokazała gry o tej nazwie. Domena `aluzja.app` była wolna, a `aluzja.pl` i `aluzja.com` są zajęte. Przed publikacją w sklepach trzeba jeszcze sprawdzić Google Play i rejestry znaków towarowych.
 
 ## Zasady gry
 
-Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zaliczy 2 wpadki, przegrywa. Obie liczby można zmienić w ustawieniach przed startem, od 1 do 5. Tam też wybiera się, czy rywale zgadują od drugiej rundy (domyślnie), czy strzelają już w pierwszej.
+Wygrywa drużyna, która pierwsza zdobędzie 2 trafienia. Drużyna, która zaliczy 2 pomyłki, przegrywa. Obie liczby można zmienić w ustawieniach przed startem, od 1 do 5. Tam też wybiera się, czy rywale zgadują od drugiej rundy (domyślnie), czy strzelają już w pierwszej.
 
 ### Przygotowanie
 
-- Gra od 4 do 8 osób w dwóch redakcjach, po co najmniej 2 osoby w każdej.
+- Gra od 4 do 8 osób w dwóch drużynach, po co najmniej 2 osoby w każdej.
 - Drużyny mogą nadać sobie własne nazwy, do 20 znaków. W pokoju robi to w lobby każda osoba z drużyny, a na jednym urządzeniu wpisuje się je w ustawieniach.
-- Każda redakcja dostaje 4 tematy ponumerowane od 1 do 4. Widzi je tylko ona, przez całą grę.
+- Każda drużyna dostaje 4 hasła ponumerowane od 1 do 4. Widzi je tylko ona, przez całą grę.
 
 ### Runda
 
-1. W każdej redakcji kolejna osoba zostaje informatorem i dostaje losowy układ: trzy różne cyfry od 1 do 4.
-2. Obaj informatorzy jednocześnie piszą po trzy tropy, po jednym do każdej cyfry układu, w tej samej kolejności.
-3. Gra pokazuje wszystkim tropy Redakcji Porannej. Jej członkowie, bez informatora, ustalają układ. Od drugiej rundy rywale równolegle typują ten sam układ.
-4. Gra odsłania prawdziwy układ. Błąd własnej redakcji to wpadka, a trafienie rywali to przeciek.
-5. Kroki 3 i 4 powtarzają się dla Redakcji Wieczornej.
-6. Tropy trafiają do archiwum pod właściwe numery. Archiwum obu redakcji widzą wszyscy, przez internet także w dzienniku.
+1. W każdej drużynie kolejna osoba zostaje podpowiadającym i dostaje losowy układ: trzy różne cyfry od 1 do 4.
+2. Obaj podpowiadający jednocześnie piszą po trzy tropy, po jednym do każdej cyfry układu, w tej samej kolejności.
+3. Gra pokazuje wszystkim tropy Drużyny A. Jej członkowie, bez podpowiadającego, ustalają układ. Od drugiej rundy rywale równolegle typują ten sam układ.
+4. Gra odsłania prawdziwy układ. Błąd własnej drużyny to pomyłka, a odgadnięcie go przez rywali to trafienie.
+5. Kroki 3 i 4 powtarzają się dla Drużyny B.
+6. Tropy trafiają do archiwum pod właściwe numery. Archiwum obu drużyn widzą wszyscy, przez internet także w dzienniku.
 
 ### Tropy
 
-- Trop odnosi się do znaczenia tematu, a nie do jego pisowni, liczby liter ani brzmienia.
-- Liczy się każde znaczenie tematu, więc do „zamka” pasuje i księżniczka, i kurtka.
-- Trop nie może być żadnym z własnych tematów, zawierać słowa z tematu, być jego tłumaczeniem ani podpowiedzią cyfry.
+- Trop odnosi się do znaczenia hasła, a nie do jego pisowni, liczby liter ani brzmienia.
+- Liczy się każde znaczenie hasła, więc do „zamka” pasuje i księżniczka, i kurtka.
+- Trop nie może być żadnym z własnych haseł, zawierać słowa z hasła, być jego tłumaczeniem ani podpowiedzią cyfry.
 - Tego samego tropu nie wolno użyć dwa razy w jednej grze.
-- Gra sama blokuje powtórki i własne tematy. Resztę oceniają gracze.
+- Gra sama blokuje powtórki i własne hasła. Resztę oceniają gracze.
 
 ### Koniec gry
 
-- Wynik sprawdzamy dopiero po rozliczeniu obu redakcji w rundzie. Gra trwa najwyżej 8 rund.
-- Gdy obie redakcje spełnią warunek końca naraz, jedna ma komplet przecieków i wpadek albo minie 8 rund, liczą się punkty: +1 za przeciek, −1 za wpadkę.
-- Przy remisie każda redakcja zgaduje 4 tematy rywali. Więcej trafień wygrywa, a równa liczba oznacza remis.
+- Wynik sprawdzamy dopiero po rozliczeniu obu drużyn w rundzie. Gra trwa najwyżej 8 rund.
+- Gdy obie drużyny spełnią warunek końca naraz, jedna ma komplet trafień i pomyłek albo minie 8 rund, liczą się punkty: +1 za trafienie, −1 za pomyłkę.
+- Przy remisie każda drużyna zgaduje 4 hasła rywali. Kto odgadnie więcej, wygrywa, a równa liczba oznacza remis.
 
 ### Czas i rozłączenia
 
 - Domyślnie jest 90 sekund na tropy i 90 sekund na typowanie. Gospodarz może zmienić limit albo go wyłączyć.
-- Brak tropu po czasie to puste pole. Brak typu własnej redakcji to wpadka, a brak typu rywali nic nie kosztuje.
-- Rozłączony gracz wraca na swoje miejsce. Jeśli informatora nie ma dłużej niż 30 sekund, zastępuje go następna osoba z nowym układem.
+- Brak tropu po czasie to puste pole. Brak typu własnej drużyny to pomyłka, a brak typu rywali nic nie kosztuje.
+- Rozłączony gracz wraca na swoje miejsce. Jeśli podpowiadającego nie ma dłużej niż 30 sekund, zastępuje go następna osoba z nowym układem.
 
 Mechanikę porównano z [instrukcją Decrypto](https://www.scorpionmasque.com/sites/scorpionmasque.com/files/decrypto_en_rules_20sep2019.pdf). Limity czasu i obsługa rozłączeń to propozycje tego projektu.
 
@@ -78,11 +79,11 @@ Mechanikę porównano z [instrukcją Decrypto](https://www.scorpionmasque.com/si
 
 Każda osoba gra na swoim urządzeniu, a obowiązują zasady opisane wyżej. Punkty zawsze liczy aplikacja.
 
-1. Gospodarz zakłada pokój i w lobby zmienia tryb gry na „Przez internet”. Potrzebne są co najmniej 2 osoby w każdej redakcji.
-2. Informator pisze tropy przy swoich tematach. Gotowe trzy tropy wysyłają się same, gdy kończy się czas.
-3. Typ redakcji jest wspólny: zaznaczenia widzą wszyscy typujący, a zatwierdzić może każda z tych osób.
+1. Gospodarz zakłada pokój i w lobby zmienia tryb gry na „Przez internet”. Potrzebne są co najmniej 2 osoby w każdej drużynie.
+2. Podpowiadający pisze tropy przy swoich hasłach. Gotowe trzy tropy wysyłają się same, gdy kończy się czas.
+3. Typ drużyny jest wspólny: zaznaczenia widzą wszyscy typujący, a zatwierdzić może każda z tych osób.
 4. Po odsłonięciu układu dalej przechodzi gospodarz albo zegar po 15 sekundach.
-5. Redakcja naradza się na czacie, którego rywale nie widzą. Informator czyta, ale nie pisze, dopóki jego układ jest tajny.
+5. Drużyna naradza się na czacie, którego rywale nie widzą. Podpowiadający czyta, ale nie pisze, dopóki jego układ jest tajny.
 6. Gdy gospodarza nie ma dłużej niż 2 minuty, jego rolę przejmuje inna obecna osoba.
 
 ### Dziennik
@@ -90,29 +91,29 @@ Każda osoba gra na swoim urządzeniu, a obowiązują zasady opisane wyżej. Pun
 Przycisk „Dziennik” działa w każdej chwili rundy, w dogrywce i po grze. Zapisuje się sam, jak papierowa karta.
 
 - Są w nim dwie strony: nasze tropy i tropy rywali. Każdy trop ma obok nasz typ i prawdziwy numer.
-- Tropy informatora trafiają do jego dziennika od razu po wysłaniu, a reszta widzi je, gdy zaczyna się odgadywanie.
-- Aplikacja stawia przy rundzie plus za przeciek i minus za wpadkę. Błędne cyfry w naszym typie są przekreślone.
+- Tropy podpowiadającego trafiają do jego dziennika od razu po wysłaniu, a reszta widzi je, gdy zaczyna się odgadywanie.
+- Aplikacja stawia przy rundzie plus za trafienie i minus za pomyłkę. Błędne cyfry w naszym typie są przekreślone.
 - Pod rundami jest archiwum: wszystkie tropy podane dotąd do każdego numeru.
 
 W trybie na żywo i na jednym urządzeniu dziennika nie ma, bo tam gracze zapisują tropy na kartkach.
 
 ## Tryb na żywo
 
-Tryb na żywo jest dla osób siedzących razem: aplikacja losuje, a gra toczy się na głos i na kartkach. Wystarczy jeden telefon na redakcję, ale każdy może dołączyć własnym.
+Tryb na żywo jest dla osób siedzących razem: aplikacja losuje, a gra toczy się na głos i na kartkach. Wystarczy jeden telefon na drużynę, ale każdy może dołączyć własnym.
 
-1. Aplikacja losuje po 4 tematy i pokazuje je tylko właściwej redakcji.
-2. Zaczyna Redakcja Poranna. Aplikacja losuje układ dla jej informatora i pokazuje go tylko jemu, po przytrzymaniu przycisku.
-3. Informator mówi tropy na głos, a pozostali notują i rozmawiają.
-4. Układ odgadują obie redakcje. Rywale dołączają od drugiej rundy, gdy znają już wcześniejsze tropy.
-5. Informator mówi na głos prawdziwy układ, a punkty liczy się w sposób wybrany w ustawieniach.
-6. Dopiero wtedy losuje Redakcja Wieczorna i kroki 2–5 się powtarzają. Tura obu redakcji to jedna runda.
+1. Aplikacja losuje po 4 hasła i pokazuje je tylko właściwej drużynie.
+2. Zaczyna Drużyna A. Aplikacja losuje układ dla jej podpowiadającego i pokazuje go tylko jemu, po przytrzymaniu przycisku.
+3. Podpowiadający mówi tropy na głos, a pozostali notują i rozmawiają.
+4. Układ odgadują obie drużyny. Rywale dołączają od drugiej rundy, gdy znają już wcześniejsze tropy.
+5. Podpowiadający mówi na głos prawdziwy układ, a punkty liczy się w sposób wybrany w ustawieniach.
+6. Dopiero wtedy losuje Drużyna B i kroki 2–5 się powtarzają. Tura obu drużyn to jedna runda.
 
 Zasady wygranej są te same co w trybie online. Nie ma pisania tropów ani czatu, a limit czasu jest domyślnie wyłączony.
 
 ### Liczenie punktów na żywo
 
-- **Ręcznie:** redakcje ustalają wynik w rozmowie, a w aplikacji zaznaczają tylko przeciek albo wpadkę, od razu na ekranie tury. Tak jest domyślnie.
-- **Automatycznie:** każda redakcja osobno wpisuje swój typ, a potem aplikacja odsłania układ i przyznaje punkty. Typów rywali do tego czasu nie widać.
+- **Ręcznie:** drużyny ustalają wynik w rozmowie, a w aplikacji zaznaczają tylko trafienie albo pomyłkę, od razu na ekranie tury. Tak jest domyślnie.
+- **Automatycznie:** każda drużyna osobno wpisuje swój typ, a potem aplikacja odsłania układ i przyznaje punkty. Typów rywali do tego czasu nie widać.
 - **Bez punktów:** aplikacja tylko losuje i pilnuje kolejki. Punkty liczą gracze i sami kończą partię.
 
 Ustawienia można zmienić także w trakcie partii, a zdobyte punkty zostają.
@@ -121,20 +122,20 @@ Ustawienia można zmienić także w trakcie partii, a zdobyte punkty zostają.
 
 Cała grupa może grać na jednym telefonie, tablecie lub laptopie, do którego gracze podchodzą po kolei.
 
-1. Najpierw podchodzi Redakcja Poranna i sprawdza swoje 4 tematy, potem robi to Wieczorna.
-2. W swojej turze podchodzi informator redakcji i ogląda wylosowany układ. Domyślnie widzi same numery, a w ustawieniach można dodać obok nich tematy. Informator rywali podchodzi dopiero po rozliczeniu tej tury.
+1. Najpierw podchodzi Drużyna A i sprawdza swoje 4 hasła, potem robi to Drużyna B.
+2. W swojej turze podchodzi podpowiadający drużyny i ogląda wylosowany układ. Domyślnie widzi same numery, a w ustawieniach można dodać obok nich hasła. Podpowiadający rywali podchodzi dopiero po rozliczeniu tej tury.
 3. Sekret widać wyłącznie podczas przytrzymania przycisku. Między osobami ekran jest zasłonięty i mówi, kto ma podejść.
-4. W trakcie rundy redakcja może jeszcze raz podejrzeć swoje tematy.
-5. Przy automatycznym liczeniu urządzenie bierze najpierw redakcja rywali, a po niej własna. Każda wpisuje i zatwierdza typ, zanim odda urządzenie.
-6. Po rozliczeniu układu tura przechodzi na drugą redakcję.
+4. W trakcie rundy drużyna może jeszcze raz podejrzeć swoje hasła.
+5. Przy automatycznym liczeniu urządzenie bierze najpierw drużyna rywali, a po niej własna. Każda wpisuje i zatwierdza typ, zanim odda urządzenie.
+6. Po rozliczeniu układu tura przechodzi na drugą drużynę.
 
 ### Kilka urządzeń
 
-1. Jedna osoba zakłada pokój i wysyła zaproszenie. Pozostali wpisują tylko imię, a potem można zmienić redakcję.
+1. Jedna osoba zakłada pokój i wysyła zaproszenie. Pozostali wpisują tylko imię, a potem można zmienić drużynę.
 2. Ustawienia zmienia i partię zaczyna gospodarz, czyli osoba, która założyła pokój.
-3. Tematy redakcji i układ informatora widać tylko na właściwych telefonach, po przytrzymaniu przycisku.
-4. W swojej turze jedna osoba z redakcji wybiera „Ja podpowiadam”. Tylko ona widzi układ i tylko ona kończy turę.
-5. Gdy ktoś przejmie rolę informatora, losuje się nowy układ, bo poprzedni ktoś już widział.
+3. Hasła drużyny i układ podpowiadającego widać tylko na właściwych telefonach, po przytrzymaniu przycisku.
+4. W swojej turze jedna osoba z drużyny wybiera „Ja podpowiadam”. Tylko ona widzi układ i tylko ona kończy turę.
+5. Gdy ktoś przejmie rolę podpowiadającego, losuje się nowy układ, bo poprzedni ktoś już widział.
 6. Telefon po zerwaniu połączenia albo odświeżeniu strony sam wraca na swoje miejsce.
 
 ## Ekrany i przebieg rozgrywki
@@ -142,14 +143,14 @@ Cała grupa może grać na jednym telefonie, tablecie lub laptopie, do którego 
 Pełna partia mieści się w siedmiu ekranach, pokazanych na [szkicach](https://claude.ai/artifact/7qZCHogWndJepTbQh1vjQ5).
 
 1. **Start:** imię, założenie pokoju albo wpisanie kodu.
-2. **Lobby:** kod pokoju, link do wysłania, skład redakcji i limit czasu.
-3. **Tropy:** informator widzi układ i pisze trzy tropy.
-4. **Typowanie:** redakcja wybiera cyfry, mając pod ręką swoje tematy i archiwum.
+2. **Lobby:** kod pokoju, link do wysłania, skład drużyny i limit czasu.
+3. **Tropy:** podpowiadający widzi układ i pisze trzy tropy.
+4. **Typowanie:** drużyna wybiera cyfry, mając pod ręką swoje hasła i archiwum.
 5. **Odsłonięcie:** prawdziwy układ, oba typy i wynik.
 6. **Przechwytywanie:** typowanie układu rywali, naszkicowane w widoku na komputer.
-7. **Koniec gry:** wynik, tajne tematy obu redakcji i rewanż.
+7. **Koniec gry:** wynik, tajne hasła obu drużyn i rewanż.
 
-Redakcja naradza się na wewnętrznym czacie. Informator nie może w nim pisać, dopóki jego układ jest tajny.
+Drużyna naradza się na wewnętrznym czacie. Podpowiadający nie może w nim pisać, dopóki jego układ jest tajny.
 
 ## Hasła
 
@@ -166,9 +167,9 @@ Przed grą wybiera się jedną albo kilka paczek. Domyślna jest Klasyczna. Jedn
 
 Wszystkie hasła są w `data/hasla.csv` i powstały na potrzeby tej gry. Losowanie pilnuje trzech rzeczy:
 
-- **Kategorie:** w jednej redakcji każde hasło jest z innej.
-- **Bliźniaki:** hasła ze wspólnym oznaczeniem w ostatniej kolumnie, na przykład „zima” i „sanki”, nie trafiają do jednej redakcji.
-- **Rodzaje:** każda redakcja dostaje od jednego do trzech haseł wieloznacznych. Ta reguła działa, gdy w wybranych paczkach jest ich od 25% do 75%. Przy mniejszym udziale te same hasła wracałyby w każdej partii.
+- **Kategorie:** w jednej drużynie każde hasło jest z innej.
+- **Bliźniaki:** hasła ze wspólnym oznaczeniem w ostatniej kolumnie, na przykład „zima” i „sanki”, nie trafiają do jednej drużyny.
+- **Rodzaje:** każda drużyna dostaje od jednego do trzech haseł wieloznacznych. Ta reguła działa, gdy w wybranych paczkach jest ich od 25% do 75%. Przy mniejszym udziale te same hasła wracałyby w każdej partii.
 
 Po partii gracze mogą oznaczyć hasła jako fajne albo słabe. Serwer zapisuje same liczby głosów, bez informacji, kto głosował. Wyniki są pod adresem [/api/ratings](https://przeciek.przeciek.workers.dev/api/ratings), od najsłabszych.
 
@@ -180,7 +181,8 @@ Strona internetowa działa też jako aplikacja: można ją zainstalować na Andr
 
 Ustalone 24 grudnia 2026:
 
-- Nazwa Przeciek zostaje.
+- Gra nazywa się Aluzja i domyślnie mówi zwykłymi słowami. Motywy zostają jako dodatek.
+- Adres gry na razie się nie zmienia.
 - Gra jest po polsku.
 - Aplikacja mobilna działa na Androidzie i iPhonie.
 - Na start gra jest darmowa.

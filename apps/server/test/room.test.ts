@@ -198,7 +198,7 @@ it('pokój założony przed wprowadzeniem nazw drużyn, paczek haseł i motywów
   expect(back.v.teamNames).toEqual({ morning: null, evening: null });
   back.send({ type: 'setTeamName', name: 'Nocne Marki' });
   await until(() => back.v.teamNames.morning === 'Nocne Marki');
-  expect(back.v.rules).toMatchObject({ packs: ['klasyczna'], theme: 'przeciek' });
+  expect(back.v.rules).toMatchObject({ packs: ['klasyczna'], theme: 'zwykly' });
   back.send({ type: 'setRules', rules: { ...back.v.rules, theme: 'golebnik' } });
   await until(() => back.v.rules.theme === 'golebnik');
 });

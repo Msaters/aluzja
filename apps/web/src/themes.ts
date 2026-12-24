@@ -11,7 +11,7 @@ import type { IconName } from './ui/Icon';
 
 /**
  * Motyw to słownik gry: jak nazywają się drużyny, podpowiadająca osoba, plus i minus oraz co
- * opowiadamy o wyniku. Trop, układ, temat i numer brzmią wszędzie tak samo, żeby zasad uczyć się raz.
+ * opowiadamy o wyniku. Trop, układ, hasło i numer brzmią wszędzie tak samo, żeby zasad uczyć się raz.
  */
 interface Vocabulary {
   readonly name: string;
@@ -64,6 +64,48 @@ interface Point {
 }
 
 const VOCABULARY: Readonly<Record<Theme, Vocabulary>> = {
+  zwykly: {
+    name: 'Bez motywu',
+    tag: 'Zwykłe słowa, bez przebrania.',
+    teams: {
+      morning: { name: 'Drużyna A', of: 'drużyny A', icon: 'circle' },
+      evening: { name: 'Drużyna B', of: 'drużyny B', icon: 'square' },
+    },
+    group: {
+      one: 'drużyna',
+      of: 'drużyny',
+      in: 'drużynie',
+      to: 'drużynę',
+      many: 'drużyny',
+      ofMany: 'drużyn',
+    },
+    informer: { one: 'podpowiadający', many: 'podpowiadający', become: 'podpowiadającym' },
+    plus: {
+      one: 'trafienie',
+      to: 'trafienie',
+      many: 'trafienia',
+      ofMany: 'trafień',
+      two: 'Dwa trafienia',
+      our: 'nasze trafienie',
+      icon: 'check',
+    },
+    minus: {
+      one: 'pomyłka',
+      to: 'pomyłkę',
+      many: 'pomyłki',
+      ofMany: 'pomyłek',
+      two: 'dwie pomyłki',
+      our: 'nasza pomyłka',
+    },
+    crack: { order: 'Odgadnijcie', to: 'odgadnąć', did: 'odgadła' },
+    story: {
+      safe: 'Swoi zrozumieli, a rywale nie.',
+      leaked: 'Zrozumieli swoi, ale rywale też.',
+      slipped: 'Tym razem nie zrozumiał nikt.',
+      both: 'Rywale zrozumieli, a swoi nie.',
+      won: 'Podpowiadali jasno dla swoich i niejasno dla rywali.',
+    },
+  },
   przeciek: {
     name: 'Przeciek',
     tag: 'Dwie redakcje i jedna tajemnica za dużo.',
@@ -276,7 +318,7 @@ const VOCABULARY: Readonly<Record<Theme, Vocabulary>> = {
   },
   wiatry: {
     name: 'Na cztery wiatry',
-    tag: 'Cztery tematy, dwa wiatry i jedna tajemnica.',
+    tag: 'Cztery hasła, dwa wiatry i jedna tajemnica.',
     teams: {
       morning: { name: 'Halny', of: 'Halnego', icon: 'mountains' },
       evening: { name: 'Bryza', of: 'Bryzy', icon: 'sailboat' },
@@ -411,11 +453,15 @@ const custom = (name: string): TeamName => ({
   subject: `Drużyna ${name}`,
 });
 
-/** W „Przecieku” nazwa jest przymiotnikiem, więc sama wystarcza za podmiot. */
+/**
+ * W „Przecieku” nazwa jest przymiotnikiem, więc sama wystarcza za podmiot. Bez motywu nazwa
+ * zawiera już słowo „drużyna”.
+ */
 function themed(theme: Theme, team: Team): TeamName {
   const { group, teams } = VOCABULARY[theme];
   const { name, of } = teams[team];
   if (theme === 'przeciek') return { name, of, full: `Redakcja ${name}`, subject: name };
+  if (theme === 'zwykly') return { name, of, full: name.replace('D', 'd'), subject: name };
   const full = `${group.one} ${name}`;
   return { name, of, full, subject: capital(full) };
 }
@@ -467,7 +513,7 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
       marks: `${whenDone}, ${informer.one} mówi prawdziwy układ. Zaznaczcie, co się stało.`,
       none: `${whenDone}, ${informer.one} mówi prawdziwy układ. Punkty liczycie sami.`,
     },
-    guessOwn: `Dopasujcie numer swojego tematu do każdego tropu. ${capital(informer.one)} nie podpowiada.`,
+    guessOwn: `Dopasujcie numer swojego hasła do każdego tropu. ${capital(informer.one)} nie podpowiada.`,
     slip: (t: TeamName) => `${capital(minus.one)} ${t.of}`,
     slipNote: `Własna ${group.one} nie odgadła`,
     leak: (t: TeamName) => `${capital(plus.one)} dla ${t.of}`,
@@ -534,11 +580,11 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
 
     /** Zasady dla kogoś, kto gra pierwszy raz. */
     shortRules: [
-      `Wasza ${group.one} ma cztery tajne tematy, na przykład: 1 zima, 2 szkoła, 3 morze, 4 zegar.`,
+      `Wasza ${group.one} ma cztery tajne hasła, na przykład: 1 zima, 2 szkoła, 3 morze, 4 zegar.`,
       `W każdej rundzie jedna osoba zostaje ${informer.become} i losuje układ, czyli trzy numery, na przykład 4-2-1.`,
       `${capital(informer.one)} podaje do nich po jednym tropie, w tej samej kolejności: „budzik”, „tablica”, „śnieg”.`,
-      `Znacie swoje tematy, więc odgadujecie układ. Pomyłka to ${minus.one}.`,
-      `Rywale znają te same tropy, ale nie tematy. Od drugiej rundy też zgadują, a gdy trafią, mają ${plus.to}.`,
+      `Znacie swoje hasła, więc odgadujecie układ. Błędny typ to ${minus.one}.`,
+      `Rywale znają te same tropy, ale nie hasła. Od drugiej rundy też zgadują, a gdy im się uda, mają ${plus.to}.`,
       `${plus.two} wygrywają, ${minus.two} przegrywają. Trop ma być jasny dla swoich i mglisty dla rywali.`,
     ] as readonly string[],
     rules: [
@@ -552,11 +598,11 @@ function wording({ name, tag, teams, group, informer, plus, minus, crack, story 
       },
       {
         title: 'Tropy',
-        body: 'Trop dotyczy znaczenia tematu, nie jego liter ani brzmienia. Liczy się każde znaczenie, więc do „zamka” pasuje i księżniczka, i kurtka. Trop nie może zawierać słowa z tematu. Nie używajcie dwa razy tego samego. Tematy nie zmieniają się do końca gry, więc każdy trop zostaje rywalom w pamięci.',
+        body: 'Trop dotyczy znaczenia hasła, nie jego liter ani brzmienia. Liczy się każde znaczenie, więc do „zamka” pasuje i księżniczka, i kurtka. Trop nie może zawierać słowa z hasła. Nie używajcie dwa razy tego samego. Hasła nie zmieniają się do końca gry, więc każdy trop zostaje rywalom w pamięci.',
       },
       {
         title: 'Koniec',
-        body: `Wynik sprawdza się po turach obu ${group.ofMany}, żeby miały równe szanse. Po ośmiu rundach albo gdy obie ${group.many} kończą naraz, liczą się punkty: ${plus.one} +1, ${minus.one} −1. Przy remisie zgadujecie tematy rywali.`,
+        body: `Wynik sprawdza się po turach obu ${group.ofMany}, żeby miały równe szanse. Po ośmiu rundach albo gdy obie ${group.many} kończą naraz, liczą się punkty: ${plus.one} +1, ${minus.one} −1. Przy remisie zgadujecie hasła rywali.`,
       },
       {
         title: 'Ustawienia',
