@@ -18,22 +18,3 @@
   color: var(--muted);
   font-size: 19px;
 }
-
-.rules {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-
-.rules > div {
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-}
-
-.rules dt {
-  font-weight: 600;
-}
-
-.rules dd {
-  margin: 2px 0 0;
-}

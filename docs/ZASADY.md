@@ -34,7 +34,7 @@ Wygrywa redakcja, która pierwsza zdobędzie 2 przecieki. Redakcja, która zalic
 3. Gra pokazuje wszystkim tropy Redakcji Porannej. Jej członkowie, bez informatora, ustalają układ. Od drugiej rundy rywale równolegle typują ten sam układ.
 4. Gra odsłania prawdziwy układ. Błąd własnej redakcji to wpadka, a trafienie rywali to przeciek.
 5. Kroki 3 i 4 powtarzają się dla Redakcji Wieczornej.
-6. Tropy trafiają do archiwum pod właściwe numery. Archiwum obu redakcji widzą wszyscy.
+6. Tropy trafiają do archiwum pod właściwe numery. Archiwum obu redakcji widzą wszyscy, przez internet także w dzienniku.
 
 ### Tropy
 
@@ -67,6 +67,17 @@ Każda osoba gra na swoim urządzeniu, a obowiązują zasady opisane wyżej. Pun
 4. Po odsłonięciu układu dalej przechodzi gospodarz albo zegar po 15 sekundach.
 5. Redakcja naradza się na czacie, którego rywale nie widzą. Informator czyta, ale nie pisze, dopóki jego układ jest tajny.
 6. Gdy gospodarza nie ma dłużej niż 2 minuty, jego rolę przejmuje inna obecna osoba.
+
+### Dziennik
+
+Przycisk „Dziennik” działa w każdej chwili rundy, w dogrywce i po grze. Zapisuje się sam, jak papierowa karta.
+
+- Są w nim dwie strony: nasze tropy i tropy rywali. Każdy trop ma obok nasz typ i prawdziwy numer.
+- Tropy informatora trafiają do jego dziennika od razu po wysłaniu, a reszta widzi je, gdy zaczyna się odgadywanie.
+- Aplikacja stawia przy rundzie plus za przeciek i minus za wpadkę. Błędne cyfry w naszym typie są przekreślone.
+- Pod rundami jest archiwum: wszystkie tropy podane dotąd do każdego numeru.
+
+W trybie na żywo i na jednym urządzeniu dziennika nie ma, bo tam gracze zapisują tropy na kartkach.
 
 ## Tryb na żywo
 

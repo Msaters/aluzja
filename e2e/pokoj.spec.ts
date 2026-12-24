@@ -238,12 +238,23 @@ test('w lobby można zmienić redakcję, wyjść i przekazać pokój', async ({ 
 test('start, zasady i dołączanie są czytelne na każdej szerokości', async ({ page }) => {
   await page.goto('/');
   await checkScreen(page);
-  await button(page, 'Jak grać?').click();
-  await expect(page.getByText('Przez internet')).toBeVisible();
+  await button(page, 'Grasz pierwszy raz? Zasady w skrócie').click();
+  const rules = page.getByRole('dialog', { name: 'Zasady w skrócie' });
+  await expect(rules.getByRole('listitem')).toHaveCount(6);
+  await expect(rules.getByText('Przez internet')).toBeVisible();
   await checkScreen(page);
+  await button(rules, 'Zamknij').click();
+  await expect(rules).toHaveCount(0);
+
+  // Kto wchodzi z zaproszenia, też może przeczytać zasady i nie traci wpisanego imienia.
   await page.goto('/#CDF347');
-  await expect(page.getByLabel('Twoje imię')).toBeVisible();
+  await page.getByLabel('Twoje imię').fill('Ola');
   await checkScreen(page);
+  await button(page, 'Zasady w skrócie').click();
+  await expect(rules.getByRole('listitem')).toHaveCount(6);
+  await page.keyboard.press('Escape');
+  await expect(rules).toHaveCount(0);
+  await expect(page.getByLabel('Twoje imię')).toHaveValue('Ola');
 });
 
 test('gdy plik gry jeszcze nie dotarł na serwer, strona sama próbuje ponownie', async ({

@@ -9,6 +9,7 @@ import { Chat } from './Chat';
 import { Clock, type Timing } from './Clock';
 import { LiveTurn } from './LiveTurn';
 import { Lobby } from './Lobby';
+import { Notebook } from './Notebook';
 import { OnlineRound } from './OnlineRound';
 import s from './room.module.css';
 import type { Room } from './useRoom';
@@ -43,6 +44,7 @@ function Phase({ code, view, chat, timing, send, onLeave }: PhaseProps) {
           <Clock timing={timing} />
           {online && (
             <>
+              <Notebook view={view} timing={timing} start={rivalOf(view.team)} big />
               <Archive team={rivalOf(view.team)} view={view} />
               <Chat view={view} chat={chat} send={send} />
             </>
@@ -78,7 +80,12 @@ function Phase({ code, view, chat, timing, send, onLeave }: PhaseProps) {
           ) : (
             <p className={ui.muted}>{text.room.waitForRematch(host)}</p>
           )}
-          {online && <Chat view={view} chat={chat} send={send} />}
+          {online && (
+            <>
+              <Notebook view={view} timing={timing} start={rivalOf(view.team)} big />
+              <Chat view={view} chat={chat} send={send} />
+            </>
+          )}
           <ConfirmLink label={text.room.leave} ask={text.room.leaveGameAsk} onYes={onLeave} />
         </Finished>
       );

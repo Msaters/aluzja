@@ -1,6 +1,8 @@
 import type { Session } from '../game/session';
 import { type GuideEntry, text } from '../text';
 import { Button, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { Entries } from './Entries';
+import { HowTo } from './HowTo';
 import s from './Start.module.css';
 
 interface StartProps {
@@ -12,21 +14,11 @@ interface StartProps {
   /** `null`, gdy strona działa bez serwera. */
   onRoom: (() => void) | null;
   onResume: () => void;
-  onHowTo: () => void;
   /** `null`, gdy gra jest już zainstalowana albo nie da się jej zainstalować. */
   onInstall: (() => void) | null;
 }
 
-export function Start({
-  saved,
-  seatIn,
-  onNew,
-  onReturn,
-  onRoom,
-  onResume,
-  onHowTo,
-  onInstall,
-}: StartProps) {
+export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, onInstall }: StartProps) {
   const unfinished = saved && saved.step.kind !== 'finished' ? saved : null;
   return (
     <Screen>
@@ -34,6 +26,7 @@ export function Start({
         <h1 className={s.name}>{text.title}</h1>
         <p className={s.lead}>{text.lead}</p>
         <p className={ui.muted}>{text.startNote}</p>
+        <HowTo big />
       </header>
       <div className={ui.actions}>
         {unfinished && (
@@ -51,7 +44,6 @@ export function Start({
             {text.newRoom}
           </Button>
         )}
-        <LinkButton onClick={onHowTo}>{text.howTo}</LinkButton>
         {onInstall && <LinkButton onClick={onInstall}>{text.install}</LinkButton>}
       </div>
     </Screen>
@@ -68,14 +60,7 @@ export function Guide({ title, entries, onBack }: GuideProps) {
   return (
     <Screen>
       <Heading title={title} />
-      <dl className={s.rules}>
-        {entries.map((entry) => (
-          <div key={entry.title}>
-            <dt>{entry.title}</dt>
-            <dd>{entry.body}</dd>
-          </div>
-        ))}
-      </dl>
+      <Entries entries={entries} />
       <div className={ui.actions}>
         <Button onClick={onBack}>{text.back}</Button>
       </div>

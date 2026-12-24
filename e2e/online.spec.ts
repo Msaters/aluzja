@@ -1,4 +1,4 @@
-import { type Browser, expect, type Page, test } from '@playwright/test';
+import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 import {
   button,
   checkScreen,
@@ -92,6 +92,22 @@ async function say(page: Page, message: string): Promise<void> {
   await page.keyboard.press('Enter');
 }
 
+/** Otwiera dziennik i zwraca wiersze z tropami: trop, nasz typ i prawdziwy numer. */
+async function notebook(page: Page, side: 'Nasze tropy' | 'Tropy rywali') {
+  await button(page, 'Dziennik').click();
+  const book = page.getByRole('dialog', { name: 'Dziennik' });
+  // Na telefonie widać jedną stronę naraz, a na szerokim ekranie obie.
+  const tab = button(book, side);
+  if (await tab.isVisible()) await tab.click();
+  return book.getByRole('region', { name: side });
+}
+const closeNotebook = async (page: Page) => {
+  await button(page.getByRole('dialog', { name: 'Dziennik' }), 'Zamknij').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+};
+const cells = (side: Locator, clue: string) =>
+  side.getByRole('row').filter({ hasText: clue }).getByRole('cell');
+
 const wrong = (code: readonly number[]) => [...code].reverse();
 const all = (phones: Phones) => NAMES.map((n) => phones[n]);
 
@@ -132,6 +148,15 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   const morning1 = await sendClues(page(m1), 'poranek');
   await expect(title(page(m1))).toHaveText('Tropy wysłane');
   await expect(page(m2).getByText('poranek 1')).toHaveCount(0);
+  // Tropy informatora są w dzienniku od razu, a jego redakcja czeka na nie do końca pisania.
+  await expect(cells(await notebook(page(m1), 'Nasze tropy'), 'poranek 1')).toHaveText([
+    'poranek 1',
+    '–',
+    String(morning1[0]),
+  ]);
+  await closeNotebook(page(m1));
+  await expect((await notebook(page(m2), 'Nasze tropy')).getByRole('row')).toHaveCount(0);
+  await closeNotebook(page(m2));
   const evening1 = await sendClues(page(e1), 'wieczór');
 
   // W pierwszej rundzie rywale tylko czytają tropy, a informator nie zdradza układu.
@@ -158,11 +183,27 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   for (const { page: p } of all(phones)) await expect(p.getByText('Runda 2')).toBeVisible();
   expect(await informerOf(phones, ['Ola', 'Ewa'])).toEqual([m2, m1]);
   expect(await informerOf(phones, ['Jan', 'Adam'])).toEqual([e2, e1]);
-  const row = page(e1)
-    .getByRole('region', { name: 'Archiwum Porannej' })
-    .getByRole('listitem')
-    .nth((morning1[0] ?? 1) - 1);
-  await expect(row).toContainText('poranek 1');
+  // Kto pisze tropy, może w każdej chwili zajrzeć do dziennika i nie traci tego, co wpisał.
+  await clueInputs(page(e2)).first().fill('zaczęty');
+  const rivals = await notebook(page(e2), 'Tropy rywali');
+  await expect(cells(rivals, 'poranek 1')).toHaveText(['poranek 1', '–', String(morning1[0])]);
+  await expect(
+    rivals
+      .getByRole('region', { name: 'Archiwum Porannej' })
+      .getByRole('listitem')
+      .nth((morning1[0] ?? 1) - 1),
+  ).toContainText('poranek 1');
+  await checkScreen(page(e2));
+  await page(e2).keyboard.press('Escape');
+  await expect(page(e2).getByRole('dialog')).toHaveCount(0);
+  await expect(clueInputs(page(e2)).first()).toHaveValue('zaczęty');
+  const ours = await notebook(page(e1), 'Nasze tropy');
+  await expect(cells(ours, 'wieczór 2')).toHaveText([
+    'wieczór 2',
+    String(evening1[1]),
+    String(evening1[1]),
+  ]);
+  await closeNotebook(page(e1));
   await clueInputs(page(m2)).first().fill('poranek 1');
   await clueInputs(page(m2)).nth(1).fill('drugi');
   await clueInputs(page(m2)).nth(2).fill('trzeci');
@@ -175,9 +216,21 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
   await expect(title(page(e1))).toHaveText('Przechwyćcie układ Porannej');
   await guess(page(m1), wrong(morning2));
   await expect(page(m1).getByText('Typ zatwierdzony.')).toBeVisible();
+  // Przed odsłonięciem dziennik zna tylko nasz typ.
+  const before = await notebook(page(m1), 'Nasze tropy');
+  await expect(cells(before, 'świt 1')).toHaveText(['świt 1', String(morning2[2]), '?']);
   await guess(page(e1), wrong(morning2));
   await expect(page(e2).getByText(/^Wpadka Porannej, typ/)).toBeVisible();
   await expect(page(e2).getByText(/^Wieczorna nie przechwyciła/)).toBeVisible();
+  // Otwarty dziennik uzupełnia się sam.
+  await expect(cells(before, 'świt 1')).toHaveText([
+    'świt 1',
+    String(morning2[2]),
+    String(morning2[0]),
+  ]);
+  await expect(before.getByRole('row', { name: 'Runda 2' })).toContainText('− nasza wpadka');
+  await checkScreen(page(m1));
+  await closeNotebook(page(m1));
   await button(page('Ola'), 'Dalej').click();
 
   // Typ widzi cała redakcja, a rywale nie. Zatwierdzić może też informator rywali.
@@ -196,6 +249,16 @@ test('cała partia przez internet: tropy, czat, wpadka i przeciek', async ({ bro
     await checkScreen(p);
     expect(errors).toEqual([]);
   }
+  // Po partii w dzienniku rywali są też ich tematy.
+  const after = await notebook(page('Jan'), 'Tropy rywali');
+  for (const topic of topics) await expect(after.getByText(topic, { exact: true })).toBeVisible();
+  await expect(after.getByRole('row', { name: 'Runda 2' })).toContainText('− wpadka rywali');
+  await closeNotebook(page('Jan'));
+  // Plus dostaje ten, kto przechwycił układ.
+  await expect(
+    (await notebook(page('Ola'), 'Tropy rywali')).getByRole('row', { name: 'Runda 2' }),
+  ).toContainText('+ nasz przeciek');
+  await closeNotebook(page('Ola'));
 
   // Rewanż zaczyna się od nowych tematów i pustego czatu.
   await button(page('Ola'), 'Zagraj rewanż').click();
@@ -230,6 +293,12 @@ test('dogrywka rozstrzyga remis po odgadnięciu tematów rywali', async ({ brows
   await expect(page('Jan').getByRole('region', { name: 'Archiwum Porannej' })).toContainText(
     'poranek 1',
   );
+  await expect(cells(await notebook(page('Jan'), 'Tropy rywali'), 'poranek 1')).toHaveText([
+    'poranek 1',
+    String(morning[0]),
+    String(morning[0]),
+  ]);
+  await closeNotebook(page('Jan'));
   await say(page('Jan'), 'Wpisuję');
   await expect(chatLog(page('Adam'))).toContainText('Jan Wpisuję');
   await checkScreen(page('Jan'));

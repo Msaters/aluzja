@@ -1,6 +1,7 @@
 import { MAX_NAME_LENGTH } from '@przeciek/engine';
 import { parseRoomCode } from '@przeciek/protocol';
 import { type SyntheticEvent, useState } from 'react';
+import { HowTo } from '../screens/HowTo';
 import { text } from '../text';
 import { Button, Heading, LinkButton, Screen, ui } from '../ui/ui';
 import { loadName, saveName } from './seat';
@@ -93,6 +94,7 @@ export function Join({
           {text.room.join}
         </Button>
       </form>
+      <HowTo />
       <LinkButton onClick={onBack}>{text.back}</LinkButton>
     </Screen>
   );

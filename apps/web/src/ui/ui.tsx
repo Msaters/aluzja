@@ -1,5 +1,5 @@
 import type { Rules, Score, Team } from '@przeciek/engine';
-import { type ComponentProps, type ReactNode, useState } from 'react';
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
 import { teamName, text } from '../text';
 import s from './ui.module.css';
 
@@ -35,6 +35,38 @@ export function Button({ ghost, ...props }: ComponentProps<'button'> & { ghost?:
 
 export function LinkButton(props: ComponentProps<'button'>) {
   return <button type="button" className={s.link} {...props} />;
+}
+
+interface SheetProps {
+  title: string;
+  /** Na szerokim ekranie zostawia miejsce na dwie kolumny. */
+  wide?: boolean;
+  /** Dodatek w nagłówku, na przykład zegar. */
+  aside?: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+/** Okno na wierzchu. Ekran pod spodem zostaje, razem ze wszystkim, co jest na nim wpisane. */
+export function Sheet({ title, wide, aside, onClose, children }: SheetProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!dialog.current?.open) dialog.current?.showModal();
+  }, []);
+  return (
+    <dialog ref={dialog} className={s.sheet} data-wide={wide} aria-label={title} onClose={onClose}>
+      <header>
+        <h2>{title}</h2>
+        {aside}
+        <SmallButton onClick={() => dialog.current?.close()}>{text.close}</SmallButton>
+      </header>
+      {children}
+    </dialog>
+  );
+}
+
+export function SmallButton(props: ComponentProps<'button'>) {
+  return <button type="button" className={s.smallButton} {...props} />;
 }
 
 interface ConfirmLinkProps {

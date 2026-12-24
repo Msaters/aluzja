@@ -3,11 +3,12 @@ import {
   type Browser,
   type BrowserContext,
   expect,
+  type Locator,
   type Page,
   type WebSocketRoute,
 } from '@playwright/test';
 
-export const button = (page: Page, name: string | RegExp) =>
+export const button = (page: Page | Locator, name: string | RegExp) =>
   page.getByRole('button', { name, exact: true });
 export const title = (page: Page) => page.getByRole('heading', { level: 1 });
 export const lost = (page: Page) => page.getByText('Brak połączenia. Próbujemy ponownie.');

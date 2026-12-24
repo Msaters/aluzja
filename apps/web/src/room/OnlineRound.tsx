@@ -17,6 +17,7 @@ import { Archive } from './Archive';
 import { Chat } from './Chat';
 import { Clock, type Timing } from './Clock';
 import { ClueForm } from './ClueForm';
+import { Notebook } from './Notebook';
 import s from './room.module.css';
 
 interface PhaseProps {
@@ -190,25 +191,25 @@ export function OnlineRound({ view, chat, timing, send, onLeave }: OnlineRoundPr
   else if (phase === 'guess') content = <Guessing view={view} turn={turn} send={send} />;
   else content = <Writing view={view} turn={turn} send={send} timing={timing} />;
 
-  // Najpierw archiwum redakcji, której układ jest teraz na tapecie.
-  const [first, second] = [target, rivalOf(target)].filter(
-    (t) => t === team || view.results.some((r) => r.team === t),
-  );
   return (
     <Screen team={team} wide>
       <div className={s.top}>
-        <span>{text.round(view.round)}</span>
+        <div>
+          <TeamLabel team={team} />
+          <span className={ui.muted}>{text.round(view.round)}</span>
+        </div>
         <Clock timing={timing} />
-        <TeamLabel team={team} />
+        <Notebook view={view} timing={timing} start={target} />
       </div>
       <div className={s.columns}>
         <div>
           {content}
-          {first && <Archive team={first} view={view} />}
+          {(target === team || view.results.some((r) => r.team === target)) && (
+            <Archive team={target} view={view} />
+          )}
         </div>
         <div>
           <Chat view={view} chat={chat} send={send} />
-          {second && <Archive team={second} view={view} />}
           <div className={ui.pair}>
             {TEAMS.map((t) => (
               <ScoreCard key={t} team={t} view={view} />

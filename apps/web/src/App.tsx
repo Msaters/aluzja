@@ -15,7 +15,7 @@ import { Result } from './screens/Result';
 import { Settings } from './screens/Settings';
 import { Guide, Start } from './screens/Start';
 import { Table } from './screens/Table';
-import { installing, rules, text } from './text';
+import { installing, text } from './text';
 import { Button } from './ui/ui';
 
 /** Wersja w jednym pliku działa bez serwera, więc nie ma w niej pokoi. */
@@ -96,8 +96,8 @@ export function App() {
   const { session, send, start } = useSession();
   const { installed, prompt } = useInstall();
   const { room, problem, enter, create, send: sendToRoom, leave } = useRoom();
-  const [place, setPlace] = useState<'start' | 'howTo' | 'install' | 'settings' | 'game' | 'join'>(
-    () => (invitedTo() ? 'join' : 'start'),
+  const [place, setPlace] = useState<'start' | 'install' | 'settings' | 'game' | 'join'>(() =>
+    invitedTo() ? 'join' : 'start',
   );
   useWakeLock(place === 'game' || room !== null);
 
@@ -143,8 +143,6 @@ export function App() {
       />
     );
   }
-  if (place === 'howTo')
-    return <Guide title={text.howTo} entries={rules} onBack={() => setPlace('start')} />;
   if (place === 'install')
     return <Guide title={text.install} entries={installing} onBack={() => setPlace('start')} />;
   if (place === 'settings')
@@ -169,7 +167,6 @@ export function App() {
       onReturn={returnToSeat}
       onRoom={HAS_SERVER ? () => setPlace('join') : null}
       onResume={() => setPlace('game')}
-      onHowTo={() => setPlace('howTo')}
       onInstall={
         // Instalować można tylko stronę z bezpiecznego adresu, czyli nie w próbie po Wi-Fi.
         HAS_SERVER && window.isSecureContext && !installed

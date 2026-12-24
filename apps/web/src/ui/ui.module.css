@@ -311,3 +311,61 @@
   flex-direction: column;
   gap: 12px;
 }
+
+.smallButton {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 16px var(--font);
+  cursor: pointer;
+}
+
+.sheet {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: max(20px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--ground);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sheet h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 900px) {
+  .sheet {
+    width: min(560px, 100% - 64px);
+    height: auto;
+    max-height: calc(100dvh - 64px);
+    margin: auto;
+    padding: 24px 32px 32px;
+    border-radius: 20px;
+  }
+
+  .sheet::backdrop {
+    background: rgb(27 28 32 / 45%);
+  }
+
+  .sheet[data-wide="true"] {
+    width: min(960px, 100% - 64px);
+  }
+}

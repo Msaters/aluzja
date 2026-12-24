@@ -1,0 +1,98 @@
+.pages {
+  margin-top: 20px;
+}
+
+.pages h3 {
+  display: none;
+}
+
+.pages > section {
+  display: none;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pages > section[data-shown="true"] {
+  display: flex;
+}
+
+.rounds {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.rounds th,
+.rounds td {
+  padding: 8px 0;
+  text-align: start;
+  vertical-align: top;
+}
+
+.rounds thead th {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.rounds tbody th {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.rounds tbody th > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.rounds tbody th span {
+  font-weight: 500;
+}
+
+.rounds tbody th span:first-of-type {
+  margin-left: auto;
+}
+
+.rounds td {
+  overflow-wrap: anywhere;
+}
+
+.rounds :is(th, td):not(:first-child) {
+  width: 84px;
+  padding-left: 12px;
+  text-align: center;
+}
+
+.rounds td:last-child {
+  color: var(--team);
+  font-weight: 600;
+}
+
+.rounds td[data-wrong="true"] {
+  text-decoration: line-through;
+}
+
+@media (min-width: 900px) {
+  .tabs {
+    display: none;
+  }
+
+  .pages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+  }
+
+  .pages > section {
+    display: flex;
+  }
+
+  .pages h3 {
+    display: block;
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+  }
+}

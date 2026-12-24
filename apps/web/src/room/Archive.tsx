@@ -7,7 +7,8 @@ const NUMBERS = [1, 2, 3, 4];
 
 /** Tropy podane dotąd do każdego numeru. Przy własnej redakcji także jej tematy. */
 export function Archive({ team, view }: { team: Team; view: View }) {
-  const topics = team === view.team ? view.ownTopics : null;
+  // Tematy rywali serwer podaje dopiero po grze.
+  const topics = team === view.team ? view.ownTopics : view.rivalTopics;
   const cluesFor = (n: number) =>
     view.results
       .filter((r) => r.team === team)
@@ -23,7 +24,7 @@ export function Archive({ team, view }: { team: Team; view: View }) {
       <header>
         <TeamLabel team={team} />
         <span className={ui.muted}>
-          {topics ? text.online.ownArchive : text.online.rivalArchive}
+          {team === view.team ? text.online.ownArchive : text.online.rivalArchive}
         </span>
       </header>
       <ol>

@@ -1,0 +1,51 @@
+.newcomer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--control-line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 17px var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+
+.newcomer span {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.newcomer strong {
+  font-weight: 600;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  counter-increment: step;
+}
+
+.steps li::before {
+  font-weight: 600;
+  content: counter(step);
+}
+
+.details {
+  margin: 32px 0 10px;
+  font-size: 19px;
+  font-weight: 600;
+}

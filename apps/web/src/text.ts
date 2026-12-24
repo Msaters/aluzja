@@ -12,7 +12,10 @@ export const text = {
   newRoom: 'Gra na kilku urządzeniach',
   resume: 'Wróć do partii',
   resumeNote: (round: number) => `Zapisana partia, runda ${round}`,
-  howTo: 'Jak grać?',
+  newHere: 'Grasz pierwszy raz?',
+  howTo: 'Zasady w skrócie',
+  details: 'Szczegóły',
+  close: 'Zamknij',
   install: 'Zainstaluj na tym urządzeniu',
   back: 'Wróć',
 
@@ -143,7 +146,8 @@ export const text = {
     modeNames: { live: 'Na żywo', online: 'Przez internet' } satisfies Record<Mode, string>,
     modeNotes: {
       live: 'Siedzicie razem. Tropy mówicie na głos i zapisujecie na kartkach. Wystarczy jeden telefon na redakcję.',
-      online: 'Każdy gra u siebie. Tropy piszecie w aplikacji, a redakcja naradza się na czacie.',
+      online:
+        'Tropy piszecie w aplikacji, a dziennik zapisuje je razem z typami, układami i punktami. Redakcja naradza się na czacie, ale możecie też siedzieć razem.',
     } satisfies Record<Mode, string>,
     timer: 'Czas na ruch',
     timerNote: {
@@ -208,6 +212,23 @@ export const text = {
       tooManyConnections: 'Z tym pokojem łączy się za dużo urządzeń.',
     } as Partial<Record<string, string>>,
     otherProblem: 'Nie udało się wejść do pokoju. Spróbuj jeszcze raz.',
+  },
+
+  notebook: {
+    title: 'Dziennik',
+    ours: 'Nasze tropy',
+    theirs: 'Tropy rywali',
+    clue: 'Trop',
+    picked: 'Nasz typ',
+    real: 'Prawdziwy',
+    ourLeak: '+ nasz przeciek',
+    theirLeak: '+ przeciek rywali',
+    ourSlip: '− nasza wpadka',
+    theirSlip: '− wpadka rywali',
+    none: '–',
+    unknown: '?',
+    emptyOurs: 'Tropy pojawią się tu, gdy informatorzy obu redakcji je wyślą.',
+    emptyTheirs: 'Tropy rywali pojawią się tu, gdy zaczniecie odgadywać ich układ.',
   },
 
   online: {
@@ -299,37 +320,35 @@ export const installing: readonly GuideEntry[] = [
   },
 ];
 
+/** Zasady dla kogoś, kto gra pierwszy raz. */
+export const shortRules: readonly string[] = [
+  'Wasza redakcja ma cztery tajne tematy, na przykład: 1 zima, 2 szkoła, 3 morze, 4 zegar.',
+  'W każdej rundzie jedna osoba zostaje informatorem i losuje układ, czyli trzy numery, na przykład 4-2-1.',
+  'Informator podaje do nich po jednym tropie, w tej samej kolejności: „budzik”, „tablica”, „śnieg”.',
+  'Znacie swoje tematy, więc odgadujecie układ. Pomyłka to wpadka.',
+  'Rywale znają te same tropy, ale nie tematy. Od drugiej rundy też zgadują, a gdy trafią, mają przeciek.',
+  'Dwa przecieki wygrywają, dwie wpadki przegrywają. Trop ma być jasny dla swoich i mglisty dla rywali.',
+];
+
 export const rules: readonly GuideEntry[] = [
   {
-    title: 'Cel',
-    body: 'Dwa przecieki wygrywają, a dwie wpadki przegrywają. Obie liczby możecie zmienić w ustawieniach.',
-  },
-  {
-    title: 'Tematy',
-    body: 'Każda redakcja ma cztery tajne tematy z numerami od 1 do 4. Nie zmieniają się do końca gry.',
-  },
-  {
-    title: 'Runda',
-    body: 'Zaczyna Poranna. Jej informator losuje układ, na przykład 4-2-1, i mówi na głos trzy tropy: do tematu 4, potem 2 i 1. Wszyscy je zapisują. Gdy układ jest już znany, to samo robi Wieczorna.',
+    title: 'Na żywo',
+    body: 'Zaczyna Poranna. Jej informator mówi tropy na głos i wszyscy je zapisują. Gdy układ jest już znany, to samo robi Wieczorna.',
   },
   {
     title: 'Przez internet',
-    body: 'Informatorzy obu redakcji piszą tropy jednocześnie, a potem wszyscy odgadują najpierw układ Porannej, a po nim Wieczornej. Redakcja naradza się na czacie, którego rywale nie widzą.',
-  },
-  {
-    title: 'Typowanie',
-    body: 'Układ odgadują obie redakcje. Rywale dołączają od drugiej rundy, bo wtedy znają już wcześniejsze tropy. W ustawieniach możecie pozwolić im strzelać już w pierwszej.',
-  },
-  {
-    title: 'Wynik',
-    body: 'Błąd własnej redakcji to wpadka. Trafienie rywali to dla nich przeciek.',
+    body: 'Informatorzy obu redakcji piszą tropy jednocześnie, a potem wszyscy odgadują najpierw układ Porannej, a po nim Wieczornej. Redakcja naradza się na czacie, którego rywale nie widzą. Dziennik zapisuje wszystkie tropy, typy i układy, a przy rundzie stawia plus za przeciek i minus za wpadkę.',
   },
   {
     title: 'Tropy',
-    body: 'Trop dotyczy znaczenia tematu, nie jego liter ani brzmienia. Nie używajcie dwa razy tego samego.',
+    body: 'Trop dotyczy znaczenia tematu, nie jego liter ani brzmienia. Nie używajcie dwa razy tego samego. Tematy nie zmieniają się do końca gry, więc każdy trop zostaje rywalom w pamięci.',
   },
   {
     title: 'Koniec',
     body: 'Wynik sprawdza się po turach obu redakcji, żeby miały równe szanse. Po ośmiu rundach albo gdy obie redakcje kończą naraz, liczą się punkty: przeciek +1, wpadka −1. Przy remisie zgadujecie tematy rywali.',
+  },
+  {
+    title: 'Ustawienia',
+    body: 'Przed grą możecie zmienić liczbę przecieków i wpadek do końca, limit czasu i to, czy rywale zgadują już w pierwszej rundzie.',
   },
 ];

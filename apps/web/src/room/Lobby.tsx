@@ -1,6 +1,7 @@
 import { type Mode, minPerTeam, type Player, TEAMS, type Team, type View } from '@przeciek/engine';
 import type { ClientMessage } from '@przeciek/protocol';
 import { useState } from 'react';
+import { HowTo } from '../screens/HowTo';
 import { Setting } from '../screens/Settings';
 import { text } from '../text';
 import { Button, ConfirmLink, Heading, Screen, TeamLabel, ui } from '../ui/ui';
@@ -142,6 +143,7 @@ export function Lobby({ code, view, send, onLeave }: LobbyProps) {
         ) : (
           <p className={ui.muted}>{text.room.waitForStart(host)}</p>
         )}
+        <HowTo />
         <ConfirmLink label={text.room.leave} ask={text.room.leaveLobbyAsk} onYes={onLeave} />
       </div>
     </Screen>
