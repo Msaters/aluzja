@@ -77,7 +77,8 @@ jobs:
           path: zdjecia
   iphone:
     if: inputs.urzadzenia == 'wszystkie' || inputs.urzadzenia == 'iphone'
-    runs-on: macos-26
+    # Intel ma dwa razy więcej pamięci w tej samej cenie, a kolejka bywa krótsza.
+    runs-on: macos-26-intel
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v5
