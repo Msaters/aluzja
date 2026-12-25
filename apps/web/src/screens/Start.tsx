@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import type { Session } from '../game/session';
 import { type GuideEntry, text } from '../text';
+import { Ask, Tool } from '../ui/GameBar';
 import { Icon, type IconName } from '../ui/Icon';
 import { LookSetting, ModeSwitch } from '../ui/LookSetting';
 import { SoundSetting } from '../ui/SoundSetting';
@@ -38,12 +39,23 @@ interface StartProps {
   /** `null`, gdy strona działa bez serwera. */
   onRoom: (() => void) | null;
   onResume: () => void;
+  onAbandon: () => void;
   /** `null`, gdy gra działa już we własnym oknie albo nie da się jej zainstalować. */
   install: InstallLink | null;
 }
 
-export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, install }: StartProps) {
+export function Start({
+  saved,
+  seatIn,
+  onNew,
+  onReturn,
+  onRoom,
+  onResume,
+  onAbandon,
+  install,
+}: StartProps) {
   const [options, setOptions] = useState(false);
+  const [abandoning, setAbandoning] = useState(false);
   const unfinished = saved && saved.step.kind !== 'finished' ? saved : null;
   return (
     <main className={s.start}>
@@ -58,8 +70,21 @@ export function Start({ saved, seatIn, onNew, onReturn, onRoom, onResume, instal
           <div className={s.back}>
             {unfinished && (
               <>
-                <p className={ui.muted}>{text.resumeNote(unfinished.state.round)}</p>
+                <div className={s.saved}>
+                  <p className={ui.muted}>{text.resumeNote(unfinished.state.round)}</p>
+                  <Tool icon="trash" label={text.abandon} onClick={() => setAbandoning(true)} />
+                </div>
                 <Button onClick={onResume}>{text.resume}</Button>
+                {abandoning && (
+                  <Ask
+                    {...text.abandonAsk}
+                    onYes={() => {
+                      setAbandoning(false);
+                      onAbandon();
+                    }}
+                    onNo={() => setAbandoning(false)}
+                  />
+                )}
               </>
             )}
             {seatIn && onRoom && <Button onClick={onReturn}>{text.room.comeBack(seatIn)}</Button>}

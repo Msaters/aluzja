@@ -28,6 +28,13 @@ export const text = {
   newRoom: 'Gra na kilku urządzeniach',
   resume: 'Wróć do partii',
   resumeNote: (round: number) => `Zapisana partia, runda ${round}`,
+  abandon: 'Porzuć partię',
+  abandonAsk: {
+    title: 'Porzucić partię?',
+    note: 'Do tej partii już nie wrócicie.',
+    yes: 'Porzuć',
+    no: 'Zostaw',
+  },
   newHere: 'Grasz pierwszy raz?',
   howTo: 'Zasady w skrócie',
   details: 'Szczegóły',

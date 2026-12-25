@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { askThen, button, checkScreen } from './telefony';
+import { askThen, button, checkScreen, closeHistory } from './telefony';
 
 /** Przytrzymuje przycisk, czyta sekret i puszcza. */
 async function peekSecret(page: Page): Promise<string[]> {
@@ -82,10 +82,27 @@ test('cała partia na jednym telefonie', async ({ page }) => {
   await expect(slips.locator('..')).toContainText('1');
   await button(page, 'Teraz tura drużyny B').click();
   await playTurn(page, 'drużyny B');
-  // Układ zakończonej tury trafia do tabeli.
+  // Układ zakończonej tury trafia do tabeli, a jej rozwinięcie nie rusza planszy.
   await expect(page.getByRole('cell')).toHaveCount(0);
+  const board = async () => [
+    await page.getByRole('heading', { level: 1 }).boundingBox(),
+    await page.locator('summary').boundingBox(),
+  ];
+  const before = await board();
   await page.getByText('Poprzednie układy').click();
   await expect(page.getByRole('cell', { name: digits(code).join('-') })).toBeVisible();
+  expect(await board()).toEqual(before);
+  await closeHistory(page);
+
+  // W niskim oknie lista się nie mieści, więc zamiast przewijania otwiera się okno.
+  const size = page.viewportSize() ?? { width: 390, height: 844 };
+  await page.setViewportSize({ ...size, height: 520 });
+  await page.getByText('Poprzednie układy').click();
+  const list = page.getByRole('dialog', { name: 'Poprzednie układy' });
+  await expect(list.getByRole('cell', { name: digits(code).join('-') })).toBeVisible();
+  await closeHistory(page);
+  await expect(list).toHaveCount(0);
+  await page.setViewportSize(size);
   await button(page, 'Następna runda').click();
 
   // Runda 2: odświeżenie strony nie gubi partii ani nie odsłania sekretu.
@@ -319,6 +336,35 @@ test('drużyny mogą mieć własne nazwy na wszystkich ekranach', async ({ page 
   await page.reload();
   await button(page, 'Wróć do partii').click();
   await expect(page.getByRole('region', { name: 'Bardzo Długie Nazwy!' })).toBeVisible();
+});
+
+test('zapisaną partię można porzucić małą ikoną, dopiero po potwierdzeniu', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Gra na jednym urządzeniu').click();
+  await button(page, 'Trafienia do wygranej: 1').click();
+  await button(page, 'Zaczynamy').click();
+  await handOver(page, 'Podchodzi drużyna A');
+  await page.reload();
+  await expect(page.getByText('Zapisana partia, runda 1')).toBeVisible();
+  await checkScreen(page);
+
+  await button(page, 'Porzuć partię').click();
+  const ask = page.getByRole('dialog', { name: 'Porzucić partię?' });
+  await ask.getByRole('button', { name: 'Zostaw' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(button(page, 'Wróć do partii')).toBeVisible();
+
+  await button(page, 'Porzuć partię').click();
+  await ask.getByRole('button', { name: 'Porzuć' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(button(page, 'Wróć do partii')).toHaveCount(0);
+  await page.reload();
+  await expect(button(page, 'Gra na jednym urządzeniu')).toBeVisible();
+  await expect(page.getByText(/^Zapisana partia/)).toHaveCount(0);
+
+  // Ustawienia porzuconej partii zostają na następną.
+  await button(page, 'Gra na jednym urządzeniu').click();
+  await expect(button(page, 'Trafienia do wygranej: 1')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('partia zapisana jeszcze z motywem gra dalej zwykłymi słowami', async ({ page }) => {

@@ -47,6 +47,8 @@ export type Event =
   | { type: 'mark'; target: Team; field: 'own' | 'rival'; value: Outcome }
   | { type: 'next' }
   | { type: 'finish' }
+  /** Porzucenie zapisanej partii z ekranu startowego, w dowolnej chwili i bez wyniku. */
+  | { type: 'abandon' }
   | { type: 'guessTopics'; team: Team; topics: readonly string[] }
   | { type: 'rematch' };
 
@@ -202,6 +204,9 @@ export function advance({ state, step }: Session, event: Event, ctx: Context): S
         state: apply(state, ctx, { type: 'finish', id: 'morning' }),
         step: { kind: 'finished' },
       };
+    case 'abandon':
+      // Stan zostaje, żeby następna partia pamiętała ustawienia i nie powtórzyła haseł.
+      return { state, step: { kind: 'finished' } };
     case 'guessTopics': {
       const { team, topics } = event;
       const after = apply(state, ctx, { type: 'guessTopics', id: team, topics });

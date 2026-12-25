@@ -54,6 +54,23 @@
   margin-top: 10px;
 }
 
+/* Ikona ma duże pole dotyku, ale nie rozsuwa napisu i przycisku. */
+.saved {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.saved > button {
+  margin-block: -12px;
+}
+
+/* Podpowiedź nad ikoną, bo pod nią jest przycisk w tym samym kolorze. */
+.saved > button::after {
+  top: auto;
+  bottom: calc(100% + 2px);
+}
+
 .install {
   display: flex;
   align-items: center;
