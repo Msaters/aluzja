@@ -479,8 +479,9 @@ test('gdy zniknie jedyna zgadująca osoba, gospodarz przerywa partię, wraca do 
   await expect(notice).toHaveCount(0);
   await listen(host);
   await skip(20_000);
-  // To najniższy ton sygnału „uwaga”.
-  await expect.poll(() => heard(host)).toContain(392);
+  // To najniższy ton sygnału „uwaga”. Na Stole wszystko brzmi niżej.
+  const alert = test.info().project.name.startsWith('stol') ? 294 : 392;
+  await expect.poll(() => heard(host)).toContain(alert);
   await expect(notice).toContainText(`Bez połączenia: ${partner}.`);
   await checkScreen(host);
   await expect(phones[informer].page.getByText('Gra stoi w miejscu')).toHaveCount(0);

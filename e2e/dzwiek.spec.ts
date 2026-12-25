@@ -11,8 +11,13 @@ import {
   title,
 } from './telefony';
 
-/** Najwyższa składowa sygnału „Twoja kolej”. Start partii jej nie ma. */
-const TURN = 4699;
+/** Po czym poznać dźwięki w każdym stylu: wysokości ich tonów w hercach. */
+const NOTES = {
+  // `turn` to najwyższa składowa sygnału „Twoja kolej”. Start partii jej nie ma.
+  skupienie: { turn: 4699, tap: [587, 1175], tick: 880, timeUp: 440 },
+  stol: { turn: 3524, tap: [330, 1320, 3300], tick: 660, timeUp: 330 },
+};
+const notes = () => NOTES[test.info().project.name.startsWith('stol') ? 'stol' : 'skupienie'];
 const YOUR_TURN = '● Twoja kolej | Aluzja';
 
 test.afterEach(closePhones);
@@ -36,8 +41,8 @@ test('przez internet kolej słychać i widać w nazwie karty', async ({ browser 
   await expect(ola.page).toHaveTitle(YOUR_TURN);
   await expect(jan.page).toHaveTitle(YOUR_TURN);
   await expect(ewa.page).toHaveTitle('Aluzja');
-  await expect.poll(() => heard(ola.page)).toContain(TURN);
-  expect(await heard(ewa.page)).not.toContain(TURN);
+  await expect.poll(() => heard(ola.page)).toContain(notes().turn);
+  expect(await heard(ewa.page)).not.toContain(notes().turn);
 
   // Ikony w rogu nie zasłaniają dziennika.
   const book = await button(ola.page, 'Dziennik').boundingBox();
@@ -68,7 +73,7 @@ test('przez internet kolej słychać i widać w nazwie karty', async ({ browser 
   await button(ewa.page, 'Dźwięk').click();
   await expect(button(sheet, 'Dźwięk: Brak')).toHaveAttribute('aria-pressed', 'true');
   await button(sheet, 'Dźwięk: Głośno').click();
-  await expect.poll(() => heard(ewa.page)).toContain(TURN);
+  await expect.poll(() => heard(ewa.page)).toContain(notes().turn);
   expect(phones.flatMap((p) => p.errors)).toEqual([]);
 });
 
@@ -94,7 +99,63 @@ test('na jednym urządzeniu zegar uprzedza o końcu czasu', async ({ page }) => 
   expect(await heard(page)).toEqual([]);
   await page.clock.runFor(20_000);
   // Uprzedzenie, trzy tyknięcia i sygnał końca czasu.
-  const notes = await heard(page);
-  expect(notes.filter((hz) => hz === 880).length).toBeGreaterThanOrEqual(5);
-  expect(notes.filter((hz) => hz === 440)).toHaveLength(3);
+  const { tick, timeUp } = notes();
+  const played = await heard(page);
+  expect(played.filter((hz) => hz === tick).length).toBeGreaterThanOrEqual(5);
+  expect(played.filter((hz) => hz === timeUp)).toHaveLength(3);
+});
+
+test('przycisk stuka raz i ustępuje ważniejszym dźwiękom', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await listen(page);
+  await page.goto('/');
+  await button(page, 'Gra na jednym urządzeniu').click();
+  await expect.poll(() => heard(page)).toEqual(notes().tap);
+  await button(page, 'Liczenie punktów: Automatycznie').click();
+  await button(page, 'Rywale zgadują od rundy: 1').click();
+  await button(page, 'Zaczynamy').click();
+  for (let i = 0; i < 3; i++) {
+    await button(page, 'Odsłoń na dłużej').click();
+    await button(page, 'Zasłoń i przekaż dalej').click();
+  }
+  await button(page, 'Wpiszcie typy').click();
+  await button(page, 'Zaczynamy typować').click();
+  // Stuknięcie przychodzi chwilę po kliknięciu.
+  await page.waitForTimeout(100);
+  await heard(page);
+  await button(page, 'Skojarzenie 1: 2').click();
+  await expect(button(page, 'Skojarzenie 1: 2')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(100);
+  expect(await heard(page)).toEqual(notes().tap);
+  // Kliknięcie obok przycisku i pomocnicze ikony są ciche.
+  await title(page).click();
+  await button(page, 'Ciemne kolory').click();
+  await page.waitForTimeout(100);
+  expect(await heard(page)).toEqual([]);
+  // Zatwierdzenie ma własny dźwięk, więc już nie stuka.
+  await button(page, 'Skojarzenie 2: 3').click();
+  await button(page, 'Skojarzenie 3: 4').click();
+  await expect(page.getByRole('button', { pressed: true })).toHaveCount(3);
+  await page.waitForTimeout(100);
+  await heard(page);
+  await button(page, 'Zatwierdź i zasłoń').click();
+  await page.waitForTimeout(100);
+  const sent = await heard(page);
+  expect(sent).toContain(notes().turn);
+  expect(sent).not.toEqual(expect.arrayContaining(notes().tap));
+});
+
+test('Skupienie i Stół brzmią inaczej od razu po zmianie stylu', async ({ page }) => {
+  await listen(page);
+  await page.goto('/');
+  await button(page, 'Gra na jednym urządzeniu').click();
+  for (const [name, style] of [
+    ['Skupienie', 'skupienie'],
+    ['Stół', 'stol'],
+  ] as const) {
+    await page.waitForTimeout(100);
+    await heard(page);
+    await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+    await expect.poll(() => heard(page)).toEqual(NOTES[style].tap);
+  }
 });

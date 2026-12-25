@@ -16,7 +16,14 @@ interface ToolProps extends ComponentProps<'button'> {
 
 function Tool({ icon, label, ...props }: ToolProps) {
   return (
-    <button type="button" className={s.tool} aria-label={label} data-tip={label} {...props}>
+    <button
+      type="button"
+      data-quiet=""
+      className={s.tool}
+      aria-label={label}
+      data-tip={label}
+      {...props}
+    >
       <Icon name={icon} />
     </button>
   );

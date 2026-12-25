@@ -75,6 +75,7 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
+export const currentLook = (): Look => look;
 export const useLook = (): Look => useSyncExternalStore(subscribe, () => look);
 
 /** Czy ekran jest teraz ciemny, także wtedy, gdy decyduje o tym system. */
