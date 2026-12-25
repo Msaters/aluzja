@@ -101,5 +101,10 @@ export async function listen(page: Page): Promise<void> {
   await page.addInitScript(record);
   await page.evaluate(record);
 }
-export const heard = (page: Page) =>
+/** Składowe muśnięcia przy najechaniu. Pada przed każdym kliknięciem, więc zwykle się go pomija. */
+export const HOVER = [659, 1319];
+const listened = (page: Page) =>
   page.evaluate(() => (window as unknown as { heard: number[] }).heard.splice(0));
+export const heardWithHover = listened;
+export const heard = async (page: Page) =>
+  (await listened(page)).filter((hz) => !HOVER.includes(hz));

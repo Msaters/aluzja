@@ -39,7 +39,7 @@ export function ChatPeek({ view, chat, send }: ChatProps) {
     <>
       <button
         type="button"
-        data-quiet=""
+        data-sound="menu"
         className={s.peek}
         data-small={small}
         data-new={fresh}
@@ -110,9 +110,7 @@ function Conversation({ view, chat, send }: ChatProps) {
             placeholder={words.write}
             onChange={(e) => setDraft(e.target.value)}
           />
-          <button type="submit" data-quiet="">
-            {text.online.send}
-          </button>
+          <button type="submit">{text.online.send}</button>
         </form>
       ) : (
         <p className={ui.muted}>{text.online.chatMuted}</p>

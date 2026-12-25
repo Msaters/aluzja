@@ -1,5 +1,6 @@
 import { type Rules, type Score, TEAMS, type Team } from '@przeciek/engine';
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
+import { play } from '../sound/player';
 import { text } from '../text';
 import { CRESTS, HIT, words } from '../wording';
 import { Icon, type IconName } from './Icon';
@@ -64,8 +65,19 @@ export function Button({ ghost, ...props }: ComponentProps<'button'> & { ghost?:
   return <button type="button" className={`${s.button} ${ghost ? s.ghost : ''}`} {...props} />;
 }
 
+/** Co trzeba poprawić. Pojawia się z dźwiękiem, bo łatwo je przeoczyć pod klawiaturą. */
+export function Problem({ plain, children }: { plain?: boolean; children: ReactNode }) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: nowa treść to nowy problem
+  useEffect(() => play('oops'), [children]);
+  return (
+    <p className={plain ? undefined : s.problem} role="alert">
+      {children}
+    </p>
+  );
+}
+
 export function LinkButton(props: ComponentProps<'button'>) {
-  return <button type="button" data-quiet="" className={s.link} {...props} />;
+  return <button type="button" data-sound="menu" className={s.link} {...props} />;
 }
 
 interface SheetProps {
@@ -82,10 +94,21 @@ interface SheetProps {
 export function Sheet({ title, wide, aside, onClose, children }: SheetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (dialog.current?.open) return;
+    dialog.current?.showModal();
+    play('open');
   }, []);
   return (
-    <dialog ref={dialog} className={s.sheet} data-wide={wide} aria-label={title} onClose={onClose}>
+    <dialog
+      ref={dialog}
+      className={s.sheet}
+      data-wide={wide}
+      aria-label={title}
+      onClose={() => {
+        play('close');
+        onClose();
+      }}
+    >
       <header>
         <h2>{title}</h2>
         {aside}
@@ -105,7 +128,7 @@ export function BarButton({
   return (
     <button
       type="button"
-      data-quiet=""
+      data-sound="menu"
       className={`${s.smallButton} ${s.barButton}`}
       aria-label={children}
       {...props}
@@ -117,7 +140,7 @@ export function BarButton({
 }
 
 export function SmallButton(props: ComponentProps<'button'>) {
-  return <button type="button" data-quiet="" className={s.smallButton} {...props} />;
+  return <button type="button" data-sound="menu" className={s.smallButton} {...props} />;
 }
 
 interface ConfirmLinkProps {

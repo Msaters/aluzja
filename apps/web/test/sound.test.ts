@@ -144,6 +144,7 @@ describe('przez internet', () => {
   it('w pokoju słychać, że ktoś doszedł albo wyszedł', () => {
     const room = lobby('online');
     expect(heard(room, { type: 'join', id: 'e', name: 'e' }).a).toEqual(['join']);
+    expect(heard(room, { type: 'switchTeam', id: 'b', team: 'morning' }).a).toEqual(['tap']);
     expect(roomCues(view(room, 'a'), view(act(room, { type: 'leave', id: 'd' }), 'a'))).toEqual([
       'leave',
     ]);

@@ -16,6 +16,8 @@ const COUNTDOWN: readonly (readonly [number, Sound])[] = [
   [2, 'tick'],
   [1, 'tick'],
 ];
+/** Krótkie zerwanie, na przykład po uśpieniu telefonu, naprawia się samo i nie wymaga sygnału. */
+const LOST_AFTER_MS = 2000;
 const NO_CLOCK: Timing = { deadline: null, offset: 0 };
 
 function useClockSounds({ deadline, offset }: Timing, signals = COUNTDOWN): void {
@@ -42,6 +44,22 @@ function useTurnSignal(move: string | null): void {
   }, [move]);
 }
 
+/** `offline` to `null` przed wejściem do pokoju i po wyjściu z niego. */
+function useConnectionSounds(offline: boolean | null): void {
+  const announced = useRef(false);
+  useEffect(() => {
+    if (offline) {
+      const timer = setTimeout(() => {
+        announced.current = true;
+        play('lost');
+      }, LOST_AFTER_MS);
+      return () => clearTimeout(timer);
+    }
+    if (offline === false && announced.current) play('back');
+    announced.current = false;
+  }, [offline]);
+}
+
 export function useRoomSounds(room: Room | null): void {
   const before = useRef<Room | null>(null);
   useEffect(() => {
@@ -56,6 +74,7 @@ export function useRoomSounds(room: Room | null): void {
   }, [room]);
 
   const view = room?.view ?? null;
+  useConnectionSounds(room && view ? room.status !== 'open' : null);
   const move = view && moveOf(view);
   useTurnSignal(move);
   // Przez internet zegar goni tylko tego, kto ma ruch, a na żywo odlicza telefon gospodarza.

@@ -24,6 +24,7 @@ const A4 = 440;
 const B4 = 493.88;
 const D5 = 587.33;
 const F5 = 698.46;
+const E5 = 659.26;
 const FIS5 = 739.99;
 const A5 = 880;
 const B5 = 987.77;
@@ -49,6 +50,43 @@ const BELLS = {
   ],
   /** Kliknięcie przycisku albo numer wybrany przez kogoś z drużyny. */
   tap: [{ at: 0, hz: D5, for: 0.08, loud: 0.5, tone: 'soft' }],
+  /** Mysz wjechała na przycisk. Najcichszy ze wszystkich, bo pada najczęściej. */
+  hover: [{ at: 0, hz: E5, for: 0.04, loud: 0.13, tone: 'soft' }],
+  /** Pomocniczy przycisk: menu, powrót, rozwinięcie. */
+  menu: [{ at: 0, hz: A4, for: 0.08, loud: 0.42, tone: 'soft' }],
+  /** Okno na wierzchu się otwiera, a niżej zamyka. */
+  open: [
+    { at: 0, hz: A4, for: 0.1, loud: 0.32, tone: 'soft' },
+    { at: 0.05, hz: E5, for: 0.14, loud: 0.28, tone: 'soft' },
+  ],
+  close: [
+    { at: 0, hz: E5, for: 0.1, loud: 0.26, tone: 'soft' },
+    { at: 0.05, hz: A4, for: 0.14, loud: 0.32, tone: 'soft' },
+  ],
+  /** Sekret odsłonięty, a niżej zasłonięty. */
+  reveal: [
+    { at: 0, hz: A4, for: 0.14, loud: 0.3 },
+    { at: 0.05, hz: D5, for: 0.16, loud: 0.3 },
+    { at: 0.1, hz: FIS5, for: 0.3, loud: 0.3 },
+  ],
+  cover: [
+    { at: 0, hz: D5, for: 0.12, loud: 0.26 },
+    { at: 0.06, hz: A4, for: 0.22, loud: 0.3 },
+  ],
+  /** Coś trzeba poprawić, na przykład kod pokoju. */
+  oops: [
+    { at: 0, hz: A4, for: 0.12, loud: 0.6, tone: 'soft' },
+    { at: 0.1, hz: F4, for: 0.25, loud: 0.7, tone: 'soft' },
+  ],
+  /** Zerwane połączenie, a niżej odzyskane. */
+  lost: [
+    { at: 0, hz: A5, for: 0.25, loud: 0.4 },
+    { at: 0.14, hz: A4, for: 0.6, loud: 0.5 },
+  ],
+  back: [
+    { at: 0, hz: A4, for: 0.25, loud: 0.45 },
+    { at: 0.14, hz: A5, for: 0.5, loud: 0.4 },
+  ],
   sent: [
     { at: 0, hz: D5, for: 0.2, loud: 0.35 },
     { at: 0.07, hz: A5, for: 0.35, loud: 0.35 },
@@ -152,6 +190,28 @@ const TABLE: SoundSet = {
   /** Karta położona na stole. */
   sent: [flick(0, 0.8), ...onWood(BELLS.sent, 0.05)],
   tap: [{ at: 0, hz: 330, for: 0.07, loud: 0.45, tone: 'wood' }],
+  /** Palec muska brzeg karty. */
+  hover: [{ at: 0, hz: 3000, for: 0.03, loud: 0.3, tone: 'card' }],
+  menu: [flick(0, 0.2), { at: 0, hz: 247, for: 0.06, loud: 0.35, tone: 'wood' }],
+  open: [
+    { at: 0, hz: 2000, for: 0.12, loud: 0.4, tone: 'card' },
+    { at: 0.08, hz: 262, for: 0.07, loud: 0.25, tone: 'wood' },
+  ],
+  close: [
+    { at: 0, hz: 1400, for: 0.1, loud: 0.4, tone: 'card' },
+    { at: 0.06, hz: 196, for: 0.08, loud: 0.3, tone: 'wood' },
+  ],
+  /** Karta odwrócona licem do góry, a niżej z powrotem. */
+  reveal: [
+    { at: 0, hz: 1500, for: 0.09, loud: 0.55, tone: 'card' },
+    { at: 0.07, hz: 2800, for: 0.06, loud: 0.7, tone: 'card' },
+    { at: 0.1, hz: 392, for: 0.1, loud: 0.3, tone: 'wood' },
+  ],
+  cover: [
+    { at: 0, hz: 2400, for: 0.07, loud: 0.5, tone: 'card' },
+    { at: 0.06, hz: 1200, for: 0.08, loud: 0.7, tone: 'card' },
+    { at: 0.07, hz: 220, for: 0.1, loud: 0.35, tone: 'wood' },
+  ],
 };
 
 const SETS: Readonly<Record<Style, SoundSet>> = { skupienie: BELLS, stol: TABLE };

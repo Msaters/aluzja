@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { sendRatings } from '../server';
+import { play } from '../sound/player';
 import { text } from '../text';
-import { Button, Choice, Sheet, ui } from '../ui/ui';
+import { Button, Choice, Problem, Sheet, ui } from '../ui/ui';
 import s from './RateWords.module.css';
 
 type Status = 'editing' | 'sending' | 'failed' | 'sent';
@@ -19,7 +20,9 @@ export function RateWords({ words }: { words: readonly string[] }) {
     setStatus('sending');
     const saved = await sendRatings({ votes: given });
     setStatus(saved ? 'sent' : 'failed');
-    if (saved) setOpen(false);
+    if (!saved) return;
+    setOpen(false);
+    play('sent');
   };
 
   if (status === 'sent')
@@ -53,11 +56,7 @@ export function RateWords({ words }: { words: readonly string[] }) {
               </li>
             ))}
           </ul>
-          {status === 'failed' && (
-            <p className={ui.problem} role="alert">
-              {text.rate.failed}
-            </p>
-          )}
+          {status === 'failed' && <Problem>{text.rate.failed}</Problem>}
           <Button disabled={given.length === 0 || status === 'sending'} onClick={send}>
             {text.rate.send}
           </Button>

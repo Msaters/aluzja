@@ -1,7 +1,7 @@
 import { type Code, checkClues, MAX_CLUE_LENGTH, type View } from '@przeciek/engine';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 import { text } from '../text';
-import { Button, ui } from '../ui/ui';
+import { Button, Problem, ui } from '../ui/ui';
 import { earlierClues } from './Archive';
 import { type Timing, useSecondsLeft } from './Clock';
 import s from './room.module.css';
@@ -54,11 +54,7 @@ export function ClueForm({ view, code, timing, onSubmit }: ClueFormProps) {
           />
         </label>
       ))}
-      {problem && (
-        <p className={ui.problem} role="alert">
-          {problem}
-        </p>
-      )}
+      {problem && <Problem>{problem}</Problem>}
       <Button type="submit">{text.online.sendClues}</Button>
     </form>
   );

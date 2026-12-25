@@ -69,7 +69,10 @@ function lobby(before: View, after: View): Sound[] {
   const ids = (view: View) => view.players.filter((p) => !p.guest).map((p) => p.id);
   const [was, is] = [ids(before), ids(after)];
   if (is.some((id) => !was.includes(id))) return ['join'];
-  return was.some((id) => !is.includes(id)) ? ['leave'] : [];
+  if (was.some((id) => !is.includes(id))) return ['leave'];
+  // Ktoś przeszedł do drugiej drużyny albo dopisano osobę bez telefonu.
+  const seats = (view: View) => view.players.map((p) => `${p.id}-${p.team}`).join();
+  return seats(before) === seats(after) ? [] : ['tap'];
 }
 
 /** Dźwięki wspólne dla całego pokoju. */

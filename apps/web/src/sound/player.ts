@@ -15,6 +15,8 @@ const MAX_DELAY_MS = 500;
 const ECHO_MS = 600;
 /** Tyle stuknięcie czeka na ważniejszy dźwięk z tego samego kliknięcia. */
 const CLICK_DELAY_MS = 25;
+/** Szybki przejazd przez rząd przycisków nie może terkotać. */
+const HOVER_GAP_MS = 60;
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -53,20 +55,47 @@ function unlock(): void {
 
 let clickedAt = Number.NEGATIVE_INFINITY;
 let clicked: ReturnType<typeof setTimeout> | undefined;
+const CONTROLS = 'button, summary, a[href]';
+const controlAt = ({ target }: Event): HTMLElement | null =>
+  target instanceof Element ? target.closest<HTMLElement>(CONTROLS) : null;
 /**
- * Ciche stuknięcie przy przyciskach, które coś wybierają albo popychają grę dalej. Pomocnicze mają
- * `data-quiet`, tak jak odsłanianie sekretu. Własny dźwięk przycisku, na przykład wysłanie typu,
- * przychodzi w tej samej chwili i zastępuje stuknięcie.
+ * Ciche stuknięcie przy każdym przycisku. Pomocnicze mają `data-sound="menu"`, a te, które grają
+ * same, `data-sound="own"`. Ważniejszy dźwięk z tego samego kliknięcia, na przykład wysłanie typu
+ * albo otwarcie okna, przychodzi w tej samej chwili i zastępuje stuknięcie.
  */
-function click({ target }: MouseEvent): void {
-  const button = target instanceof Element && target.closest('button');
-  if (!button || 'quiet' in button.dataset) return;
+function click(event: MouseEvent): void {
+  const control = controlAt(event);
+  const kind = control?.dataset.sound;
+  if (!control || kind === 'own') return;
+  const chosen = control.tagName === 'BUTTON' && kind !== 'menu';
   clearTimeout(clicked);
   clicked = setTimeout(() => {
+    if (!chosen) return play('menu');
     clickedAt = Number.NEGATIVE_INFINITY;
     play('tap');
     clickedAt = performance.now();
   }, CLICK_DELAY_MS);
+}
+
+let hovered: HTMLElement | null = null;
+let hoveredAt = Number.NEGATIVE_INFINITY;
+let mouse = '';
+const placeOf = (e: PointerEvent) => `${e.screenX},${e.screenY}`;
+const track = (event: PointerEvent): void => {
+  mouse = placeOf(event);
+};
+/** Muśnięcie, gdy mysz wjeżdża na przycisk. Dotyk nie najeżdża, więc na telefonie go nie ma. */
+function hover(event: PointerEvent): void {
+  const control = controlAt(event);
+  if (control === hovered) return;
+  hovered = control;
+  // Nowy ekran albo przewinięcie podsuwa przycisk pod nieruchomą mysz, a to nie najechanie.
+  if (event.pointerType !== 'mouse' || event.buttons !== 0 || placeOf(event) === mouse) return;
+  if (!control || control.matches(':disabled') || audio?.ctx.state !== 'running') return;
+  const now = performance.now();
+  if (now - hoveredAt < HOVER_GAP_MS) return;
+  hoveredAt = now;
+  play('hover');
 }
 
 /** Wczytuje głośność i czeka na pierwsze dotknięcie. Raz, przed narysowaniem gry. */
@@ -75,6 +104,9 @@ export function startSound(): void {
   for (const gesture of ['pointerdown', 'pointerup', 'keydown'])
     window.addEventListener(gesture, unlock, { capture: true, passive: true });
   window.addEventListener('click', click, { capture: true });
+  window.addEventListener('pointerover', hover, { capture: true, passive: true });
+  for (const moved of ['pointermove', 'pointerdown'] as const)
+    window.addEventListener(moved, track, { capture: true, passive: true });
 }
 
 /** Gra dźwięki jeden po drugim. Przed pierwszym dotknięciem strony po prostu milczy. */
@@ -83,7 +115,7 @@ export function play(...sounds: Sound[]): void {
   const { ctx, out } = audio;
   const asked = performance.now();
   if (sounds[0] === 'tap' && asked - clickedAt < ECHO_MS) return;
-  clearTimeout(clicked);
+  if (sounds[0] !== 'hover') clearTimeout(clicked);
   const now = () => {
     if (performance.now() - asked > MAX_DELAY_MS) return;
     const { style } = currentLook();

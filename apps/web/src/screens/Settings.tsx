@@ -15,7 +15,17 @@ import { text } from '../text';
 import { LookSetting, ModeSwitch } from '../ui/LookSetting';
 import { SoundSetting } from '../ui/SoundSetting';
 import { TeamNamesContext } from '../ui/teamNames';
-import { ActionBar, Button, Choice, Group, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import {
+  ActionBar,
+  Button,
+  Choice,
+  Group,
+  Heading,
+  LinkButton,
+  Problem,
+  Screen,
+  ui,
+} from '../ui/ui';
 import { teamNamesOf, words } from '../wording';
 import { PackSetting } from './PackSetting';
 import s from './Settings.module.css';
@@ -175,11 +185,7 @@ export function Settings({
                     </label>
                   ))}
                 </div>
-                {same && (
-                  <p className={ui.problem} role="alert">
-                    {text.sameTeamNames}
-                  </p>
-                )}
+                {same && <Problem>{text.sameTeamNames}</Problem>}
               </section>
             </Group>
             <RulesForm rules={rules} onChange={setRules} />
