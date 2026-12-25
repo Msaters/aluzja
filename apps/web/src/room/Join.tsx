@@ -4,7 +4,7 @@ import { type SyntheticEvent, useState } from 'react';
 import { HowTo } from '../screens/HowTo';
 import { text } from '../text';
 import { ModeSwitch } from '../ui/LookSetting';
-import { Button, Heading, LinkButton, Screen, ui } from '../ui/ui';
+import { Button, Heading, LinkButton, Problem, Screen, ui } from '../ui/ui';
 import { loadName, saveName } from './seat';
 
 interface JoinProps {
@@ -86,11 +86,7 @@ export function Join({
             onChange={(e) => setInput(e.target.value)}
           />
         </label>
-        {(wrongCode || problem) && (
-          <p className={ui.problem} role="alert">
-            {wrongCode ? text.room.wrongCode : problem}
-          </p>
-        )}
+        {(wrongCode || problem) && <Problem>{wrongCode ? text.room.wrongCode : problem}</Problem>}
         <Button
           type="submit"
           ghost={!invited || onReturn !== null}

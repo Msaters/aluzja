@@ -17,6 +17,7 @@ import { useState } from 'react';
 import type { Setup } from '../game/session';
 import { HowTo } from '../screens/HowTo';
 import { Setting } from '../screens/Settings';
+import { play } from '../sound/player';
 import { text } from '../text';
 import { Ask } from '../ui/GameBar';
 import { LookSetting, ModeSwitch } from '../ui/LookSetting';
@@ -29,6 +30,7 @@ import {
   Group,
   Heading,
   LinkButton,
+  Problem,
   Screen,
   TeamLabel,
   ui,
@@ -47,6 +49,7 @@ function Invite({ code }: { code: string }) {
       if (navigator.share) return await navigator.share({ title: text.title, url });
       await navigator.clipboard.writeText(url);
       setResult('copied');
+      play('sent');
     } catch (e) {
       // Zamknięcie okna udostępniania to nie błąd.
       if ((e as Error).name !== 'AbortError') setResult('failed');
@@ -104,7 +107,7 @@ function Rename({ view, onRename }: { view: View; onRename: (name: string) => vo
           onChange={(e) => setName(e.target.value)}
         />
       </label>
-      {taken && <p role="alert">{text.sameTeamNames}</p>}
+      {taken && <Problem plain>{text.sameTeamNames}</Problem>}
       <button type="submit" className={s.switch}>
         {text.saveTeamName}
       </button>
@@ -152,7 +155,7 @@ function AddGuest({
       <button type="submit" aria-label={text.room.addGuest(names[team])}>
         +
       </button>
-      {taken && <p role="alert">{text.room.nameTaken}</p>}
+      {taken && <Problem plain>{text.room.nameTaken}</Problem>}
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { play } from '../sound/player';
 import { text } from '../text';
 import { Icon } from './Icon';
 import { ui } from './ui';
@@ -34,6 +35,15 @@ export function HoldToReveal({ count, onSeen, children }: HoldToRevealProps) {
     };
   }, [shown]);
 
+  // Gdy strona sama zasłania sekret, bo ktoś z niej wyszedł, nic nie gra.
+  const wasShown = useRef(false);
+  useEffect(() => {
+    if (wasShown.current === (shown !== null)) return;
+    wasShown.current = shown !== null;
+    if (shown) play('reveal');
+    else if (document.hasFocus()) play('cover');
+  }, [shown]);
+
   const show = (how: 'held' | 'pinned') => {
     setShown(how);
     onSeen?.();
@@ -57,7 +67,7 @@ export function HoldToReveal({ count, onSeen, children }: HoldToRevealProps) {
             </ol>
             <button
               type="button"
-              data-quiet=""
+              data-sound="own"
               className={ui.pin}
               onClick={() => {
                 show('pinned');
@@ -74,7 +84,7 @@ export function HoldToReveal({ count, onSeen, children }: HoldToRevealProps) {
       <button
         ref={main}
         type="button"
-        data-quiet=""
+        data-sound="own"
         className={`${ui.button} ${ui.holdButton}`}
         aria-pressed={shown !== null}
         onPointerDown={(e) => {

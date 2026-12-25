@@ -4,7 +4,9 @@ import {
   checkScreen,
   closePhones,
   createRoom,
+  HOVER,
   heard,
+  heardWithHover,
   joinByLink,
   listen,
   phone,
@@ -14,8 +16,22 @@ import {
 /** Po czym poznać dźwięki w każdym stylu: wysokości ich tonów w hercach. */
 const NOTES = {
   // `turn` to najwyższa składowa sygnału „Twoja kolej”. Start partii jej nie ma.
-  skupienie: { turn: 4699, tap: [587, 1175], tick: 880, timeUp: 440 },
-  stol: { turn: 3524, tap: [330, 1320, 3300], tick: 660, timeUp: 330 },
+  skupienie: {
+    turn: 4699,
+    tap: [587, 1175],
+    tick: 880,
+    timeUp: 440,
+    menu: [440, 880],
+    cover: 2349,
+  },
+  stol: {
+    turn: 3524,
+    tap: [330, 1320, 3300],
+    tick: 660,
+    timeUp: 330,
+    menu: [247, 988, 2470],
+    cover: 220,
+  },
 };
 const notes = () => NOTES[test.info().project.name.startsWith('stol') ? 'stol' : 'skupienie'];
 const YOUR_TURN = '● Twoja kolej | Aluzja';
@@ -127,11 +143,12 @@ test('przycisk stuka raz i ustępuje ważniejszym dźwiękom', async ({ page }) 
   await expect(button(page, 'Skojarzenie 1: 2')).toHaveAttribute('aria-pressed', 'true');
   await page.waitForTimeout(100);
   expect(await heard(page)).toEqual(notes().tap);
-  // Kliknięcie obok przycisku i pomocnicze ikony są ciche.
+  // Kliknięcie obok przycisku milczy, a pomocnicza ikona ma własne, cichsze stuknięcie.
   await title(page).click();
-  await button(page, 'Ciemne kolory').click();
   await page.waitForTimeout(100);
   expect(await heard(page)).toEqual([]);
+  await button(page, 'Ciemne kolory').click();
+  await expect.poll(() => heard(page)).toEqual(notes().menu);
   // Zatwierdzenie ma własny dźwięk, więc już nie stuka.
   await button(page, 'Skojarzenie 2: 3').click();
   await button(page, 'Skojarzenie 3: 4').click();
@@ -143,6 +160,65 @@ test('przycisk stuka raz i ustępuje ważniejszym dźwiękom', async ({ page }) 
   const sent = await heard(page);
   expect(sent).toContain(notes().turn);
   expect(sent).not.toEqual(expect.arrayContaining(notes().tap));
+});
+
+test('słychać odsłonięcie i zasłonięcie sekretu', async ({ page }) => {
+  await listen(page);
+  await page.goto('/');
+  await button(page, 'Gra na jednym urządzeniu').click();
+  await button(page, 'Zaczynamy').click();
+  await expect(button(page, 'Odsłoń na dłużej')).toBeVisible();
+  const hold = page.locator('button[aria-pressed]').last();
+  await hold.hover();
+  await page.waitForTimeout(100);
+  await heard(page);
+  await page.mouse.down();
+  await page.waitForTimeout(100);
+  const shown = await heard(page);
+  expect(shown.length).toBeGreaterThan(0);
+  expect(shown).not.toEqual(expect.arrayContaining(notes().tap.concat(notes().turn)));
+  await page.mouse.up();
+  await expect.poll(() => heard(page)).toContain(notes().cover);
+  await page.waitForTimeout(100);
+  expect(await heard(page)).toEqual([]);
+});
+
+test('najechanie myszą słychać raz, a przewinięty pod mysz przycisk milczy', async ({ page }) => {
+  test.skip(test.info().project.name.startsWith('stol'), 'Na Stole najechanie to sam szelest');
+  await listen(page);
+  await page.goto('/');
+  // Przed pierwszym kliknięciem przeglądarka nie pozwala grać.
+  await button(page, 'Gra na jednym urządzeniu').click();
+  await expect.poll(() => heard(page)).toEqual(notes().tap);
+  await title(page).hover();
+  await heard(page);
+  const start = button(page, 'Zaczynamy');
+  await start.hover();
+  await page.waitForTimeout(100);
+  expect(await heardWithHover(page)).toEqual(HOVER);
+  await start.hover({ position: { x: 20, y: 20 } });
+  await page.waitForTimeout(100);
+  expect(await heardWithHover(page)).toEqual([]);
+  // Nowy ekran podsuwa inny przycisk pod nieruchomą mysz.
+  await page.keyboard.press('Tab');
+  await start.press('Enter');
+  await expect(button(page, 'Odsłoń na dłużej')).toBeVisible();
+  await page.waitForTimeout(100);
+  expect((await heardWithHover(page)).filter((hz) => HOVER.includes(hz))).toEqual([]);
+});
+
+test('zerwane połączenie słychać po chwili, a powrót od razu', async ({ browser }) => {
+  const ola = await phone(browser);
+  await listen(ola.page);
+  await createRoom(ola.page, 'Ola');
+  await ola.page.waitForTimeout(300);
+  await heard(ola.page);
+  await ola.offline();
+  await ola.page.waitForTimeout(1000);
+  expect(await heard(ola.page)).toEqual([]);
+  await expect.poll(() => heard(ola.page)).not.toEqual([]);
+  ola.online();
+  await expect.poll(() => heard(ola.page), { timeout: 15_000 }).not.toEqual([]);
 });
 
 test('Skupienie i Stół brzmią inaczej od razu po zmianie stylu', async ({ page }) => {

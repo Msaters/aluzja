@@ -1,5 +1,5 @@
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
-import { useVolume } from '../sound/player';
+import { play, useVolume } from '../sound/player';
 import { text } from '../text';
 import s from './GameBar.module.css';
 import { Icon, type IconName } from './Icon';
@@ -18,7 +18,7 @@ function Tool({ icon, label, ...props }: ToolProps) {
   return (
     <button
       type="button"
-      data-quiet=""
+      data-sound="menu"
       className={s.tool}
       aria-label={label}
       data-tip={label}
@@ -42,10 +42,20 @@ interface AskProps {
 export function Ask({ title, note, yes, no = text.stay, onYes, onNo }: AskProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (dialog.current?.open) return;
+    dialog.current?.showModal();
+    play('open');
   }, []);
   return (
-    <dialog ref={dialog} className={s.ask} aria-label={title} onClose={onNo}>
+    <dialog
+      ref={dialog}
+      className={s.ask}
+      aria-label={title}
+      onClose={() => {
+        play('close');
+        onNo();
+      }}
+    >
       <h2>{title}</h2>
       <p>{note}</p>
       <div>
