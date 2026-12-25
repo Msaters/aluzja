@@ -51,7 +51,7 @@ const BELLS = {
   /** Kliknięcie przycisku albo numer wybrany przez kogoś z drużyny. */
   tap: [{ at: 0, hz: D5, for: 0.08, loud: 0.5, tone: 'soft' }],
   /** Mysz wjechała na przycisk. Najcichszy ze wszystkich, bo pada najczęściej. */
-  hover: [{ at: 0, hz: E5, for: 0.04, loud: 0.13, tone: 'soft' }],
+  hover: [{ at: 0, hz: E5, for: 0.045, loud: 0.27, tone: 'soft' }],
   /** Pomocniczy przycisk: menu, powrót, rozwinięcie. */
   menu: [{ at: 0, hz: A4, for: 0.08, loud: 0.42, tone: 'soft' }],
   /** Okno na wierzchu się otwiera, a niżej zamyka. */
