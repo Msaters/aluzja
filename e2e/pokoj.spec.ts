@@ -3,6 +3,7 @@ import {
   askThen,
   button,
   checkScreen,
+  closeHistory,
   closePhones,
   createRoom,
   joinByLink,
@@ -109,6 +110,7 @@ test('cała partia na dwóch telefonach z ręcznym liczeniem', async ({ browser 
   await expect(
     jan.page.getByRole('cell', { name: digits(code).join('-'), exact: true }),
   ).toBeVisible();
+  await closeHistory(jan.page);
   await button(jan.page, 'Nasze hasła').click();
   expect(await peek(jan.page)).toEqual(rivals);
   await button(jan.page, 'Przejdź do gry').click();

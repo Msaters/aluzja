@@ -239,6 +239,7 @@ export function App() {
       onReturn={returnToSeat}
       onRoom={HAS_SERVER ? () => setPlace('join') : null}
       onResume={() => setPlace('game')}
+      onAbandon={() => send({ type: 'abandon' })}
       install={
         // Instalować można tylko stronę z bezpiecznego adresu, czyli nie w próbie po Wi-Fi.
         HAS_SERVER && window.isSecureContext && installState !== 'app' ? installLink() : null

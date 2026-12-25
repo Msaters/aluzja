@@ -15,6 +15,15 @@ export async function askThen(page: Page, icon: string, yes: string): Promise<vo
   await button(page, icon).click();
   await button(page.getByRole('dialog'), yes).click();
 }
+/** Zamyka poprzednie układy, czy rozwinęły się pod przyciskiem, czy w oknie. */
+export async function closeHistory(page: Page): Promise<void> {
+  const window = page.getByRole('dialog', { name: 'Poprzednie układy' });
+  if (await window.isVisible()) await button(window, 'Zamknij').click();
+  else await page.locator('summary').click();
+  // Zamknięte okno jest jeszcze przez chwilę w dokumencie, razem z drugim takim samym napisem.
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await expect(page.getByRole('cell')).toHaveCount(0);
+}
 export const title = (page: Page) => page.getByRole('heading', { level: 1 });
 export const lost = (page: Page) => page.getByText('Brak połączenia. Próbujemy ponownie.');
 

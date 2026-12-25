@@ -14,7 +14,8 @@ interface ToolProps extends ComponentProps<'button'> {
   label: string;
 }
 
-function Tool({ icon, label, ...props }: ToolProps) {
+/** Mała ikona zamiast przycisku z napisem. */
+export function Tool({ icon, label, ...props }: ToolProps) {
   return (
     <button
       type="button"
